@@ -38,7 +38,8 @@ def parse_def(path):
                     scale = 0.001
             elif line.startswith('DIEAREA'):
                 nums = [float(n) for n in re.findall(r'-?\d+', line)]
-                die = (nums[0], nums[1], nums[2], nums[3])
+                die = (nums[0] * scale, nums[1] * scale,
+                       nums[2] * scale, nums[3] * scale)
             elif line.startswith('SPECIALNETS'):
                 in_special = True
             elif line.startswith('END SPECIALNETS'):
