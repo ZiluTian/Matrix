@@ -98,9 +98,14 @@ module warp4_tb;
 
     task vector_add(input [3:0] active);
         integer lane;
+        integer word_index;
         reg [31:0] expected;
         begin
             program_rom[5] = set_mask(active);
+            if ($test$plusargs("reference_rom"))
+                for (word_index = 0; word_index < 12; word_index = word_index + 1)
+                    $display("rom vector_%h 0 %08h %08h", active, 4 * word_index,
+                             program_rom[word_index]);
             for (lane = 0; lane < 4; lane = lane + 1) begin
                 host_put(4 * lane, input_a[lane]);
                 host_put(16 + 4 * lane, input_b[lane]);

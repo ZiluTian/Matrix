@@ -42,6 +42,7 @@ module gpu_warp_tile (
     warp_core u_warp (
         .clk(clk), .reset_n(reset_n), .start_i(start_i),
         .busy_o(busy_o), .done_o(done_o), .fault_o(fault_o),
+        .issue_req_o(), .issue_grant_i(1'b1),
         .instr_req_o(instr_req_o), .instr_addr_o(instr_addr_o),
         .instr_valid_i(instr_valid_i), .instr_data_i(instr_data_i),
         .mem_valid_o(mem_valid), .mem_write_o(mem_write),

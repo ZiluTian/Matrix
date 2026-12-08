@@ -44,6 +44,9 @@ Expect `warp4: PASS (vector add, mask, shared scratchpad, faults)` and
 `Python reference: 8/8 lane outputs match`. For the fully active warp,
 lanes 0–3 produce `0000000e`, `00000001`, `0000002a`, and `80000000`.
 With mask `0xb`, lane 2 leaves its output word at `deadbeef`.
+For a second functional reference, the
+[GPGPU-Sim adapter](../../tools/gpgpu_sim/README.md) translates the
+same ROM words into PTX and compares those eight outputs.
 
 ## Put the warp on the floorplan
 

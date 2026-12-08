@@ -1,0 +1,28 @@
+# Verify Warp2x4 in Icarus
+
+[`dual_warp_tb.v`](dual_warp_tb.v) supplies a small ROM to each channel.
+Both warps run the same instruction sequence at different entry PCs:
+
+| Offset | Operation |
+| --- | --- |
+| `0x00`, `0x04` | Read the lane ID, then multiply by four to form a byte offset. |
+| `0x08` | `beq x1,x0,+12` (`0x00008663`): lane 0 takes the branch, lanes 1–3 fall through. |
+| `0x14`, `0x18` | The taken arm sets `x4=10`; `join +4` defers the common tail. |
+| `0x0c`, `0x10` | The deferred arm sets `x4=20`; `join +12` restores the original mask at offset `0x1c`. |
+| `0x1c`, `0x20` | All four lanes store their values and then halt. |
+
+The test withholds warp 0's fetch response at `0x14` and waits for warp
+1 to finish. It checks that warp 0 is still busy at that address and
+that warp 1 received grants during the wait. It also checks one-hot,
+round-robin issue on contention. Once both warps finish, it reads
+`[10, 20, 20, 20]` from each of the two disjoint scratchpad regions.
+
+Additional launches cover a mismatched `join` (only warp 0 faults),
+a uniform branch (all four lanes store `10`), and `BNE` (the outputs
+become `[20, 10, 10, 10]`). The assertions reject unknown or incorrect
+output words and a watchdog rejects a deadlock.
+
+From the repository root run
+`bash tools/run_sim.sh warp2x4 build/warp2x4.vvp`. Expect a message that
+warp 1 finished with warp 0 stalled at `00000014`, followed by
+`warp2x4: PASS (divergence, join, independent issue, fault isolation)`.

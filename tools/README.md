@@ -32,3 +32,5 @@ through `run_sim.sh` and `run_synth.sh`.
 Design-specific build and reference tools live with their design.
 For Spike, CoreMark, and the VerCore diagram generators, see
 [`designs/vercore/tools/`](../designs/vercore/tools/README.md).
+For both warp profiles, [`gpgpu_sim/`](gpgpu_sim/README.md) translates
+testbench ROMs to PTX for an independent functional comparison.
