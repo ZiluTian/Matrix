@@ -12,10 +12,13 @@ lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
 steps = []  # (name, elapsed_s)
 i = 0
 while i < len(lines):
-    m = re.match(r'Elapsed time:\s*(\d+):(\d\d):(\d\d(?:\.\d+)?)', lines[i])
+    m = re.match(r'Elapsed time:\s*([\d:]+(?:\.\d+)?)\[h:\]min:sec', lines[i])
     if m:
-        h, mi, s = int(m.group(1)), int(m.group(2)), float(m.group(3))
-        tot = h * 3600 + mi * 60 + s
+        parts = [float(p) for p in m.group(1).split(':')]
+        if len(parts) == 3:      # H:MM:SS
+            tot = parts[0]*3600 + parts[1]*60 + parts[2]
+        else:                    # M:SS(.frac)
+            tot = parts[0]*60 + parts[1]
         # find the step name: first table row after this line
         name = '?'
         j = i + 1
