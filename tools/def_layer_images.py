@@ -18,6 +18,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from matplotlib.collections import LineCollection
 
 METALS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9']
 COLORS = {
@@ -32,6 +33,7 @@ def parse_def(path):
     segs = defaultdict(list)     # layer -> [(x1,y1,x2,y2) in um]  (centerlines)
     rects = defaultdict(list)    # layer -> [(x1,y1,x2,y2) in um]  (filled)
     in_special = False
+    in_routing = False           # only parse shapes inside SPECIALNETS/NETS
 
     with open(path, 'rb') as f:
         for raw in f:
@@ -44,25 +46,41 @@ def parse_def(path):
                 die = tuple(v * scale for v in n)
             elif line.startswith('SPECIALNETS'):
                 in_special = True
+                in_routing = True
             elif line.startswith('END SPECIALNETS'):
                 in_special = False
             elif line.startswith('NETS'):
                 in_special = False
+                in_routing = True
             elif line.startswith('END NETS'):
                 break
             elif not line or line.startswith('#'):
                 continue
+            if not in_routing:
+                continue   # MACRO via definitions etc. — not real shapes
 
             m = re.search(r'\b(M[1-9]|V[0-9]|PAD)\b', line)
             if not m or ('ROUTED' not in line and 'NEW' not in line):
                 continue
             layer = m.group(1)
-            # true rectangles: RELATIVE form RECT ( dx1 dy1 dx2 dy2 )
-            rel = re.search(r'RECT\s*\(\s*([*\-]?\d+)\s+([*\-]?\d+)\s+'
-                            r'([*\-]?\d+)\s+([*\-]?\d+)\s*\)', line)
+            # true rectangles: RELATIVE form RECT ( dx1 dy1 dx2 dy2 ).
+            # Origin = the point on this line if present (via-cut boxes),
+            # else the previous shape's first point.
+            rel = re.search(r'RECT\s*\(\s*([*\-]?[\d.]+)\s+([*\-]?[\d.]+)\s+'
+                            r'([*\-]?[\d.]+)\s+([*\-]?[\d.]+)\s*\)', line)
             if rel:
                 vals = [0.0 if v == '*' else float(v) for v in rel.groups()]
-                r = tuple(v * scale for v in vals)
+                pre = re.findall(r'\(\s*([*\-]?[\d.]+)\s+([*\-]?[\d.]+)\s*\)',
+                                 line[:rel.start()])
+                if pre:
+                    ox = 0.0 if pre[-1][0] == '*' else float(pre[-1][0])
+                    oy = 0.0 if pre[-1][1] == '*' else float(pre[-1][1])
+                elif prev:
+                    ox, oy = prev[0], prev[1]
+                else:
+                    ox, oy = 0.0, 0.0
+                r = ((ox + vals[0]) * scale, (oy + vals[1]) * scale,
+                     (ox + vals[2]) * scale, (oy + vals[3]) * scale)
                 (rects if not in_special else pdn_rects)[layer].append(r)
                 continue
             # centerline: two points, '*' resolves to the other coord of p1
@@ -85,15 +103,18 @@ def render_layer(ax, lay, die, title):
     seg_list = segs[lay] + pdn_segs[lay]
     rect_list = rects[lay] + pdn_rects[lay]
     color = COLORS.get(lay, '#cccccc')
-    xs, ys = [], []
-    for (x1, y1, x2, y2) in seg_list:
-        xs += [x1, x2]; ys += [y1, y2]
-    if xs:
-        ax.plot(xs, ys, color=color, lw=0.7, solid_capstyle='round',
-                alpha=0.95)
+    # One LineCollection: each segment drawn independently (no scribble
+    # between unrelated segments)
+    if seg_list:
+        lc = LineCollection([[(x1, y1), (x2, y2)] for (x1, y1, x2, y2)
+                             in seg_list],
+                            colors=color, linewidths=0.5, alpha=0.9)
+        ax.add_collection(lc)
     for (x1, y1, x2, y2) in rect_list:
         ax.add_patch(Rectangle((x1, y1), abs(x2 - x1), abs(y2 - y1),
-                               facecolor=color, edgecolor='none'))
+                               facecolor=color, edgecolor='none',
+                               alpha=0.85))
+    ax.autoscale_view()
     ax.set_xlim(die[0], die[2])
     ax.set_ylim(die[1], die[3])
     ax.set_aspect('equal')

@@ -1,0 +1,32 @@
+[*]
+[*] VerCore t_mul — mul-instruction signal set (generated for GTKWave capture)
+[dumpfile] "/mnt/c/Users/ruby.tian/Gitlab/design_conductor_reprod/build/t_mul.vcd"
+[timestart] 0
+[size] 1900 1100
+[pos] -1 -1
+*-3.973790 10 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[sst_width] 300
+[signals_width] 140
+[sst_expanded] 1
+[sst_vpaned_height] 152
+@28
+vercore_tb.clk
+vercore_tb.reset_n
+vercore_tb.u_dut.global_stall
+vercore_tb.u_dut.mul_stall
+@22
+vercore_tb.u_dut.id_mul_en
+vercore_tb.u_dut.mulen_idex
+vercore_tb.u_dut.mul_start
+vercore_tb.u_dut.u_mul.v1_q
+vercore_tb.u_dut.u_mul.valid_q
+vercore_tb.u_dut.mul_out_valid
+vercore_tb.u_dut.mul_out_ready
+vercore_tb.u_regfile.we3
+@23
+vercore_tb.u_dut.mul_a
+vercore_tb.u_dut.mul_b
+vercore_tb.u_dut.u_mul.result_q
+vercore_tb.u_regfile.wd3
+[pattern_trace] 1
+[pattern_trace] 0
