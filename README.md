@@ -84,22 +84,19 @@ from the hier netlist; the P&R-side views are in `pnr/images/`.*
 
 ### The flow, mapped to the ASAP7 tutorial
 
-The stage structure follows the standard ASAP7 backend tutorial (Chipyard
-`vlsi/asap7-tutorial`: synthesis → place-and-route → DRC & LVS →
-simulation → power/rail analysis). The reproduction runs the same stages
-with the open toolchain; where the tutorial's commercial step has no
-open equivalent in this environment, the substitute and the reason are
-stated:
+The stage structure follows the [Chipyard ASAP7 tutorial](https://chipyard.readthedocs.io/en/latest/vlsi/asap7-tutorial/#tutorial):
+synthesis → place-and-route → DRC & LVS → simulation → power/rail analysis.
+The table maps the tutorial's steps to the checks performed here.
 
 | Tutorial stage | Tutorial tool | This reproduction | Result |
 | --- | --- | --- | --- |
 | Synthesis | Genus | Yosys + abc (`run_synth.sh synth`) | flat netlist `1_2_yosys.v` (LFS); ~2,260 µm² |
 | Place-and-Route | Innovus | OpenROAD: floorplan → place → cts → route → finish (`run_synth.sh`) | `pnr/runs/v2/`: Fmax 1,168 MHz, 2,505 µm², WNS −180 ps |
-| DRC | Calibre + encrypted ASAP7 deck | KLayout via ORFS `drc` target (`run_synth.sh drc`, deck `platforms/asap7/drc/asap7.lydrc`) | run in progress; DRV count committed as `pnr/runs/v2/6_drc_count.rpt` |
+| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and a separate KLayout GDS check (`bash tools/run_synth.sh drc`) | Router: 0 violations. KLayout: run exited before reporting a count; see [DRC status](pnr/README.md#post-route-gds-drc). |
 | LVS | Calibre + encrypted deck | **not runnable** — ORFS's `lvs` target needs `KLAYOUT_LVS_FILE`, which the ASAP7 platform does not ship; the tutorial's deck is a licensed, encrypted tarball | explained below |
-| Simulation (RTL / syn / par) | VCS | Icarus Verilog + Spike, cycle-exact commit comparison (`run_all_tests.sh`, `run_coremark_test.sh`) | 5/5 directed + CoreMark EEMBC CRCs PASS |
+| Simulation (RTL / syn / par) | VCS | RTL: Icarus Verilog + Spike (`run_all_tests.sh`, `run_coremark_test.sh`) | 5/5 directed + CoreMark EEMBC CRCs PASS; gate-level simulation not run |
 | Power/Rail analysis | Voltus (dynamic, from `sim-par` SAIF; static fallback) | OpenROAD `finish` static IR/power (vectorless) | IR drop 0.51–0.59 %, 16.2 mW; `pnr/images/final_ir_drop.webp.png` |
-| Sign-off | Calibre DRC/LVS + timing/power closure sign-off reports | `finish` stage sign-off battery in `6_finish.rpt` + antenna + DRC + IR | timing **missed** (WNS −180.20 ps vs 676 ps target); hold, slew/cap/fanout, unconstrained, antenna, PDN, GDS-integrity: clean |
+| Sign-off | Calibre DRC/LVS + timing/power closure sign-off reports | `finish` reports, antenna and router DRC | Full sign-off not achieved: setup timing missed (WNS −180.20 ps at a 676 ps target), GDS DRC unverified, and LVS not run |
 
 **Sign-off** is the `finish` stage's report battery in
 `pnr/runs/v2/6_finish.rpt` (block-by-block reading guide:
@@ -109,30 +106,18 @@ smallest period (`report_clock_min_period` → Fmax), clock skew,
 electrical rules (`max_slew` / `max_cap` / `max_fanout`),
 `-unconstrained` paths, plus antenna (`ANT-0001/0002` = 0 at route),
 PDN connectivity (`PSM-0040`), GDS merge integrity (`No orphan cells`)
-and the IR/power report. Verdict for v2: every check clean **except
-timing** — the 676 ps target is missed by 180 ps on the multiplier
-stage-2 path, which is the honest headline number of the reproduction
-(`results/paper_comparison.md`).
+and the IR/power report. The v2 setup miss is on the multiplier
+stage-2 path ([paper comparison](results/paper_comparison.md)).
 
-**Why the two missing steps are not needed here:**
+**Scope of the remaining checks:**
 
-- **LVS** checks layout-vs-schematic connectivity. In this flow that
-  equivalence is structural rather than something to re-verify: the GDS
-  is emitted by OpenROAD from the very netlist that was routed from the
-  RTL (`6_final.v` → `6_final.gds`, one source, no re-import), and the
-  finish stage already gates the failure modes LVS exists to catch
-  (`No orphan cells` on GDS merge, `PSM-0040` PDN connectivity, DRC
-  clean). Functional correctness — the property an LVS clean result is
-  a proxy for — is gated directly, cycle-exact against Spike. The open
-  ecosystem ships no ASAP7 KLayout LVS deck, so the step has no runnable
-  open equivalent here.
-- **VCS** is a commercial simulator (license required). Its two roles
-  are covered by open tools with *stronger* correctness gates: running
-  real programs on the DUT is done by Icarus with every architectural
-  write compared against Spike's commit log (VCS alone has no golden
-  reference), and gate-level timing verification (`sim-par` with SDF) is
-  done by OpenROAD STA on the routed design with extracted SPEF — the
-  same numbers that produce the WNS/Fmax verdicts above.
+- **LVS** is outside the PPA reproduction: the bundled ORFS ASAP7 platform
+  has no LVS deck. The GDS merge and PDN checks do not extract layout
+  connectivity for an independent comparison with the netlist.
+- **VCS** requires a commercial license. Icarus + Spike covers the RTL
+  functional tests, and post-route STA with extracted SPEF supplies
+  WNS and Fmax. Synthesis and post-route gate-level simulation, including
+  SDF timing simulation, were not run.
 - **Voltus dynamic power** needs activity from a gate-level simulation
   (SAIF); without it Voltus falls back to the static/vectorless analysis
   that the `finish` stage runs here, so the reported IR-drop/power figures

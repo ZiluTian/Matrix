@@ -1,38 +1,29 @@
 # HANDOVER — `design_conductor_reprod` (resuming a disconnected session)
 
-Read this whole file before doing anything. It is the complete state of the workspace as of **2026-12-08 ~15:25 (+0800)**. The repo reproduces arXiv 2603.08716v1 ("Design Conductor") as VerCore: RV32I+ZMMUL 5-stage RISC-V CPU, cycle-exact vs Spike, CoreMark, OpenROAD+ASAP7 PPA.
+The repo reproduces arXiv 2603.08716v1 ("Design Conductor") as VerCore:
+RV32I+ZMMUL 5-stage RISC-V CPU, checked against Spike, with CoreMark and
+OpenROAD/ASAP7 PPA results.
 
----
+## 1. KLayout DRC
 
-## 1. The ONE open item: KLayout DRC run
+The first `bash tools/run_synth.sh drc` attempt timed out before KLayout
+started. The second exited with status 1 during `ACTIVE.LUP.1`
+(`not_interacting`, `asap7.lydrc:186` in the DRC log), without a report.
+The cause is unconfirmed. The ORFS-regenerated GDS has a different
+SHA-256 from the checked-in v2 GDS.
 
-A background job is running (do NOT kill it):
-
-```
-wsl -d Ubuntu-24.04 -u root -- bash -c "cd /mnt/c/Users/ruby.tian/Gitlab/design_conductor_reprod && bash tools/run_synth.sh drc"
-```
-
-- Started 14:41; 14:41–15:01 was make rebuilding the (then-uncached) finish tail; the KLayout DRC recipe started **15:01** (klayout PID was 2586, ~105% CPU, ~11.5 GB RAM). At ~20% of the rule list (deck line ~186/561, GATE/ACTIVE rules). Estimated total ~1.5–2.5 h → completion ~16:30–17:30 +0800.
-- Old-session shell id `sh_254626b79001MxqiQmMfN5k14w`; its output file (may persist at `C:\Users\ruby.tian\.local\share\opencode\shell\e6e9cfee3702fb8bda7c353e87716658a378d587\sh_254626b79001MxqiQmMfN5k14w.out`) only ever printed the make header — monitor via WSL instead.
-- If the harness killed it on disconnect (`ps aux | grep klayout` empty), **rerun the same command**: all intermediates are cached now (fill/merge/GDS regenerated 15:00–15:01), so `make drc` goes straight to the KLayout recipe.
-
-### Monitoring (from WSL)
-
-```
-ps aux | grep klayout | grep -v
-tail -5 /root/ORFS-may/flow/logs/asap7/vercore/base/6_drc.log
-bash /mnt/c/Users/ruby.tian/Gitlab/design_conductor_reprod/build/drc_progress.sh
-```
-
-### When it completes — exact remaining edits
-
-1. `cat /root/ORFS-may/flow/reports/asap7/vercore/base/6_drc_count.rpt` (DRV count; the `drc` target greps `<value>` out of `6_drc.lyrdb`).
-2. `cp` that file into `pnr/runs/v2/` (committed as plain text; binary `6_drc.lyrdb` stays in the ORFS dir).
-3. **README.md**: replace the "run in progress" cell in the DRC row of the ASAP7-tutorial mapping table (current text: `run in progress; DRV count committed as `pnr/runs/v2/6_drc_count.rpt``) with the measured verdict (0 → "DRC clean"; >0 → report count + what they are).
-4. **pnr/README.md**: same for the stage-table `drc` row hard-gate column; optionally add a §5 verification step with exact expected output.
-5. Delete `build/drc_progress.sh` scratch; commit + push per §2; verify remote == HEAD + tree clean.
-
-If it proves impossible within a reasonable window: do NOT fake a number — document the stage as "full ASAP7 KLayout deck run exceeds a practical window here" and lean on route-stage evidence already in the READMEs (`DRT-0199 = 0`, antenna `ANT-0001/0002 = 0`).
+A separate local retry tests the **checked-in v2 GDS** in flat,
+single-threaded mode with tiling disabled and the same rule expressions.
+Command: `wsl -d Ubuntu-24.04 -u root -- bash build/retry_drc_flat.sh`.
+The ignored local `build/drc-flat/` directory holds `inputs.sha256`,
+`klayout.log`, and (on success) the report database and count. Background
+shell ID: `sh_254d2112e001AgLk9dtBtTC1et`. Leave the local run alone.
+Use `wsl -d Ubuntu-24.04 -u root -- pgrep -af klayout` to check the
+process if the completion notification was missed. If it completes,
+verify the report and input hash, add the count to `pnr/runs/v2/`, and
+update both READMEs with the result, execution mode and regeneration
+command. If it fails, record the last rule reached and report GDS DRC
+as unverified. OpenROAD router DRC and antenna checks both reported zero.
 
 ---
 
@@ -46,14 +37,14 @@ If it proves impossible within a reasonable window: do NOT fake a number — doc
 
 ## 3. Repo state
 
-HEAD `92d83aa` == `origin/main`, tree clean. Pushed history (oldest→newest): `9bd4baf` restructure → `220cd17` renames → `3aaac0c` README flow → `3ea168a` reading guide → `2167c56`+`0e0910c` vias+Appendix F+rtl table → `db72f55` example/ → `8b891b6` LFS batch → `e5f905a` tutorial mapping + arch figure → `9ef9930` top-level `images/` → `92d83aa` layer overview via dots/counts + panel-difference explanation.
+Pushed history (oldest→newest): `9bd4baf` restructure → `220cd17` renames → `3aaac0c` README flow → `3ea168a` reading guide → `2167c56`+`0e0910c` vias+Appendix F+rtl table → `db72f55` example/ → `8b891b6` LFS batch → `e5f905a` tutorial mapping + arch figure → `9ef9930` top-level `images/` → `92d83aa` layer overview via dots/counts + panel-difference explanation.
 
 ## 4. Everything already done (do not redo)
 
 - Directed suite 5/5 vs Spike; CoreMark 3,765 iter/s (CPI 1.2497, 3,930,554 cycles, CRCs 0xe714/0x1fd7/0x8e3a).
 - v2 P&R: Fmax 1,167.9 MHz, 2,505 µm² ex-cache, WNS −180.20 ps vs 676 ps (honest miss on multiplier stage-2), 16.2 mW, IR 0.51–0.59 %. v1: 834.9 MHz, −521.63 ps. Post-synth ~2,260 µm²; hier twin 2,463 µm² (EX-MUL 1,008 µm² 40.9 %, regfile 813 µm² 33.0 %, TOP 352 µm²).
 - `example/` worked example (hello.c tour; Appendix F pointer; `run_test.sh hello` PASS cycles=29 insns=24 writes=16 CPI=1.2083).
-- README flow mapped to Chipyard ASAP7 tutorial (syn/par/DRC/LVS/sim/power-rail/sign-off) with missing-step explanations (LVS no open deck + structural equivalence; VCS commercial, Icarus+Spike stronger; Voltus dynamic → static/vectorless = finish).
+- README flow mapped to Chipyard ASAP7 tutorial (syn/par/DRC/LVS/sim/power-rail/sign-off). The run has RTL simulation with Icarus and Spike, extracted STA, and vectorless power/rail analysis. LVS, gate-level simulation, and dynamic power analysis were not run.
 - Figures: `images/vercore_pipeline.png` (gen `python3 tools/arch_diagram.py images/vercore_pipeline.png`) + `images/floorplan_modules.png`, both embedded top-level.
 - `pnr/images/layers/` incl. `metal_all.png` (via dots, 215,617 instances, per-panel counts); §4.3 explains panel differences (M1 rails/pin-access only; M2–M7 signals; M5/M6 PDN straps 0.12 µm vertical / 0.288 µm horizontal @5.4 µm pitch; M8/M9 empty). Book §8.2 + appendix aligned.
 - Re-emitted `6_final.def`/`6_final.v` byte-identical to committed LFS copies; `6_final.spef` differs only in `*DATE` (benign).
