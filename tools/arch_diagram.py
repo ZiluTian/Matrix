@@ -15,7 +15,7 @@ data arrows, dashed red hazard arrows). All facts come from the RTL:
     core is measured "ex-cache"
 
 Usage (WSL, from repo root):
-    python3 tools/arch_diagram.py rtl/images/vercore_pipeline.png
+    python3 tools/arch_diagram.py images/vercore_pipeline.png
 """
 import sys
 import matplotlib
@@ -158,4 +158,4 @@ def main(out):
     print(f'wrote {out}')
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'rtl/images/vercore_pipeline.png')
+    main(sys.argv[1] if len(sys.argv) > 1 else 'images/vercore_pipeline.png')

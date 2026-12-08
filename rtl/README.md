@@ -53,7 +53,7 @@ of flow time — the gate chain is spelled out in the book, Appendix D.
 
 ## Where the RTL shows up downstream
 
-- **Silicon split**: `pnr/images/floorplan_modules.png` — module-level
+- **Silicon split**: `../images/floorplan_modules.png` — module-level
   floorplan from a hierarchy-preserving synthesis of exactly these files
   (`tools/synth_hier.sh`): EX-MUL 40.9 % of area, regfile 33.0 %, top
   14.3 %, EX-ALU 6.8 %.

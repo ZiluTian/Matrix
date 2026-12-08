@@ -127,7 +127,7 @@ Expected output (tail):
 The same `rtl/*.v` files that execute this example are what
 `tools/run_synth.sh` stages into ORFS (see `pnr/README.md` §2): the
 `mul` instruction runs in `u_mul`, the 1,008 µm² (40.9 %) block in
-`pnr/images/floorplan_modules.png`, and the worst setup path in
+`../images/floorplan_modules.png`, and the worst setup path in
 `pnr/runs/v2/6_finish.rpt` terminates inside it (`u_mul.lv3_q[2][28] →
 u_mul.result_q[31]`). The stall/forwarding control that §3 describes
 lives in the top level — the 14.3 % "TOP" block of the module floorplan.

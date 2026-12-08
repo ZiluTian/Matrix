@@ -17,10 +17,13 @@ pnr/
 │   └── v2/            <- run 2 (pipelined multiplier): log + finish rpt
 └── images/
     ├── final_*.webp.png    <- ORFS finish-stage renders
-    ├── floorplan_modules.png <- module-level ("soft core") floorplan
     ├── floorplan_stages.png  <- instance-level stage map
     └── layers/             <- per-metal-layer views + grid
 ```
+
+(The logical/soft-core module floorplan lives at the repo top level,
+`../images/floorplan_modules.png` — it is a design-level figure, not a
+P&R artifact.)
 
 ## 1. Config inputs (`config/`)
 
@@ -62,7 +65,7 @@ bash tools/run_synth.sh place cts route # resume from a stage
 
 | Stage | What it does | Gates | Artifacts / images |
 | --- | --- | --- | --- |
-| `synth` | Yosys + abc vs ASAP7 NLDM libs → flat netlist | cell count sane, no latches; post-synth area ≈ 2,260 µm² | `1_2_yosys.v` (Git LFS, §3.3); hierarchy-preserving twin via `tools/synth_hier.sh` → `images/floorplan_modules.png` |
+| `synth` | Yosys + abc vs ASAP7 NLDM libs → flat netlist | cell count sane, no latches; post-synth area ≈ 2,260 µm² | `1_2_yosys.v` (Git LFS, §3.3); hierarchy-preserving twin via `tools/synth_hier.sh` → `../images/floorplan_modules.png` |
 | `floorplan` | die/core from config.mk (55 % util → 68.2 × 68.2 µm die), PDN straps, tap/filler | `PSM-0040 … VDD … connected` | `images/final_all.webp.png` |
 | `place` | global place, timing-driven | place DRC = 0; slack *optimistic* here | `images/final_placement.webp.png`, `final_congestion.webp.png` |
 | `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) | `images/final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` |
@@ -95,7 +98,7 @@ paper's "ex-cache" metric:
 
 | `rtl/` file | In the synthesized design | Where it shows up downstream |
 | --- | --- | --- |
-| `vercore.v` | top: PC, pipe regs, stall/forward control | `TOP` block, 352 µm² (14.3 %) in `images/floorplan_modules.png` |
+| `vercore.v` | top: PC, pipe regs, stall/forward control | `TOP` block, 352 µm² (14.3 %) in `../images/floorplan_modules.png` |
 | `riscv_zmmul_mul.v` | `u_mul`: 2-stage Wallace + handshake | `EX-MUL`, 1,008 µm² (40.9 %); worst path `u_mul.lv3_q[2][28] → u_mul.result_q[31]` (`runs/v2/6_finish.rpt`) |
 | `regfile.v` | `u_regfile`: 32×32 flop file | `REGFILE`, 813 µm² (33.0 %) |
 | `ex_stage.v`, `id_stage.v`, `if_stage.v`, `mem_stage.v`, `wb_stage.v` | pipeline stages (ALU+mul-select in EX; decode/forwarding in ID; branch compare in ID) | `EX-ALU` 6.8 %, `ID` 3.9 %, `IF`/`MEM`/`WB` small |
@@ -226,7 +229,7 @@ derived views, from cheapest to most physical:
    ```bash
    bash tools/synth_hier.sh /root/vercore_hier.v
    python3 tools/floorplan_modules.py /root/vercore_hier.v \
-     /root/ORFS-may/flow/platforms/asap7/lef pnr/images/floorplan_modules.png
+     /root/ORFS-may/flow/platforms/asap7/lef images/floorplan_modules.png
    ```
 
    Pre-P&R split (18,713 cells, 2,462.6 µm² — compare the flat flow's
@@ -236,7 +239,7 @@ derived views, from cheapest to most physical:
    IF 66 / 8.6, WB 3 / 0.3 — the multiplier is the dominant block by a
    factor of six over the ALU.
 
-   ![module-level floorplan](images/floorplan_modules.png)
+   ![module-level floorplan](../images/floorplan_modules.png)
 
 2. **Instance-level stage map** — every placed instance of the routed DEF
    colored by pipeline stage:
