@@ -183,3 +183,21 @@ post-route costs the full ~33 min flow.
       see `results/paper_comparison.md` and COMPANION_BOOK.md App. D
 
 See `results/` for measured numbers as phases complete.
+
+## Toolchain references
+
+| Tool or platform | Role in this reproduction | Reference |
+| --- | --- | --- |
+| OpenROAD and OpenROAD Flow Scripts (ORFS) | RTL-to-GDS flow orchestration, placement, clock-tree synthesis, routing, and power-grid analysis | T. Ajayi et al., [“Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project”](https://doi.org/10.1145/3316781.3326334), DAC 2019 ([ACM PDF](https://dl.acm.org/doi/epdf/10.1145/3316781.3326334)); [OpenROAD documentation](https://openroad.readthedocs.io/); [ORFS documentation](https://openroad-flow-scripts.readthedocs.io/) |
+| ASAP7 | Predictive 7 nm PDK and standard-cell libraries used for synthesis and physical design | L. T. Clark et al., [“ASAP7: A 7-nm FinFET Predictive Process Design Kit”](https://doi.org/10.1016/j.mejo.2016.04.006), *Microelectronics Journal*, 2016; [ASAP7 repository](https://github.com/The-OpenROAD-Project/asap7) |
+| Yosys and ABC | RTL synthesis, logic optimization, and technology mapping to ASAP7 cells | [Yosys documentation](https://yosyshq.readthedocs.io/); [Berkeley ABC](https://people.eecs.berkeley.edu/~alanmi/abc/) |
+| OpenSTA | Static timing analysis of the routed core with extracted parasitics | [OpenSTA project](https://github.com/The-OpenROAD-Project/OpenSTA) |
+| KLayout | Post-route GDS DRC attempts with the ORFS ASAP7 rule deck | [KLayout DRC documentation](https://www.klayout.de/doc/manual/drc_basic.html) |
+| RISC-V GNU toolchain | Compiling, linking, and disassembling the bare-metal RV32 programs | [RISC-V GNU toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) |
+| Icarus Verilog and Spike | RTL simulation and reference ISA execution for commit-log comparisons | [Icarus Verilog documentation](https://steveicarus.github.io/iverilog/); [Spike RISC-V ISA simulator](https://github.com/riscv-software-src/riscv-isa-sim) |
+| EEMBC CoreMark | Processor benchmark and known-CRC validation | [CoreMark source and run rules](https://github.com/eembc/coremark) |
+| GTKWave and Matplotlib | Waveform inspection and rendered layout and architecture figures | [GTKWave documentation](https://gtkwave.github.io/gtkwave/); [Matplotlib documentation](https://matplotlib.org/stable/) |
+
+See [`COMPANION_BOOK.md`](COMPANION_BOOK.md) for the reproduction environment
+and [`tools/run_synth.sh`](tools/run_synth.sh) for the pinned physical-design
+toolchain.
