@@ -134,10 +134,11 @@ example from `../example/hello.c`):
 | `<test>.run.log` | Icarus run verdict: `RESULT: PASS`, cycles, CPI, mismatches |
 
 `coremark/` holds `coremark.elf` + `coremark.hex` (the 3,765 iter/s run).
-Every file here is reproducible: `bash tools/run_test.sh <test>` (or
-`tools/run_all_tests.sh`) rebuilds and re-runs it; the committed copies
-are what the PASS runs produced. A clone therefore needs Git LFS
-(`git lfs install` after clone, or `git lfs pull` if cloned without it).
+See the [artifact generation commands](sim/README.md#generate-the-artifacts)
+for the exact wrapper invocation, log capture, individual conversion
+steps, and output paths. The [CoreMark recipe](sim/coremark/README.md#generate-and-replay)
+covers the benchmark artifacts. Use `git lfs pull` to download the
+archived large files.
 
 ## 4. End-to-end reproduction checklist
 

@@ -30,23 +30,41 @@ core can take the result. In the figure, inputs `FFFFFFFF` and `FFFFFFFF`
 produce the low word `00000001`; `0000FFFF × 0000FFFF` produces
 `FFFE0001`. Use the VCD in GTKWave to zoom in or inspect other cases.
 
-## Replay and verify
+## Generate the waveform artifacts
 
-From the repository root in WSL, fetch the VCDs with `git lfs pull` and run:
+From the repository root in WSL, build the multiplier test and replay
+it with waveform dumping enabled:
+
+```bash
+bash tools/run_test.sh t_mul
+vvp build/t_mul.vvp +hex=sw/build/t_mul.hex \
+  +trace=sw/build/t_mul.trace +max=5000000 +vcd=build/t_mul.vcd
+python3 tools/vcd_slice.py build/t_mul.vcd \
+  build/w_gtkwave_t_mul_window.vcd 940000 1200000
+python3 tools/vcd_slice.py build/t_mul.vcd \
+  build/w_gtkwave_t_mul_products.vcd 2000000 2300000
+```
+
+The three VCDs at `build/` correspond to the archived files of the same
+names here. The two slice windows are in picoseconds. Expect the full
+run to report 9295 cycles and `mismatches=0`.
+
+`bash tools/waveform_shots.sh` takes `build/t_mul.vcd`, makes the
+slices above, and exports `gtkwave_t_mul_window.png`,
+`gtkwave_t_mul_products.png`, and `gtkwave_t_mul_full.png` into
+`results/waveforms/`. It assumes the original WSL checkout path and
+uses GTKWave, Xvfb, and ImageMagick. The
+[manual export commands](../README.md#23-the-renders) show the same
+steps for a single PNG.
+
+## Replay and verify the archive
+
+Fetch the committed VCDs with `git lfs pull`, then open the product
+window from the repository root:
 
 ```bash
 gtkwave results/waveforms/w_gtkwave_t_mul_products.vcd
 ```
 
 Inspect `result_q` for `00000001` and `FFFE0001` and correlate those
-updates with `mul_out_valid`. To regenerate a full VCD:
-
-```bash
-bash tools/run_test.sh t_mul
-vvp build/t_mul.vvp +hex=sw/build/t_mul.hex \
-  +trace=sw/build/t_mul.trace +max=5000000 +vcd=build/t_mul.vcd
-```
-
-Expect 9295 cycles and `mismatches=0`. The
-[waveform render instructions](../README.md#2-waveforms--real-gtkwave-renders-of-the-t_mul-run)
-cover slicing and PNG export.
+updates with `mul_out_valid`.

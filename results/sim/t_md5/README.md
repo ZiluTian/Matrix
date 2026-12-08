@@ -5,7 +5,14 @@
 and `t_md5.run.log` record Spike execution, expected register writes,
 and the RTL verdict.
 
-From the repository root in WSL, run `bash tools/run_test.sh t_md5`.
+Generate all five files in `sw/build/` from the repository root in WSL:
+
+```bash
+mkdir -p sw/build
+bash tools/run_test.sh t_md5 > sw/build/t_md5.run.log 2>&1
+```
+
+See the [per-file commands](../README.md#generate-the-artifacts).
 [`t_md5.run.log`](t_md5.run.log) and the rerun should show `RESULT: PASS`,
 `cycles=63795 insns=58167 writes=47390 CPI=1.0968`, and `mismatches=0`.
 See [artifact replay](../README.md#inspect-replay-and-verify).
