@@ -221,9 +221,9 @@ waveform drawing; `tools/t_mul_export.tcl` holds the 16-signal list.)
 ## 5. End-to-end reproduction checklist
 
 ```bash
-tools/run_all.sh                      # all directed tests vs Spike (5/5 PASS)
+tools/run_all_tests.sh                      # all directed tests vs Spike (5/5 PASS)
 tools/run_test.sh t_mul               # one test: build + Spike trace + sim
-tools/run_coremark.sh 10              # CoreMark 2K run, N=10 (EEMBC CRC check)
+tools/run_coremark_test.sh 10              # CoreMark 2K run, N=10 (EEMBC CRC check)
 tools/run_synth.sh                    # RTL-to-GDS (v2 current tree)
 bash tools/synth_hier.sh /root/vercore_hier.v          # for module floorplan
 bash tools/waveform_shots.sh          # for the waveform images

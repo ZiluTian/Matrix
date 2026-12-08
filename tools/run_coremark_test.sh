@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# run_coremark.sh - build + run CoreMark (2K performance run) on VerCore.
+# run_coremark_test.sh - build + run CoreMark (2K performance run) on VerCore.
 #
-# Usage: run_coremark.sh <iterations> [max_cycles]
+# Usage: run_coremark_test.sh <iterations> [max_cycles]
 #
 # No Spike trace comparison here: a full commit trace of a multi-million
 # instruction benchmark run is impractical, and functional correctness is
@@ -14,7 +14,7 @@
 #     score = ITERATIONS * f_Hz / timed_cycles
 set -euo pipefail
 
-ITERS="${1:?usage: run_coremark.sh <iterations> [max_cycles]}"
+ITERS="${1:?usage: run_coremark_test.sh <iterations> [max_cycles]}"
 MAXC="${2:-50000000}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

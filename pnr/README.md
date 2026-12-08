@@ -112,7 +112,7 @@ Run these in order; each step states the exact expected output.
 ### Step 1 — functional gates first (cheap; catch bugs before 33 min of P&R)
 
 ```bash
-bash tools/run_all.sh
+bash tools/run_all_tests.sh
 ```
 
 Expected: five test blocks, each ending
@@ -132,7 +132,7 @@ mismatch, so a failing run exits non-zero). Single test with full log:
 System-level (CoreMark, N=10):
 
 ```bash
-bash tools/run_coremark.sh 10 6000000 2>&1 | tee /tmp/cm_v2.log
+bash tools/run_coremark_test.sh 10 6000000 2>&1 | tee /tmp/cm_v2.log
 grep -E 'timed region|results: crc' /tmp/cm_v2.log
 ```
 

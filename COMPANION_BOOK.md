@@ -199,7 +199,7 @@ spec/requirements.txt  (paper's verbatim spec — the ONLY input)
         ▼   design decisions recorded in spec/design_proposal.md
 rtl/*.v   5-stage in-order RV32I+ZMMUL pipeline (9 modules)
         │
-        ▼   verification loop (tools/run_test.sh, tools/run_all.sh)
+        ▼   verification loop (tools/run_test.sh, tools/run_all_tests.sh)
 tb/vercore_tb.v   Spike-trace cycle-exact comparison + magic protocol
         │         directed tests: t_alu t_mul t_mem t_branch t_md5 → 5/5 PASS
         ▼
@@ -358,7 +358,7 @@ stream, in the same order*. That is what makes CPI numbers meaningful.
 | Golden trace | Spike | `spike --no-dm --disable-dtb --isa=rv32izmmul -m0:65536 --instructions=<N> --log-commits --log=<file> <elf>` — every committed register write (`xRD 0xVAL`) and store (`mem 0xADDR 0xVAL`) in program order |
 | Trace → TB format | `tools/spike_trace2txt.py` | Converts Spike's commit log into the event stream the testbench consumes |
 | Testbench | `tb/vercore_tb.v` | Runs the DUT, compares each DUT write against the next expected Spike event, counts mismatches, watches the magic word at `0x10`, reports cycles/insns/CPI |
-| Drivers | `tools/run_test.sh`, `tools/run_all.sh` | Build + run one test or the whole suite |
+| Drivers | `tools/run_test.sh`, `tools/run_all_tests.sh` | Build + run one test or the whole suite |
 
 ### 5.2 Comparison semantics
 
@@ -859,7 +859,7 @@ exercise.
 - A Linux-booting variant (the paper's title says "Linux-capable"; the
   VerCore spec as written has no CSRs/traps/page support — adding them is
   a different, larger project).
-- Automated regression: the whole suite (`tools/run_all.sh` + CoreMark)
+- Automated regression: the whole suite (`tools/run_all_tests.sh` + CoreMark)
   as a single make target with golden-CRC assertions.
 
 ---
@@ -895,8 +895,9 @@ design_conductor_reprod/
 │   ├── runs/v1/ runs/v2/         flow logs + 6_finish.rpt per P&R run
 │   └── images/                   ORFS renders, floorplans, metal layers
 ├── tools/
-│   ├── run_test.sh run_all.sh    build+run directed tests (trace compare on)
-│   ├── run_coremark.sh           CoreMark build+sim (N iterations)
+│   ├── run_test.sh                build+run one directed test (Spike compare)
+│   ├── run_all_tests.sh           build+run the whole directed suite
+│   ├── run_coremark_test.sh       CoreMark build+sim (N iterations)
 │   ├── diag_coremark.sh          Spike-based CoreMark diagnosis (fast)
 │   ├── cm_score.py               score = iterations × freq / timed-cycles
 │   ├── elf2hex.py                ELF → $readmemh image
@@ -923,10 +924,10 @@ All commands run from the repo root through WSL:
 
 ```bash
 # full directed-test suite (Spike cycle-exact compare)
-wsl -d Ubuntu-24.04 -u root -- bash tools/run_all.sh
+wsl -d Ubuntu-24.04 -u root -- bash tools/run_all_tests.sh
 
 # CoreMark: build N iterations, simulate, print timed region
-wsl -d Ubuntu-24.04 -u root -- bash tools/run_coremark.sh 10 6000000
+wsl -d Ubuntu-24.04 -u root -- bash tools/run_coremark_test.sh 10 6000000
 
 # score from the timed-cycle count
 wsl -d Ubuntu-24.04 -u root -- python3 tools/cm_score.py <timed_cycles> 10 --freq 1.48e9
@@ -982,9 +983,9 @@ runs (parseable from any flow log with `tools/flow_stage_times.py`).
 | Stage | Command | Typical runtime | Correctness gate (how to verify) |
 | --- | --- | --- | --- |
 | RTL compile | `iverilog -g2012 -I rtl …` (inside `tools/run_test.sh`) | ~2–5 s | Zero errors/warnings. Necessary but not sufficient — elaboration catches syntax/genvar mistakes only. |
-| Directed suite | `tools/run_all.sh` (builds + runs all 5 tests) | ~1–2 min total (t_md5 dominates) | **The primary RTL gate.** The TB converts Spike's commit log (`spike --log-commits --isa=rv32izmmul`) into a trace and compares *every architectural register write* of the DUT — PC, rd, value, in order. Pass = `RESULT: PASS` magic at 0x10 **and** `mismatches=0`. A single wrong ALU op, shift amount, or stall decision shows up as an out-of-order or wrong-valued write. |
+| Directed suite | `tools/run_all_tests.sh` (builds + runs all 5 tests) | ~1–2 min total (t_md5 dominates) | **The primary RTL gate.** The TB converts Spike's commit log (`spike --log-commits --isa=rv32izmmul`) into a trace and compares *every architectural register write* of the DUT — PC, rd, value, in order. Pass = `RESULT: PASS` magic at 0x10 **and** `mismatches=0`. A single wrong ALU op, shift amount, or stall decision shows up as an out-of-order or wrong-valued write. |
 | MD5 cross-check | inside `t_md5` | (in suite above) | Second, independent oracle: the 4 MD5 digests computed *in hardware* must equal Python `hashlib.md5` byte-for-byte. Catches bugs Spike and the DUT could share only if both were wrong in the same way (they aren't — different codebases). |
-| CoreMark N=10 | `tools/run_coremark.sh 10 6000000` | ~10–40 min (3.93M timed cycles at ~6.5k cycles/s sim rate; build + Spike steps add overhead) | EEMBC's own self-check: `crc_list/crc_matrix/crc_state` must equal the known-good constants **0xe714 / 0x1fd7 / 0x8e3a** on the DUT (chapter 7.2 explains why these, not a host-computed value, are the reference). STAR/STOP marker stores at 0x14 delimit the timed region. Full Spike trace-compare is available (`--compare`) but impractical at 3.9M insns; the CRCs + marker timing are the acceptance criterion. |
+| CoreMark N=10 | `tools/run_coremark_test.sh 10 6000000` | ~10–40 min (3.93M timed cycles at ~6.5k cycles/s sim rate; build + Spike steps add overhead) | EEMBC's own self-check: `crc_list/crc_matrix/crc_state` must equal the known-good constants **0xe714 / 0x1fd7 / 0x8e3a** on the DUT (chapter 7.2 explains why these, not a host-computed value, are the reference). STAR/STOP marker stores at 0x14 delimit the timed region. Full Spike trace-compare is available (`--compare`) but impractical at 3.9M insns; the CRCs + marker timing are the acceptance criterion. |
 
 Rule adopted: **no RTL change is accepted until the full directed suite is
 5/5 PASS with 0 mismatches** (this is exactly what caught the shift-mux bug,

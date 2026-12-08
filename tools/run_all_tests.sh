@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_all.sh - build + verify every directed test, print a summary table.
+# run_all_tests.sh - build + verify every directed test, print a summary table.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

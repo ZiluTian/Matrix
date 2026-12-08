@@ -23,9 +23,9 @@ these files; nothing here is generated.
 Edit here, then re-verify before anything expensive:
 
 ```bash
-tools/run_all.sh            # directed suite: 5/5 vs Spike, cycle-exact
+tools/run_all_tests.sh            # directed suite: 5/5 vs Spike, cycle-exact
 tools/run_test.sh t_mul     # one test: build + Spike trace + sim compare
-tools/run_coremark.sh 10    # CoreMark 2K run (EEMBC CRC check inside)
+tools/run_coremark_test.sh 10    # CoreMark 2K run (EEMBC CRC check inside)
 ```
 
 Only after the directed suite is green, re-run P&R (`tools/run_synth.sh`,
@@ -34,7 +34,7 @@ of flow time — the gate chain is spelled out in the book, Appendix D.
 
 ## How to verify correctness
 
-1. **Cycle-exact vs Spike** on the directed suite (`tools/run_all.sh`):
+1. **Cycle-exact vs Spike** on the directed suite (`tools/run_all_tests.sh`):
    every committed instruction compared against `spike --log-commits`.
    Current state: 5/5 PASS, 0 mismatches.
 2. **ZMMUL correctness**: `sw/tests/t_mul.c` — 14 directed corner cases
