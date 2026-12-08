@@ -628,6 +628,16 @@ Because `vercore` is the core-only top (cache model testbench-side, §3.4),
 the flow's area numbers are directly comparable to the paper's 2,809 µm²
 ex-cache figure — no subtraction needed.
 
+**Metal stack (ASAP7 tech LEF):** the process defines 9 routing metal
+layers **M1–M9** with a via stack **V0–V9** (V0 contacts Active/Gate to
+M1; V9 reaches the Pad/top level), on top of the well/implant masks
+(nwell, pwell, LVT/RVT/SLVT) and Gate/Active. The routed v2 design uses
+M1–M7 for signals — heavily concentrated in the lower stack (shapes:
+M1 ≈ 63k, M2 ≈ 198k, M3 ≈ 105k, M4 ≈ 29k, M5 ≈ 12k, M6 ≈ 7.6k, M7 ≈ 1.8k)
+— with M8/M9 essentially unused (3 shapes each, top-level/PDN use only).
+That distribution is typical for a ~2,500 µm² core: most nets are
+standard-cell-to-cell hops that stay on M1–M3.
+
 ### 8.3 The toolchain journey (the honest part)
 
 Getting ORFS to run against the available OpenROAD turned into the most
