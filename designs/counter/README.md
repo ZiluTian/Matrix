@@ -1,8 +1,8 @@
 # Counter: a non-CPU example profile
 
-[`demo_counter.v`](demo_counter.v) is a synchronous eight-bit counter.
+[`demo_counter.v`](rtl/demo_counter.v) is a synchronous eight-bit counter.
 It resets to zero, holds when `enable` is low, and wraps after 255.
-[`counter_tb.v`](counter_tb.v) checks all four behaviors. `rtl.f` lists the
+[`counter_tb.v`](tb/counter_tb.v) checks all four behaviors. `rtl.f` lists the
 synthesis sources, and `sim.f` and `sim.top` identify the testbench.
 [`config.mk`](config.mk) selects ASAP7 with an explicit small floorplan;
 [`constraint.sdc`](constraint.sdc) sets a 1,000 ps clock and I/O delays.
@@ -10,7 +10,7 @@ synthesis sources, and `sim.f` and `sim.top` identify the testbench.
 ## Run and verify
 
 From the repository root in WSL, with Icarus and the
-[ORFS toolchain](../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+[ORFS toolchain](../vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
 
 ```bash
 bash tools/run_sim.sh counter build/counter.vvp
@@ -23,7 +23,7 @@ nickname is `counter`. Under `/root/ORFS-may/flow/`, look for
 `results/asap7/counter/base/6_final.gds` and
 `reports/asap7/counter/base/6_finish.rpt`. The recorded smoke run reached
 `finish` and reported zero setup and hold violations at the 1,000 ps
-target. See [how to read that verdict](../../pnr/REPORTS.md).
+target. See [how to read that verdict](../vercore/pnr/REPORTS.md).
 
 To reuse the ASAP7 layout tools on this design:
 

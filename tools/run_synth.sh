@@ -12,7 +12,7 @@
 #   - Yosys: built from master (0.71+, /root/yosys/build-rel/yosys) because
 #     May-ORFS uses `read_verilog -defer -sv`, newer than apt's 0.33.
 #
-# Usage: run_synth.sh [--design NAME] [make-target ...] (defaults: vercore, all)
+# Usage: run_synth.sh [--design NAME] [make-target ...]
 #   e.g. run_synth.sh synth                 # logic synthesis only
 #        run_synth.sh                       # full flow (synth..finish)
 #        run_synth.sh place cts route       # resume from a stage
@@ -23,10 +23,11 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ORFS_ROOT="${ORFS_ROOT:-/root/ORFS-may}"
-DESIGN=vercore
 if [[ "${1:-}" == --design ]]; then
     DESIGN="${2:?usage: run_synth.sh [--design NAME] [make-target ...]}"
     shift 2
+else
+    DESIGN="$(<"$ROOT/designs/default.profile")"
 fi
 CONFIG="$ROOT/designs/$DESIGN/config.mk"
 if [[ ! "$DESIGN" =~ ^[a-zA-Z0-9_-]+$ || ! -f "$CONFIG" ]]; then

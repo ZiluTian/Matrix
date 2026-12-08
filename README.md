@@ -1,201 +1,61 @@
-# Design Conductor Reproduction: VerCore RISC-V CPU
+# Modular RTL-to-GDS flow
 
-This repository reproduces the CPU design experiment from
-[*Design Conductor: An agent autonomously builds a 1.5 GHz Linux-capable RISC-V CPU*](https://arxiv.org/abs/2603.08716v1).
-Starting with the paper's [219-word requirements](spec/requirements.txt),
-it implements **VerCore**, a single-issue, five-stage, in-order RV32I + Zmmul core.
-It includes bare-metal verification against Spike, CoreMark benchmarking, and
-an OpenROAD/ASAP7 physical implementation.
+This repository runs simulation and physical design for independent RTL
+projects. Each project owns its RTL, testbench, constraints, and results;
+the shared tools select a project by name.
 
-New to chip design? Start with the [beginner’s guide](BEGINNERS_GUIDE.md)
-to follow the code, test results, and layout one concept at a time.
+| Design | Start here |
+| --- | --- |
+| [Counter](designs/counter/README.md) | Eight-bit non-CPU example with a self-checking testbench and an ASAP7 run through GDS. Start here to learn the profile format. |
+| [VerCore](designs/vercore/README.md) | RISC-V reproduction of the [Design Conductor paper](https://arxiv.org/abs/2603.08716v1). Includes the [C-to-pipeline worked example](designs/vercore/example/README.md), Spike and CoreMark tests, and [v1/v2 reports](designs/vercore/pnr/runs/README.md). |
 
-Want to run the same flow on another RTL design? Start with the
-[design profiles](designs/README.md) and the runnable non-CPU
-[counter example](designs/counter/README.md).
+## Run a design
 
-## Results at a glance
-
-| Metric | Reproduction (v2) | Paper |
-| --- | --- | --- |
-| Directed RTL tests | 5/5 passed; zero register-write mismatches against Spike | — |
-| CoreMark at 1.48 GHz | **3,765 iter/s** from 3,930,554 simulated cycles; EEMBC CRCs passed | 3,261 iter/s |
-| CoreMark CPI | 1.2497 | ≤ 1.5 requirement |
-| Post-route frequency | **1,167.9 MHz** (STA estimate) | 1.48 GHz reported |
-| Post-route cell area, excluding cache | **2,505 µm²** | 2,809 µm² |
-| Setup slack at the 676 ps SDC target | **−180.20 ps**; target missed on the second multiplier stage | — |
-
-The CoreMark rate uses 1.48 GHz as a common comparison clock. The routed
-reproduction does not meet that clock. Pipelining the multiplier raised the
-estimated Fmax from 834.9 MHz (v1) to 1,167.9 MHz (v2). See the
-[full results and v1/v2 comparison](results/paper_comparison.md).
-
-## Run the worked example
-
-Follow [`example/README.md`](example/README.md) from [C source](example/hello.c)
-to RISC-V disassembly, pipeline execution, and the synthesized multiplier.
-With the [toolchain installed](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools),
-run from the repository root in WSL:
+From the repository root in WSL, with
+[Icarus and ORFS configured](tools/README.md):
 
 ```bash
-git lfs install
+bash tools/run_sim.sh counter build/counter.vvp
+bash tools/run_synth.sh --design counter
+```
+
+The first command prints `counter: PASS (reset, hold, increment, wrap)`.
+The second runs synthesis, floorplanning, placement, clock-tree synthesis,
+routing, and finishing. It writes a GDS and reports in the ORFS workspace
+under the design's own name.
+
+For the VerCore worked example and its archived inputs:
+
+```bash
 git lfs pull
-bash tools/run_test.sh hello
+bash designs/vercore/tools/run_test.sh hello
 ```
 
-Expected: `[TB] RESULT: PASS`, with `cycles=29 insns=24 writes=16 CPI=1.2083`.
-For the full directed suite and the ten-iteration CoreMark run:
+Expect `RESULT: PASS`, 29 cycles, and zero register-write mismatches.
+VerCore's software tools are needed only for its CPU tests.
 
-```bash
-bash tools/run_all_tests.sh
-bash tools/run_coremark_test.sh 10
-```
+## Plug in your own RTL
 
-See [simulation artifacts and expected outputs](results/README.md) and the
-[physical-design verification steps](pnr/README.md#5-how-to-verify-correctness--exact-reproducible-steps).
+Copy the [counter profile](designs/counter/) under `designs/<name>/`.
+Point `rtl.f` at your sources, set the hardware top and technology in
+`config.mk`, and supply your clock and I/O constraints. Add a testbench
+and set `sim.f` and `sim.top` if you want to use the shared Icarus runner.
+A GPU, accelerator, or other core uses the same two commands as the
+counter, with its own name and correctness checks. See the
+[full design profile guide](designs/README.md).
 
-## Repository guide
-
-| Path | Contents |
+| Location | Contents |
 | --- | --- |
-| [`spec/`](spec/) | Paper requirements and design proposal |
-| [`rtl/`](rtl/) | Core, pipeline stages, register file, multiplier, and testbench memory model |
-| [`designs/`](designs/) | Selectable RTL, simulation, and ORFS profiles |
-| [`example/`](example/) | Worked C-to-pipeline example |
-| [`tb/`](tb/) | Unit testbenches and the Spike comparison harness |
-| [`sw/`](sw/) | Bare-metal directed tests, MD5, and the CoreMark port |
-| [`tools/`](tools/) | Build, test, physical-design, and figure-generation scripts |
-| [`results/`](results/) | Paper comparison, simulation artifacts, and waveforms |
-| [`pnr/`](pnr/) | ORFS configuration, timing constraints, physical-design runs, and layout images |
-| [`images/`](images/) | Architecture and logical floorplan figures |
-| [`COMPANION_BOOK.md`](COMPANION_BOOK.md) | Tool setup, methodology, debugging, and detailed results |
+| [`designs/`](designs/README.md) | Self-contained design profiles. [`default.profile`](designs/default.profile) selects the default physical-design project. |
+| [`tools/`](tools/README.md) | Shared simulation, ORFS, ASAP7 DRC, and artifact-inspection tools. |
+| `build/` | Ignored scratch space for shared tools; design-local builds also stay ignored. |
 
-Each tracked directory has a README that describes its contents, how to
-use them, and what to check. Run VerCore commands from the repository root
-in WSL unless the local README says otherwise.
+## Reference design: VerCore
 
-Git LFS stores the larger simulation images, VCDs, and physical-design
-artifacts (DEF, GDS, SPEF, and selected netlists). Build directories
-`build/` and `sw/build/` are local scratch space.
+![Five-stage VerCore pipeline and testbench memory](designs/vercore/images/vercore_pipeline.png)
 
-## Core architecture
+![VerCore module-level area diagram](designs/vercore/images/floorplan_modules.png)
 
-The [design proposal](spec/design_proposal.md) follows the paper's
-requirements-to-RTL workflow. The integration testbench compares the
-sequence of RTL register writes (instruction PC, destination register,
-and value) against Spike's commit log. CPI comes from RTL cycle and
-instruction counts.
-
-![VerCore pipeline and memory subsystem](images/vercore_pipeline.png)
-
-*VerCore’s five pipeline stages, register file, forwarding and hazard
-controls, and instruction/data memory interfaces. The 64 KiB RAM belongs
-to the testbench, so the area, timing, and power figures cover the core
-only (the paper calls this “ex-cache”). Regenerate with
-`python3 tools/arch_diagram.py images/vercore_pipeline.png`.*
-
-![Logical architectural floorplan](images/floorplan_modules.png)
-
-*Logical floorplan sized by cell area from hierarchy-preserving synthesis.
-The multiplier accounts for 1,008 µm² (40.9%) and the register file for
-813 µm² (33.0%). Rectangle positions are illustrative. The
-[floorplan generation commands and placed-instance view](pnr/README.md#42-floorplan-views)
-are in the physical-design guide.*
-
-See [how to read the images](images/README.md): start with the pipeline
-and module-area figures, then read the
-[layout renders](pnr/images/README.md) and
-[simulation waveforms](results/waveforms/README.md).
-
-## Physical design flow
-
-### The flow, mapped to the ASAP7 tutorial
-
-The stage structure follows the [Chipyard ASAP7 tutorial](https://chipyard.readthedocs.io/en/latest/vlsi/asap7-tutorial/#tutorial):
-synthesis → place-and-route → DRC & LVS → simulation → power/rail analysis.
-The table maps the tutorial's steps to the checks performed here.
-
-| Tutorial stage | Tutorial tool | This reproduction | Result |
-| --- | --- | --- | --- |
-| Synthesis | Genus | Yosys + ABC (`bash tools/run_synth.sh synth`) | [Flat netlist](pnr/runs/v2/1_2_yosys.v), ~2,260 µm² |
-| Place-and-route | Innovus | OpenROAD (`floorplan`, `place`, `cts`, `route`) | [Placed cells and routed wiring](pnr/runs/v2/6_final.def) |
-| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and KLayout on the archived GDS (`bash tools/run_gds_drc.sh`) | Router: 0 violations. Flat ASAP7 KLayout check: [24,363 report markers](pnr/runs/v2/README.md#read-the-final-gds-drc-report). |
-| LVS | Calibre + encrypted deck | ORFS ASAP7 does not ship the deck required by its `lvs` target | Not run |
-| Simulation (RTL / post-synthesis / post-route) | VCS | Icarus Verilog for RTL; Spike for directed-test comparison | RTL directed suite and CoreMark CRCs passed. VCS was unavailable, and gate-level simulation was not run. |
-| Power and rail analysis | Voltus | OpenROAD vectorless power and static IR drop (`finish`) | 16.2 mW estimated power and [0.51–0.59% IR drop](pnr/images/final_ir_drop.webp.png). Dynamic analysis with simulation activity was not run. |
-| Sign-off | Calibre DRC/LVS and timing/power closure reports | [Final timing and physical reports](pnr/runs/v2/README.md) | No full sign-off: setup target missed, KLayout flagged final-GDS geometry, and LVS was not run. |
-
-### What the timing and power numbers mean
-
-Think of one register sending a bit through logic and wires to a second
-register. The second register samples that bit at a clock edge. **Static
-timing analysis (STA)** uses cell timing models and the resistance and
-capacitance of routed wires (stored in SPEF) to check when the bit can
-arrive. An RTL simulation can produce the right answer on every test
-and still miss this physical deadline.
-
-| Report term | What it means and why it matters |
-| --- | --- |
-| **Setup slack** | Time left before the receiving register's deadline: **required time − arrival time**. In v2 the worst path needed its data by **756.47 ps** and got it at **936.67 ps**, so slack was **−180.20 ps**. A negative value means the next register may sample before the data is stable. |
-| **WNS and TNS** | Worst negative slack tells you how far the worst endpoint misses. Total negative slack sums misses across violating endpoints. Read them with the setup violation count: a single bad path calls for a different investigation from many paths missing by a little. |
-| **Hold slack** | How long the old data remains stable after the sampling edge beyond the minimum required. Negative hold slack means the new value can arrive too soon. Many hold checks use the same clock edge at both registers, so slowing the clock alone generally does not fix them. v2 reports zero hold violations despite the setup miss. |
-| **Clock skew** | The difference in arrival time of a clock edge at two registers. The clock travels through wires and buffers too, so the registers do not necessarily see the edge together. Skew can give one path more setup time while reducing its hold margin. |
-| **Slew, capacitance, and fanout** | Slew measures how long a signal takes to change; capacitance is the electrical load; fanout counts the inputs being driven. Long wires or heavily loaded drivers can slow a transition. Check both the reported violations and whether a limit was actually set. |
-| **Target clock and Fmax** | The target period is the design constraint (676 ps, about 1.48 GHz). The post-route minimum period is an estimate from the timing model (856.20 ps for v2), corresponding to **1,167.95 MHz** for `core_clock`. That estimate can change with manufacturing process, supply voltage, and temperature assumptions. |
-| **Power and IR drop** | Power is estimated energy use per second. Current through the resistance of the power grid changes the local supply voltage (`V = I × R`); a large drop can slow cells or compromise operation. The v2 figures are 16.2 mW estimated power and 0.51–0.59% static rail deviation under the modeled conditions. |
-
-The [annotated finish report](pnr/REPORTS.md) follows the −180.20 ps
-multiplier path line by line. Meeting setup and hold is part of timing
-closure; full physical sign-off also needs checks such as final-GDS
-DRC and LVS.
-
-### From synthesized netlist to final GDS
-
-Synthesis produces the gate-level netlist that place-and-route consumes.
-Place-and-route begins at `floorplan` and ends at `route`. The separate
-`finish` stage analyzes the routed design and exports the final GDS.
-
-```
-synthesized netlist ──► [ floorplan → place → cts → route ] ──► finish
-                                  place-and-route             STA, power, GDS
-```
-
-`bash tools/run_synth.sh` runs the full chain from RTL through GDS
-(about 33 minutes in the recorded run).
-`bash tools/run_synth.sh place cts route` requests only those targets;
-ORFS builds any missing dependencies, including synthesis if the netlist
-is absent.
-
-| Stage | What it does | What to check |
-| --- | --- | --- |
-| `floorplan` | Set die/core dimensions, place pins, and build the power distribution network | `PSM-0040` power-grid connectivity |
-| `place` | Place and legalize standard cells | Placement violations and pre-route slack |
-| `cts` | Insert and balance the clock tree | Clock skew (v2: 17.60 ps setup skew) |
-| `route` | Global and detailed routing | `DRT-0199` violations = 0, antenna = 0 |
-| `finish` | final STA vs the SDC, power/IR analysis, GDS merge | `wns` vs the 676 ps target; GDS `No orphan cells` |
-
-The driver reads the [VerCore profile](designs/vercore/README.md) by
-default. It supplies the RTL list, ORFS settings, and timing constraints.
-Select another profile with `bash tools/run_synth.sh --design counter`.
-Archived VerCore logs, final reports,
-and layout artifacts are under [`pnr/runs/`](pnr/runs/). The
-[physical-design guide](pnr/README.md) explains the RTL-to-netlist
-mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-views).
-
-## Toolchain references
-
-| Tool or platform | Role in this reproduction | Reference |
-| --- | --- | --- |
-| OpenROAD and OpenROAD Flow Scripts (ORFS) | RTL-to-GDS flow orchestration, placement, clock-tree synthesis, routing, and power-grid analysis | T. Ajayi et al., [“Toward an Open-Source Digital Flow: First Learnings from the OpenROAD Project”](https://doi.org/10.1145/3316781.3326334), DAC 2019 ([ACM PDF](https://dl.acm.org/doi/epdf/10.1145/3316781.3326334)); [OpenROAD documentation](https://openroad.readthedocs.io/); [ORFS documentation](https://openroad-flow-scripts.readthedocs.io/) |
-| ASAP7 | Predictive 7 nm PDK and standard-cell libraries used for synthesis and physical design | L. T. Clark et al., [“ASAP7: A 7-nm FinFET Predictive Process Design Kit”](https://doi.org/10.1016/j.mejo.2016.04.006), *Microelectronics Journal*, 2016; [ASAP7 repository](https://github.com/The-OpenROAD-Project/asap7) |
-| Yosys and ABC | RTL synthesis, logic optimization, and technology mapping to ASAP7 cells | [Yosys documentation](https://yosyshq.readthedocs.io/); [Berkeley ABC](https://people.eecs.berkeley.edu/~alanmi/abc/) |
-| OpenSTA | Static timing analysis of the routed core with extracted parasitics | [OpenSTA project](https://github.com/The-OpenROAD-Project/OpenSTA) |
-| KLayout | Post-route GDS DRC with the ORFS ASAP7 rule deck in flat mode | [KLayout DRC documentation](https://www.klayout.de/doc/manual/drc_basic.html) |
-| RISC-V GNU toolchain | Compiling, linking, and disassembling the bare-metal RV32 programs | [RISC-V GNU toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) |
-| Icarus Verilog and Spike | RTL simulation and reference ISA execution for commit-log comparisons | [Icarus Verilog documentation](https://steveicarus.github.io/iverilog/); [Spike RISC-V ISA simulator](https://github.com/riscv-software-src/riscv-isa-sim) |
-| EEMBC CoreMark | Processor benchmark and known-CRC validation | [CoreMark source and run rules](https://github.com/eembc/coremark) |
-| GTKWave and Matplotlib | Waveform inspection and rendered layout and architecture figures | [GTKWave documentation](https://gtkwave.github.io/gtkwave/); [Matplotlib documentation](https://matplotlib.org/stable/) |
-
-See [`COMPANION_BOOK.md`](COMPANION_BOOK.md) for the reproduction environment
-and [`tools/run_synth.sh`](tools/run_synth.sh) for the pinned physical-design
-toolchain.
+See [how to read the figures](designs/vercore/images/README.md), the
+[beginner’s guide](designs/vercore/BEGINNERS_GUIDE.md), and the
+[timing-report walkthrough](designs/vercore/pnr/REPORTS.md).

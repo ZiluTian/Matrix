@@ -1,9 +1,7 @@
 # Scratch build/simulation outputs: the source locations stay ignored.
-# Curated copies of the interesting artifacts live under results/sim/,
-# results/waveforms/ and pnr/runs/, tracked via Git LFS (.gitattributes).
+# Curated outputs live alongside their design profiles under designs/.
 build/
-sw/build/
 *.vvp
 
 # Compiled host-side oracle tool
-tools/host_md5/host_md5
+designs/vercore/tools/host_md5/host_md5

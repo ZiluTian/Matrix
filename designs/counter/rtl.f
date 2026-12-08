@@ -1,1 +1,1 @@
-designs/counter/demo_counter.v
+designs/counter/rtl/demo_counter.v

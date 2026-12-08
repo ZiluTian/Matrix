@@ -1,8 +1,9 @@
 # Plug another RTL design into the flow
 
 A **design profile** tells the shared scripts which RTL to compile, which
-testbench to run, and how to constrain the hardware. VerCore is the
-default profile. The [counter](counter/README.md) is a worked example
+testbench to run, and how to constrain the hardware.
+[`default.profile`](default.profile) selects VerCore for commands without
+`--design`. The [counter](counter/README.md) is a worked example
 that uses the same tools without any RISC-V software or CPU interfaces.
 
 From the repository root in WSL:
@@ -17,8 +18,10 @@ bash tools/run_synth.sh --design counter        # synthesis through final GDS
 
 Start with `designs/counter/` and create a new folder, such as
 `designs/my_accel/`. Give it a unique profile name and ORFS design
-nickname. Keep your RTL wherever it belongs in the repository; use
-repository-relative paths in the file lists.
+nickname. Put the design's hardware in `rtl/`, its verification in `tb/`,
+and any software, reports, or example-specific tools beside them. Use
+repository-relative paths in the file lists. The
+[VerCore folder](vercore/README.md) shows the same structure on a larger design.
 
 | File | What to supply |
 | --- | --- |
@@ -49,12 +52,12 @@ independent of the simulation tool.
 
 - **Shared:** Icarus compilation and launch, ORFS synthesis → floorplan
   → placement → clock tree → routing → finish, and the standard
-  [OpenROAD reports](../pnr/REPORTS.md). `run_synth.sh` passes the profile's
+  [OpenROAD reports](vercore/pnr/REPORTS.md). `run_synth.sh` passes the profile's
   Make config to ORFS directly; it does not copy RTL or replace `settings.mk`.
 - **Design-specific:** stimulus, reference results, clocks/interfaces,
   timing goals, and floorplan. VerCore's Spike trace, bare-metal RAM
   protocol, and CoreMark are tests for the CPU, so they remain under its
-  existing [test commands](../tools/README.md#build-software-and-simulate-the-rtl).
+  existing [test commands](vercore/tools/README.md#build-software-and-simulate-the-rtl).
   An accelerator could use input vectors and a Python/C reference model.
 - **Technology-specific:** supported RTL constructs, SRAM/macro models,
   extraction, and DRC/LVS decks. For a macro, supply the simulation model

@@ -213,7 +213,7 @@ def main():
             continue
         fig, ax = plt.subplots(figsize=(6, 6), dpi=110)
         render_layer(ax, lay, die,
-                     f"{args.title or 'vercore'} — metal {lay} ({n_seg} wires, {n_rect} rects, "
+                     f"{args.title or 'ASAP7 design'} — metal {lay} ({n_seg} wires, {n_rect} rects, "
                      f"{n_via} vias)", inset=True, dot=(1.2, 0.3))
         fig.tight_layout()
         out = os.path.join(outdir, f"metal_{lay}.png")
@@ -233,7 +233,7 @@ def main():
         render_layer(ax, lay, die,
                      f"{lay} — {n_seg} wires, {n_rect} rects, {n_via} vias",
                      dot=(2.2, 0.45))
-    fig.suptitle(f"{args.title or 'vercore v2'} — per-metal-layer routing M1..M9; "
+    fig.suptitle(f"{args.title or 'ASAP7 design'} — per-metal-layer routing M1..M9; "
                  f"placed vias ({n_inst:,} instances) as faint dots",
                  color='w', fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.97))

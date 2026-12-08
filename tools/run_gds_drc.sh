@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # Run ASAP7 KLayout rules in flat mode.
-# Usage: run_gds_drc.sh [INPUT.gds [OUTPUT_DIR]]
+# Usage: run_gds_drc.sh INPUT.gds [OUTPUT_DIR]
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
-gds="$(realpath -e "${1:-pnr/runs/v2/6_final.gds}")"
+gds="$(realpath -e "${1:?usage: run_gds_drc.sh INPUT.gds [OUTPUT_DIR]}")"
 deck="${ORFS_ROOT:-/root/ORFS-may}/flow/platforms/asap7/drc/asap7.lydrc"
 out="$(realpath -m "${2:-build/drc-flat}")"
 mkdir -p "$out"
