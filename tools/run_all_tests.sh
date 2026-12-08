@@ -3,6 +3,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+mkdir -p sw/build || exit 1
 PASS=0
 FAIL=0
 for t in t_alu t_mul t_mem t_branch t_md5; do

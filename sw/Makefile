@@ -16,7 +16,7 @@ CFLAGS  := $(ARCH) -O2 -g -nostdlib -nostartfiles -ffreestanding \
 LDFLAGS := -nostdlib
 
 TESTS := $(basename $(notdir $(wildcard tests/*.c)))
-BUILDS := $(addprefix build/,$(TESTS))
+BUILDS := $(addprefix build/,$(addsuffix .elf,$(TESTS)))
 
 .PHONY: all check-div clean
 all: $(BUILDS)

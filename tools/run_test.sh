@@ -24,6 +24,7 @@ else
 fi
 
 cd "$ROOT/sw"
+mkdir -p build
 riscv64-unknown-elf-gcc -march=rv32izmmul -mabi=ilp32 -O2 -g -nostdlib \
     -nostartfiles -ffreestanding -fno-builtin -T vercore.ld -I. \
     -nostdlib crt0.S "$SRC" -o "build/$TEST.elf"

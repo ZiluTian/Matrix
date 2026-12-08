@@ -65,6 +65,10 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | [`images/`](images/) | Architecture and logical floorplan figures |
 | [`COMPANION_BOOK.md`](COMPANION_BOOK.md) | Tool setup, methodology, debugging, and detailed results |
 
+Each tracked directory has a README that describes its contents, how to
+use them, and what to check. Run VerCore commands from the repository root
+in WSL unless the local README says otherwise.
+
 Git LFS stores the larger simulation images, VCDs, and physical-design
 artifacts (DEF, GDS, SPEF, and selected netlists). Build directories
 `build/` and `sw/build/` are local scratch space.

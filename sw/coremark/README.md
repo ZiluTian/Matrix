@@ -1,6 +1,12 @@
 
 # Introduction
 
+For the VerCore reproduction, use the [bare-metal port](../coremark_port/README.md)
+and its CRC and timing checks. The upstream build instructions below are
+for the benchmark's own ports. Repository READMEs added to the subdirectories
+describe the contents and how to check them, including the
+[upstream manifest check](.github/workflows/README.md).
+
 CoreMark's primary goals are simplicity and providing a method for testing only a processor's core features. For more information about EEMBC's comprehensive embedded benchmark suites, please see www.eembc.org.
 
 For a more compute-intensive version of CoreMark that uses larger datasets and execution loops taken from common applications, please check out EEMBC's [CoreMark-PRO](https://www.github.com/eembc/coremark-pro) benchmark, also on GitHub.
@@ -401,4 +407,3 @@ Please refer to LICENSE.md in this repository for a description of your rights t
 # Copyright
 Copyright © 2009 EEMBC All rights reserved. 
 CoreMark is a trademark of EEMBC and EEMBC is a registered trademark of the Embedded Microprocessor Benchmark Consortium.
-
