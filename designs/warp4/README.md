@@ -64,3 +64,5 @@ the RTL hierarchy does not reserve separate lane regions.
 
 See the [physical-design walkthrough](pnr/README.md) for the exact output
 paths, what to read in the reports, and how to render the layout.
+The [initial ASAP7 run](pnr/runs/initial/README.md) is archived through
+final GDS.

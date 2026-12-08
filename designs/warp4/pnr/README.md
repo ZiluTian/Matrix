@@ -1,5 +1,8 @@
 # Warp4 physical design
 
+The [initial run archive](runs/initial/README.md) contains the completed
+ASAP7 layout, placement image, timing reports, and measured results.
+
 The [ASAP7 profile](../config.mk) maps `gpu_warp_tile` from RTL. The
 standard-cell netlist includes four VerCore register-file and ALU
 instances, shared warp control, and the tile's scratchpad. The scratchpad
@@ -59,5 +62,5 @@ The routing tool (which needs Matplotlib) writes per-metal PNGs and
 while the dotted markers locate vias; neither identifies warp lanes.
 The DRC runner writes `6_drc.lyrdb` and `6_drc_count.rpt` to
 `build/warp4-drc/`. The marker count is a separate result from OpenROAD's
-detailed-route check. This guide records the artifact locations and how
-to verify them; it does not report any measured layout values.
+detailed-route check. The [archived run notes](runs/initial/README.md)
+explain the measured timing and detailed-route results.
