@@ -5,8 +5,8 @@
 //   2. Stream-compare every DUT register write against the Spike commit-log
 //      trace (one "pc rd val" line per committed register write, in order).
 //   3. Detect program completion via the magic word at RESULT_ADDR (0x10):
-//        0x00000001 -> PASS, 0x00000000 -> FAIL, 0xDEADC0DE -> DONE.
-//   4. Count cycles and committed instructions; report CPI.
+//        0x00000001 -> PASS, 0x0000BAAD -> FAIL, 0xDEADC0DE -> DONE.
+//   4. Count cycles and instructions entering EX; report CPI.
 //
 // Plusargs:
 //   +hex=<file>     program image (default "prog.hex")
