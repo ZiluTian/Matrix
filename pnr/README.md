@@ -42,17 +42,35 @@ from cheapest to most physical:
    `python3 tools/floorplan_modules.py …`). Pre-P&R split: EX-MUL 40.9 %,
    regfile 33.0 %, top 14.3 %, EX-ALU 6.8 %, ID 3.9 % — the multiplier is
    the design.
+
+   ![module-level floorplan](../results/images/floorplan_modules.png)
+
 2. **Instance-level stage map** — `../results/images/floorplan_stages.png`:
    every placed instance of the routed DEF colored by pipeline stage
    (`python3 tools/floorplan_stages.py <6_final.def> …`): shows how the
    pipe regs, regfile and multiplier spread across the die.
+
+   ![instance stage map](../results/images/floorplan_stages.png)
+
 3. **Silicon truth** — `../results/images/layers/metal_M1..M7.png` +
    `metal_all.png` (`python3 tools/def_layer_images.py <6_final.def> …`):
    one image per routed metal layer; M2/M3 dominate (64k/70k wire
    segments), M8/M9 unused — matches the book §8.2 stack.
 
-ORFS's own finish-stage renders (`final_*.webp.png`) cover the placed /
-routed / clock / congestion / IR views listed in the table above.
+   ![metal layers M1-M7](../results/images/layers/metal_all.png)
+
+## Silicon views from ORFS
+
+The flow's own finish-stage renders (committed verbatim,
+`results/images/`):
+
+![whole layout: placement + routing + clock](../results/images/final_all.webp.png)
+
+![−180 ps critical path over the layout](../results/images/final_worst_path.webp.png)
+
+![IR-drop heatmap](../results/images/final_ir_drop.webp.png)
+
+![routing congestion](../results/images/final_congestion.webp.png)
 
 ## Verification checklist (run order matters)
 
