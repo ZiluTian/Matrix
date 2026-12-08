@@ -45,6 +45,8 @@ physical design (v1/v2) → per-metric verdict with ✅/⚠️.
 It is deliberately hand-maintained: each row records *which run* produced
 the number, so there is no single command that regenerates it. The numbers
 it quotes come from the artifacts under `../pnr/runs/`.
+For the underlying timing paths and the physical-design checks, see
+[how to read the OpenROAD reports](../pnr/REPORTS.md).
 
 ## 2. `waveforms/` — real GTKWave renders of the t_mul run
 

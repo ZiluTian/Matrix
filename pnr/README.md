@@ -135,31 +135,23 @@ the run:
 
 ### 3.2 `6_finish.rpt` — the final report (the important one)
 
-Written by the `finish` stage; each `finish report_*` block is one check:
+Start with the [annotated report walkthrough](REPORTS.md). It explains
+which summary lines to read first, follows the v2 multiplier path
+from launch through capture, and shows where to find the power, area,
+and rail results.
 
-| Block | Meaning | v2 value |
-| --- | --- | --- |
-| `report_tns` | total negative slack over all endpoints | −17,117.59 ps |
-| `report_wns` | worst single-endpoint slack (ps); **0 or positive = timing met** | −180.20 ps |
-| `report_worst_slack` | same number, standalone | −180.20 ps |
-| `report_clock_min_period` | smallest period the design survives; `fmax = 1e12/period_min` | 856.20 ps → 1,167.95 MHz |
-| `report_clock_skew` | setup skew across the clock tree (small = good CTS) | 17.60 ps |
-| `report_checks -path_delay min` | hold-time checks; MET everywhere = no hold fix needed | all MET |
-| `report_checks -path_delay max` | setup checks; worst path printed with full delay annotation | worst = `u_mul.lv3_q[2][28] → u_mul.result_q[31]` |
-| `report_checks -unconstrained` | paths the SDC does not constrain (should be none/empty) | — |
-| `report_check_types -max_slew -max_cap -max_fanout` | electrical-rule checks; clean = signals not over-loaded | clean |
-| `report_checks -path_delay max reg to reg` | worst *register-to-register* path only | same mul stage-2 path |
-| cell-type report (`Fill/Tap/Tie/Clock buffer/Sequential/Combinational/Total`) | area accounting of the final layout; `Total` = core area | Total 3,766 µm² core, design 2,505 µm² |
-| IR report (`Average/Worstcase IR drop`, `Percentage drop`) | static IR analysis on the PDN | 0.51–0.59 % |
+In brief, the [v2 report](runs/v2/6_finish.rpt) shows setup WNS
+**−180.20 ps at a 676 ps target**, with **152 setup violations** and
+**zero hold violations**. The estimated Fmax comes from `core_clock`,
+not the virtual I/O clock. The **16.2 mW** power estimate is in
+`report_power`; design area and rail drop are in the
+[flow log](runs/v2/vercore_flow_v2.log).
 
-**How to read a verdict:** `report_wns` ≥ 0 ⇒ the 676 ps SDC target is met;
-`report_clock_min_period` converts whatever the design achieves into MHz.
-v1: −521.63 ps (834.9 MHz). v2: −180.20 ps (1,167.9 MHz). Neither meets
-676 ps; the residual is the multiplier stage-2 path (book §8.5).
-
-Regenerate the report itself by re-running the flow's finish stage:
-`tools/run_synth.sh finish`, then
-`cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt pnr/runs/v2/`.
+From the repository root in WSL, run `bash tools/run_synth.sh finish`
+to regenerate the report at
+`/root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt`.
+ORFS may rebuild missing prerequisites. Compare the new report with
+the archived run before replacing it.
 
 ### 3.3 The physical artifacts (Git LFS)
 

@@ -1,7 +1,8 @@
 # v1: single-cycle multiplier
 
 [`vercore_flow_v1.log`](vercore_flow_v1.log) records the historical run.
-[`6_finish.rpt`](6_finish.rpt) contains timing, cell area, and power.
+[`6_finish.rpt`](6_finish.rpt) contains timing and power; the flow log
+also records area and rail drop. See [how to read the reports](../../REPORTS.md).
 `6_final.def`, `6_final.gds`, and `6_final.v` are the routed description,
 layout geometry, and netlist, respectively. Fetch them with `git lfs pull`.
 This archive predates the current pipelined multiplier RTL; the current

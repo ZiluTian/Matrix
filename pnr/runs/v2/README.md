@@ -2,7 +2,8 @@
 
 | Artifact | Contents |
 | --- | --- |
-| [`vercore_flow_v2.log`](vercore_flow_v2.log), [`6_finish.rpt`](6_finish.rpt) | Flow transcript and final STA, area, power, and rail reports. |
+| [`6_finish.rpt`](6_finish.rpt) | Final timing and vectorless power. [Read the annotated walkthrough](../../REPORTS.md). |
+| [`vercore_flow_v2.log`](vercore_flow_v2.log) | Stage transcript, area breakdown, rail drop, and routing checks. |
 | `1_2_yosys.v`, `6_final.v` | Synthesis and final gate-level netlists. |
 | `6_final.def`, `6_final.gds`, `6_final.spef` | Routed design, merged layout, and extracted parasitics. |
 

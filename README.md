@@ -125,6 +125,8 @@ timing measurements for this reproduction. Post-route STA uses extracted
 SPEF to check setup, hold, skew, and electrical constraints. Final-GDS DRC
 and LVS would be required for physical sign-off; router DRC and GDS merge
 checks cover different stages.
+See [how to read the finish report](pnr/REPORTS.md) for a worked example
+of the critical path and what to check before comparing runs.
 
 ### From synthesized netlist to final GDS
 
