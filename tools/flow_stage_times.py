@@ -1,41 +1,37 @@
 #!/usr/bin/env python3
-"""Parse ORFS flow log: extract per-step elapsed times from the summary tables."""
+"""Parse ORFS flow log: per-step wall-clock times.
+
+Each ORFS tool invocation ends with an 'Elapsed time: H:MM:SS...' line
+followed by a summary table whose first row names the step. We pair them.
+"""
 import re, sys
 
 log = sys.argv[1]
 lines = open(log, encoding='utf-8', errors='replace').read().splitlines()
 
-steps = []  # (name, elapsed_s, peak_mb)
+steps = []  # (name, elapsed_s)
 i = 0
 while i < len(lines):
     m = re.match(r'Elapsed time:\s*(\d+):(\d\d):(\d\d(?:\.\d+)?)', lines[i])
     if m:
-        # table follows within a few lines
         h, mi, s = int(m.group(1)), int(m.group(2)), float(m.group(3))
-        tot = h*3600 + mi*60 + s
-        # scan forward for table rows: NAME  <int>  <int> ...
+        tot = h * 3600 + mi * 60 + s
+        # find the step name: first table row after this line
+        name = '?'
         j = i + 1
-        while j < len(lines) and j < i + 6:
-            row = re.match(r'^(\S+)\s+(\d+)\s+(\d+)\s+(\S+)', lines[j])
-            if row:
-                steps.append((row.group(1), float(row.group(2)), row.group(4)))
-                j += 1
-            elif lines[j].strip() == '' and j > i + 1:
+        while j < len(lines) and j < i + 5:
+            tok = lines[j].split()
+            if tok and not tok[0].startswith('Log') and tok[0] not in ('',):
+                name = tok[0]
                 break
-            else:
-                j += 1
-        i = j
+            j += 1
+        steps.append((name, tot))
+        i = j + 1
     else:
         i += 1
 
-# dedupe consecutive duplicates (table may repeat), preserve order
-seen = []
-for name, el, mem in steps:
-    if not seen or seen[-1][0] != name:
-        seen.append((name, el, mem))
-
-total = 0
-for name, el, mem in seen:
+total = 0.0
+for name, el in steps:
     total += el
-    print(f"{name:28s} {el:8.1f}s  ({el/60:5.1f} min)  peak {mem} MB")
-print(f"{'TOTAL':28s} {total:8.1f}s  ({total/3600:5.2f} h)")
+    print(f"{name:28s} {el:8.1f}s  ({el/60:5.1f} min)")
+print(f"{'TOTAL':28s} {total:8.1f}s  ({total/3600:5.2f} h)  [{len(steps)} steps]")
