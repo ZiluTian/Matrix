@@ -267,15 +267,43 @@ the script resolves `*` against the shape's own first point and draws
 them per-segment. Placed vias appear as `NEW M1 ( x y ) VIA12` (signal
 nets, `VIA12`…`VIA67`) or `NEW M5 0 + SHAPE STRIPE ( x y ) via5_6_…`
 (PDN); the span is parsed from the via name and each via is drawn on
-both metals it spans. Via density is physical (~37/µm² on M2: 171,919
-placed vias), so the full-die view shows them as faint dots — any
-individually-visible marker would mask the wires — while each per-layer
-image carries an 8 × 8 µm zoom inset where individual via squares and
-their wire stubs are readable. Counts (wires / rects / vias) are in
-each title. Shape counts confirm the stack usage of book §8.2: signals
-route on M1–M7, concentrated on M2/M3; M8/M9 have no shapes.
+both metals it spans — 215,617 via instances in total. Via density is
+physical (171,919 landings on M2 alone, ~37/µm²), so full-die views
+show them as faint dots — any individually-visible marker would mask
+the wires — while each per-layer image carries an 8 × 8 µm zoom inset
+where individual via squares and their wire stubs are readable. The
+overview grid repeats the counts (wires / rects / vias) in every panel
+title.
 
-![metal layers M1-M7](images/layers/metal_all.png)
+#### Why the nine panels look so different
+
+The layers are not nine copies of the same picture: each has a fixed
+role in the ASAP7 stack and in this flow's configuration
+(`MIN_ROUTING_LAYER M2`, `MIN_CLK_ROUTING_LAYER M4`,
+`MAX_ROUTING_LAYER M7`, `IR_DROP_LAYER M1` in
+`platforms/asap7/config.mk`), and the measured shape counts say exactly
+that:
+
+| Layer | Role in v2 | wires / rects / via landings |
+| --- | --- | --- |
+| M1 | power rails following the pin rows (`FOLLOWPIN`) + pin access; the router may not start signal routes here | 238 / 0 / 62,943 |
+| M2 | primary signal layer — short cell-to-cell hops | 64,395 / 23,297 / 171,919 |
+| M3 | primary signal layer + density-fill (`DRCFILL`) shapes | 70,493 / 7,224 / 135,835 |
+| M4 | clock trunk (clocks may not start below M4) + stacked via arrays stitching the PDN mesh | 15,578 / 3,833 / 36,130 |
+| M5 | vertical PDN straps (0.12 µm wide, 5.4 µm pitch, full die) + long wires | 5,353 / 1,949 / 13,729 |
+| M6 | horizontal PDN straps (0.288 µm wide, full die) + long wires | 3,725 / 723 / 7,568 |
+| M7 | sparse top signal layer — the routing range ends here | 1,537 / 283 / 3,110 |
+| M8 / M9 | defined by the tech LEF (9-metal stack, book §8.2) but unused | 0 / 0 / 0 |
+
+Read together, the nine panels are the router's layer strategy made
+visible: wire density falls off layer by layer as longer wires are
+pushed upward; the two full-die straight-line families on M5/M6 are
+power, not signals; M1's speckle is pure via density (the lower ends of
+the VIA12 hops); M8/M9 stay empty because a ~2,500 µm² die never needs
+them. That asymmetry is also why a single combined "all layers at once"
+picture would be unreadable — the views are per-layer on purpose.
+
+![metal layers M1–M9 overview](images/layers/metal_all.png)
 
 ## 5. How to verify correctness — exact reproducible steps
 

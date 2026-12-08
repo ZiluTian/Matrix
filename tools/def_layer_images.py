@@ -121,7 +121,7 @@ def parse_def(path):
 pdn_segs = defaultdict(list)
 pdn_rects = defaultdict(list)
 
-def render_layer(ax, lay, die, title, inset=False):
+def render_layer(ax, lay, die, title, inset=False, dot=(0.8, 0.25)):
     seg_list = segs[lay] + pdn_segs[lay]
     rect_list = rects[lay] + pdn_rects[lay]
     via_list = vias[lay]
@@ -139,9 +139,11 @@ def render_layer(ax, lay, die, title, inset=False):
                                alpha=0.85))
     if via_list:
         # full-die view: faint dots (via density is ~37/um^2 on M2; any
-        # individually-visible marker would mask the wires)
+        # individually-visible marker would mask the wires). dot=(size,
+        # alpha): the overview grid uses a stronger setting so the via
+        # density field is actually visible at panel scale.
         ax.scatter([p[0] for p in via_list], [p[1] for p in via_list],
-                   s=0.8, marker='s', c='#eceff1', alpha=0.25,
+                   s=dot[0], marker='s', c='#eceff1', alpha=dot[1],
                    linewidths=0, zorder=4)
     ax.autoscale_view()
     ax.set_xlim(die[0], die[2])
@@ -206,19 +208,27 @@ def main():
         fig, ax = plt.subplots(figsize=(6, 6), dpi=110)
         render_layer(ax, lay, die,
                      f"vercore — metal {lay} ({n_seg} wires, {n_rect} rects, "
-                     f"{n_via} vias)", inset=True)
+                     f"{n_via} vias)", inset=True, dot=(1.2, 0.3))
         fig.tight_layout()
         out = os.path.join(outdir, f"metal_{lay}.png")
         fig.savefig(out, facecolor='#101418')
         plt.close(fig)
         print(f"{lay}: {n_seg} segs, {n_rect} rects, {n_via} vias -> {out}")
 
-    # combined overview
+    # combined overview: per-panel counts in the title, stronger via
+    # dots so the placed-via density field is visible at panel scale
     fig, axes = plt.subplots(3, 3, figsize=(15, 15), dpi=100)
+    n_inst = sum(len(vias[l]) for l in METALS) // 2   # each via on 2 layers
     for ax, lay in zip(axes.flat, METALS):
         ax.set_facecolor('#101418')
-        render_layer(ax, lay, die, f"{lay}")
-    fig.suptitle("vercore v2 — per-metal-layer routing (M1..M9)",
+        n_seg = len(segs[lay]) + len(pdn_segs[lay])
+        n_rect = len(rects[lay]) + len(pdn_rects[lay])
+        n_via = len(vias[lay])
+        render_layer(ax, lay, die,
+                     f"{lay} — {n_seg} wires, {n_rect} rects, {n_via} vias",
+                     dot=(2.2, 0.45))
+    fig.suptitle("vercore v2 — per-metal-layer routing M1..M9; "
+                 f"placed vias ({n_inst:,} instances) as faint dots",
                  color='w', fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     out = os.path.join(outdir, "metal_all.png")
