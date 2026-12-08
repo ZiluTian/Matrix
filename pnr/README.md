@@ -6,6 +6,9 @@ run, and every layout image — including the reading guides for them
 (§3–4). The GDS/DEF/SPEF/netlist binaries are committed through Git
 LFS (§3.3); the runner is `tools/run_synth.sh`; the RTL is `../rtl/`.
 
+See [physical design explained](../BEGINNERS_GUIDE.md#4-turn-rtl-into-a-layout)
+for synthesis, metal layers, timing files, and sign-off terminology.
+
 ```
 pnr/
 ├── README.md          <- this file

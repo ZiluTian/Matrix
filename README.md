@@ -7,6 +7,9 @@ it implements **VerCore**, a single-issue, five-stage, in-order RV32I + Zmmul co
 It includes bare-metal verification against Spike, CoreMark benchmarking, and
 an OpenROAD/ASAP7 physical implementation.
 
+New to chip design? Start with the [beginner’s guide](BEGINNERS_GUIDE.md)
+to follow the code, test results, and layout one concept at a time.
+
 ## Results at a glance
 
 | Metric | Reproduction (v2) | Paper |

@@ -5,11 +5,14 @@ compressed instructions — exactly the spec in `spec/requirements.txt`
 (§3.1 verbatim). Every synthesis and simulation run in this repo reads
 these files; nothing here is generated.
 
+See [RTL and the five-stage pipeline explained](../BEGINNERS_GUIDE.md#2-read-the-cpu-as-hardware)
+for clocked logic, forwarding, hazards, and the multiplier.
+
 | File | Role |
 | --- | --- |
-| `vercore.v` | top: PC & pc+4 adder, ID/EX / EX/MEM / MEM-WB pipeline registers, hazard & stall control, operand forwarding, ZMMUL handshake glue |
-| `if_stage.v` | IF: PC register + pc+4 |
-| `id_stage.v` | ID: decode, register read (operands from `regfile`), immediate generation, mul-issue detection, forwarding muxes at the operand buses |
+| `vercore.v` | top: PC and pipeline registers, hazard and stall control, operand forwarding, ZMMUL handshake |
+| `if_stage.v` | IF: instruction fetch interface and PC + 4 |
+| `id_stage.v` | ID: decode, register addresses, immediate generation, branch/jump decision, load-use detection |
 | `ex_stage.v` | EX: ALU + mul-result selection (`alu_result` is the canonical EX result; mul result substituted when `mul_out_valid`) |
 | `riscv_zmmul_mul.v` | ZMMUL unit, v2: 2-stage pipelined Wallace tree (cut at level 3), latency 2, `mul_start`/`mul_out_valid`/`mul_out_ready` handshake; the pipeline stalls while a mul is pending (paper §3.2) |
 | `mem_stage.v` | MEM: load/store data path, byte enables, load-to-use forwarding |

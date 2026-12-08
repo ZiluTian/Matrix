@@ -9,6 +9,9 @@ Every claim in it is backed by a file in the repo, a log, or a command you
 can rerun (Appendix B). Where the reproduction deviates from the paper —
 and there were several — the deviation and its reason are stated plainly.
 
+New to CPU or chip design? The [beginner’s guide](BEGINNERS_GUIDE.md) explains
+the concepts used here, with pointers into the actual source code and reports.
+
 ---
 
 ## Contents

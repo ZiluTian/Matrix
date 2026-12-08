@@ -6,6 +6,9 @@ renders. Everything physical-design — the run artifacts (flow logs,
 `../pnr/`, and its reading guides (flow log, `6_finish.rpt` block by
 block, image catalog) are in `../pnr/README.md` §3–4.
 
+See the beginner’s guide for [simulation and waveforms](../BEGINNERS_GUIDE.md#3-check-the-cpu-in-simulation)
+and [how to interpret CoreMark, CPI, and timing](../BEGINNERS_GUIDE.md#5-interpret-the-benchmark-and-timing-results).
+
 **Environment convention:** all commands run from the repo root inside WSL
 (`Ubuntu-24.04`, as root). Paths such as `/root/ORFS-may/...` are WSL-side;
 the ORFS checkout is paired with the prebuilt OpenROAD binary

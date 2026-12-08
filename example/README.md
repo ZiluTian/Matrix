@@ -6,6 +6,9 @@ world" tour of the whole reproduction: the same `rtl/*.v` files that
 execute this example are the ones synthesized and placed-and-routed in
 `pnr/` (§5).
 
+If ISA, ELF, or pipeline stages are new to you, start with
+[C programs and the CPU that runs them](../BEGINNERS_GUIDE.md#1-turn-a-c-program-into-bytes).
+
 | File | Role |
 | --- | --- |
 | `hello.c` | the example program (also runs as part of the regression) |
@@ -107,8 +110,9 @@ The hazard moments this example actually hits:
 
 ## 4. Verify it
 
-The example is part of the regression — every architectural write is
-compared against Spike's commit log, cycle-exact:
+The example can be rerun as a directed regression test. On each RTL
+register-write event, the testbench checks the instruction address,
+destination register, and value against the next write in Spike's commit log:
 
 ```bash
 bash tools/run_test.sh hello
