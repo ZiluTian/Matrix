@@ -68,6 +68,7 @@ bash tools/run_synth.sh place cts route # resume from a stage
 | `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) | `images/final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` |
 | `route` | detail route — first *real* timing verdict | `DRT-0199 … = 0`, `ANT-0001/0002 … 0` | `images/final_routing.webp.png`; per-metal `images/layers/` |
 | `finish` | final STA, power/IR, GDS merge | `wns`, GDS `No orphan cells`; area table sums to design area | `runs/v*/6_finish.rpt` (committed), `6_final.gds/.def/.v` (Git LFS, §3.3); `images/final_worst_path.webp.png`, `final_ir_drop.webp.png`, `final_resizer.webp.png` |
+| `drc` | KLayout DRC on the final GDS with the ASAP7 deck (`platforms/asap7/drc/asap7.lydrc`) — the open equivalent of the tutorial's Calibre DRC | `6_drc_count.rpt` DRV count | `runs/v2/6_drc_count.rpt` (committed text); full `6_drc.lyrdb` left in the ORFS results dir (binary, regenerable) |
 
 After a run, copy the committed artifacts in (same layout as v1/v2):
 
