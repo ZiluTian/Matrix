@@ -6,6 +6,13 @@ corresponds to the current RTL. Run `git lfs pull` from the repository
 root to materialize the DEF, GDS, SPEF, and mapped netlists listed in
 each folder.
 
+Start with the local finish-report walkthrough for
+[v1](v1/README.md#read-the-finish-report) or
+[v2](v2/README.md#read-the-finish-report). Both show how to find the
+failing path in the report and subtract its arrival time from the
+required time. Positive setup slack is margin; negative setup slack
+is lateness. The same 676 ps target makes those two results comparable.
+
 ## Compare and verify
 
 ```bash

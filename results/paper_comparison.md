@@ -74,7 +74,7 @@ stall cycle per mul — the price of the 676 ps timing closure (§8.5).
 | Critical path | — | multiplier: Booth → 6-level Wallace → CPA, 1,291 ps arrival (all 159 violations on this path family) |
 | Area (ex-cache), post-synth cell area | — | 2,082 µm² (16,327 cells) |
 | Area (ex-cache), final P&R | 2809 µm² | **2,390 µm²** (63% of 3,766 µm² core; 0.85× paper) |
-| Hold / DRC / antenna | — | 0 violations / 0 DRC violations / clean |
+| Hold / router DRC / antenna | — | 0 / 0 / 0 violations |
 | Power, IR drop | — | 49.8 mW, 4.7% worst-case |
 | GDSII | produced | **produced** (`6_final.gds`, all LEF cells matched) |
 
@@ -94,7 +94,8 @@ vs v1); full P&R rerun **completed**:
 | Worst path | Booth→Wallace→CPA, 1,291 ps | mul stage-2 `lv3_q[28]→result_q[31]`, 936.7 ps arrival | — |
 | Setup skew | 33.5 ps | 17.6 ps | — |
 | Power / IR | 49.8 mW / 4.7% | 16.2 mW / 0.5–0.6% | — |
-| DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+| Router DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+| KLayout DRC on final GDS | Not run | [24,363 markers (flat ASAP7 deck)](../pnr/runs/v2/README.md#read-the-final-gds-drc-report) | — |
 | GDS | produced | produced (merge clean, no orphan cells) | produced |
 
 v2 verdict: **+40% frequency over v1 (835 → 1,168 MHz), ~3× power

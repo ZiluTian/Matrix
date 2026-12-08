@@ -114,11 +114,11 @@ The table maps the tutorial's steps to the checks performed here.
 | --- | --- | --- | --- |
 | Synthesis | Genus | Yosys + ABC (`bash tools/run_synth.sh synth`) | [Flat netlist](pnr/runs/v2/1_2_yosys.v), ~2,260 µm² |
 | Place-and-route | Innovus | OpenROAD (`floorplan`, `place`, `cts`, `route`) | [Placed cells and routed wiring](pnr/runs/v2/6_final.def) |
-| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and a separate KLayout GDS check (`bash tools/run_synth.sh drc`) | Router: 0 violations. KLayout: run exited before reporting a count; see [DRC status](pnr/README.md#post-route-gds-drc). |
+| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and KLayout on the archived GDS (`bash tools/run_gds_drc.sh`) | Router: 0 violations. Flat ASAP7 KLayout check: [24,363 report markers](pnr/runs/v2/README.md#read-the-final-gds-drc-report). |
 | LVS | Calibre + encrypted deck | ORFS ASAP7 does not ship the deck required by its `lvs` target | Not run |
 | Simulation (RTL / post-synthesis / post-route) | VCS | Icarus Verilog for RTL; Spike for directed-test comparison | RTL directed suite and CoreMark CRCs passed. VCS was unavailable, and gate-level simulation was not run. |
 | Power and rail analysis | Voltus | OpenROAD vectorless power and static IR drop (`finish`) | 16.2 mW estimated power and [0.51–0.59% IR drop](pnr/images/final_ir_drop.webp.png). Dynamic analysis with simulation activity was not run. |
-| Sign-off | Calibre DRC/LVS and timing/power closure reports | [Final STA and physical checks](pnr/runs/v2/6_finish.rpt) | No full sign-off: setup target missed, final-GDS DRC unverified, and LVS not run. |
+| Sign-off | Calibre DRC/LVS and timing/power closure reports | [Final timing and physical reports](pnr/runs/v2/README.md) | No full sign-off: setup target missed, KLayout flagged final-GDS geometry, and LVS was not run. |
 
 ### What the timing and power numbers mean
 
@@ -183,7 +183,7 @@ mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-v
 | ASAP7 | Predictive 7 nm PDK and standard-cell libraries used for synthesis and physical design | L. T. Clark et al., [“ASAP7: A 7-nm FinFET Predictive Process Design Kit”](https://doi.org/10.1016/j.mejo.2016.04.006), *Microelectronics Journal*, 2016; [ASAP7 repository](https://github.com/The-OpenROAD-Project/asap7) |
 | Yosys and ABC | RTL synthesis, logic optimization, and technology mapping to ASAP7 cells | [Yosys documentation](https://yosyshq.readthedocs.io/); [Berkeley ABC](https://people.eecs.berkeley.edu/~alanmi/abc/) |
 | OpenSTA | Static timing analysis of the routed core with extracted parasitics | [OpenSTA project](https://github.com/The-OpenROAD-Project/OpenSTA) |
-| KLayout | Post-route GDS DRC attempts with the ORFS ASAP7 rule deck | [KLayout DRC documentation](https://www.klayout.de/doc/manual/drc_basic.html) |
+| KLayout | Post-route GDS DRC with the ORFS ASAP7 rule deck in flat mode | [KLayout DRC documentation](https://www.klayout.de/doc/manual/drc_basic.html) |
 | RISC-V GNU toolchain | Compiling, linking, and disassembling the bare-metal RV32 programs | [RISC-V GNU toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) |
 | Icarus Verilog and Spike | RTL simulation and reference ISA execution for commit-log comparisons | [Icarus Verilog documentation](https://steveicarus.github.io/iverilog/); [Spike RISC-V ISA simulator](https://github.com/riscv-software-src/riscv-isa-sim) |
 | EEMBC CoreMark | Processor benchmark and known-CRC validation | [CoreMark source and run rules](https://github.com/eembc/coremark) |

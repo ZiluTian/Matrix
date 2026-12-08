@@ -58,6 +58,11 @@ show how to verify routing and read the timing verdict. To see where a
 run spent time, run `python3 tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`;
 it prints elapsed seconds by stage and a `TOTAL` line.
 
+[`run_gds_drc.sh`](run_gds_drc.sh) checks the archived v2 GDS using the
+ASAP7 KLayout deck in flat mode. It writes a report database and count
+under `build/drc-flat/`; the [archived result and interpretation](../pnr/runs/v2/README.md#read-the-final-gds-drc-report)
+explain the expected 24,363 markers.
+
 [`synth_hier.sh`](synth_hier.sh) runs a separate synthesis with RTL
 module boundaries preserved. `bash tools/synth_hier.sh /root/vercore_hier.v`
 writes a netlist for the module-area chart. It is not the flat netlist

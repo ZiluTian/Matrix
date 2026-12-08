@@ -265,8 +265,10 @@ readability; the drawings do not replace mask geometry.
 - **DRC** (design rule checking) looks for illegal geometry such as narrow
   wires, inadequate spacing, or insufficient via enclosure. OpenROAD's
   router reported zero detailed-route violations. The separate
-  [KLayout GDS check](pnr/README.md#post-route-gds-drc) has no verified
-  final report; it uses a different set of checks on the final layout.
+  [KLayout GDS check](pnr/runs/v2/README.md#read-the-final-gds-drc-report)
+  flagged 24,363 report items using the ASAP7 deck in flat mode. A
+  marker is a flagged location for one rule; several rules can flag
+  the same geometry.
 - **LVS** (layout versus schematic) extracts connections from layout
   and compares them with the intended netlist. It was not run here
   because the bundled ASAP7 platform does not provide the required deck
@@ -285,7 +287,8 @@ readability; the drawings do not replace mask geometry.
   with SPEF for timing; it does not report SDF gate-level simulation.
 - **Sign-off** is a decision based on meeting timing, physical, and
   electrical requirements. The current design produced GDS and
-  estimates, but missed the setup target and has incomplete GDS DRC/LVS.
+  estimates, but missed the setup target, has unresolved GDS DRC
+  markers, and has no LVS result.
 
 ## 5. Interpret the benchmark and timing results
 

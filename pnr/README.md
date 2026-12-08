@@ -74,7 +74,7 @@ bash tools/run_synth.sh place cts route # resume from a stage
 | `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) | `images/final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` |
 | `route` | detail route — first *real* timing verdict | `DRT-0199 … = 0`, `ANT-0001/0002 … 0` | `images/final_routing.webp.png`; per-metal `images/layers/` |
 | `finish` | final STA, power/IR, GDS merge | `wns`, GDS `No orphan cells`; area table sums to design area | `runs/v*/6_finish.rpt` (committed), `6_final.gds/.def/.v` (Git LFS, §3.3); `images/final_worst_path.webp.png`, `final_ir_drop.webp.png`, `final_resizer.webp.png` |
-| `drc` | KLayout DRC on the final GDS with the ASAP7 deck (`platforms/asap7/drc/asap7.lydrc`) | No verdict; see [post-route GDS DRC](#post-route-gds-drc) | ORFS report database (`6_drc.lyrdb`) and count (`6_drc_count.rpt`) are written on completion |
+| GDS DRC | KLayout checks the archived v2 GDS with the ASAP7 deck in flat mode (`bash tools/run_gds_drc.sh`) | 24,363 markers; see [post-route GDS DRC](#post-route-gds-drc) | [`6_drc_count.rpt`](runs/v2/6_drc_count.rpt) and [`6_drc.lyrdb`](runs/v2/6_drc.lyrdb) (Git LFS) |
 
 After a run, copy the committed artifacts in (same layout as v1/v2):
 
@@ -158,14 +158,15 @@ the archived run before replacing it.
 
 ### 3.3 The physical artifacts (Git LFS)
 
-The binary outputs of each run are committed through Git LFS
+The larger outputs of each run are committed through Git LFS
 (`.gitattributes` tracks `*.def *.gds *.spef *.vcd *.elf *.hex` plus the
-netlist paths under `runs/`):
+selected netlists and KLayout report database under `runs/`):
 
 | Run | Files | Sizes |
 | --- | --- | --- |
 | v1 | `6_final.def`, `6_final.gds`, `6_final.v` | 21.5 / 26.1 / 2.2 MB |
 | v2 | same, plus `6_final.spef`, `1_2_yosys.v` | 21.8 / 26.3 / 2.3 / 30.6 / 3.0 MB |
+| v2 GDS DRC | `6_drc.lyrdb` | 7.5 MB |
 
 What each is for:
 
@@ -182,6 +183,8 @@ What each is for:
 
 Regenerate by re-running `tools/run_synth.sh` and copying from
 `/root/ORFS-may/flow/results/asap7/vercore/base/` (the cp block in §2).
+Regenerate the marker database separately with the
+[GDS DRC command](#post-route-gds-drc).
 The per-stage `.odb` databases (9–36 MB each) are deliberately *not*
 committed: OpenROAD-internal binary format, fully regenerable, and not
 human-readable.
@@ -308,15 +311,17 @@ picture would be unreadable — the views are per-layer on purpose.
 
 ### Post-route GDS DRC
 
-Run the bundled ASAP7 KLayout deck with `bash tools/run_synth.sh drc`.
-ORFS writes the log under `flow/logs/asap7/vercore/base/6_drc.log` and
-the report database and count under `flow/reports/asap7/vercore/base/`
-in `/root/ORFS-may/`. The first attempt timed out before KLayout
-started. On the second attempt, KLayout 0.28.16 exited during the
-`ACTIVE.LUP.1` latch-up check and wrote neither report. The run did not
-establish a GDS DRC violation count. OpenROAD's final detailed-route
-check reported zero violations (`DRT-0199`); that result covers the
-router's checks.
+The bundled ORFS target (`bash tools/run_synth.sh drc`) did not
+produce a report: the first attempt timed out before KLayout started;
+the second exited during `ACTIVE.LUP.1`. A separate run used the same
+rule expressions on the **archived v2 GDS**, with KLayout 0.28.16 in
+flat, untiled, single-threaded mode. It reported **24,363 markers**.
+
+Use `bash tools/run_gds_drc.sh` to regenerate the flat-mode result.
+The [local DRC report notes](runs/v2/README.md#read-the-final-gds-drc-report)
+explain how to open the marker database and interpret the count.
+OpenROAD's final detailed-route check reported zero violations
+(`DRT-0199`); it covers the router's rules, not the same set as KLayout.
 
 ## 5. How to verify correctness — exact reproducible steps
 

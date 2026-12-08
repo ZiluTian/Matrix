@@ -12,18 +12,12 @@ started. The second exited with status 1 during `ACTIVE.LUP.1`
 The cause is unconfirmed. The ORFS-regenerated GDS has a different
 SHA-256 from the checked-in v2 GDS.
 
-A separate local retry tests the **checked-in v2 GDS** in flat,
-single-threaded mode with tiling disabled and the same rule expressions.
-Command: `wsl -d Ubuntu-24.04 -u root -- bash build/retry_drc_flat.sh`.
-The ignored local `build/drc-flat/` directory holds `inputs.sha256`,
-`klayout.log`, and (on success) the report database and count. Background
-shell ID: `sh_254d2112e001AgLk9dtBtTC1et`. Leave the local run alone.
-Use `wsl -d Ubuntu-24.04 -u root -- pgrep -af klayout` to check the
-process if the completion notification was missed. If it completes,
-verify the report and input hash, add the count to `pnr/runs/v2/`, and
-update both READMEs with the result, execution mode and regeneration
-command. If it fails, record the last rule reached and report GDS DRC
-as unverified. OpenROAD router DRC and antenna checks both reported zero.
+The separate flat, untiled, single-threaded run on the **checked-in v2
+GDS** finished on KLayout 0.28.16 with **24,363 markers**. The original
+run log and input hashes are in `build/drc-flat/`. The repository now
+includes the [count and marker database](pnr/runs/v2/README.md#read-the-final-gds-drc-report)
+and the reproduction command `bash tools/run_gds_drc.sh`. OpenROAD
+router DRC and antenna checks both reported zero under their own checks.
 
 ---
 

@@ -754,7 +754,8 @@ cycles vs v1) before re-running P&R.
 | Worst path | Booth→Wallace→CPA (1,291 ps) | multiplier **stage 2** `lv3_q[28]→result_q[31]` (936.7 ps arrival) | — |
 | Setup skew | 33.5 ps | 17.6 ps | — |
 | Power / IR drop | 49.8 mW / 4.7% | **16.2 mW / 0.5–0.6%** | — |
-| DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+| Router DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+| KLayout DRC on final GDS | Not run | [24,363 markers (flat ASAP7 deck)](pnr/runs/v2/README.md#read-the-final-gds-drc-report) | — |
 
 The v2 verdict, honestly: **the redesign bought +40% frequency (835 →
 1,168 MHz) and cut power ~3×, but still misses the 1.479 GHz target.** The
@@ -796,7 +797,7 @@ i.e. the pipeline registers cost ~115 µm² (+4.8%) and are well worth it.
 | CPI | ≤ 1.5 | 1.22 (CoreMark timed region, v1); directed 1.10–1.46 (v2) | ✅ |
 | Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: 834.9 MHz** (−521.63 ps); **v2 (pipelined mul): 1,167.9 MHz** (−180.20 ps, stage-2 multiplier path) — not met, but +40% over v1 | ⚠️ |
 | Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²; v2: 2,505 µm²** (0.85–0.89× paper) | ✅ |
-| GDSII | produced | **produced for both runs** (`pnr/runs/v1/` and `pnr/runs/v2/`, DRC-clean) | ✅ |
+| GDSII | produced | **produced for both runs** (`pnr/runs/v1/` and `pnr/runs/v2/`); the flat KLayout check flagged v2 geometry | ✅ for export |
 | Bugs caught by verification loop | yes (paper §4) | 2 (RTL shift mux; MD5 C UB) | ✅ same failure mode |
 
 The reproduction's headline result — **same benchmark, same configuration,
