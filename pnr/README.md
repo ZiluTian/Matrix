@@ -78,6 +78,30 @@ cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt  pnr/runs/v3/
 cp /root/ORFS-may/flow/reports/asap7/vercore/base/*.webp.png    pnr/images/
 ```
 
+### What the flow consumes from `../rtl/`
+
+The physical flow and the functional verification read the *same* RTL:
+`tools/run_synth.sh` stages `rtl/*.v` + `rtl/*.vh` into the ORFS design
+source dir on every run (the `cp "$ROOT"/rtl/*.v ...` line), and
+`pnr/config/vercore_config.mk` adds the dir to the include path (so
+`vercore_defs.vh` resolves). Synthesis top is `vercore` — the cache
+model is *not* in the image, which is what makes the area number the
+paper's "ex-cache" metric:
+
+| `rtl/` file | In the synthesized design | Where it shows up downstream |
+| --- | --- | --- |
+| `vercore.v` | top: PC, pipe regs, stall/forward control | `TOP` block, 352 µm² (14.3 %) in `images/floorplan_modules.png` |
+| `riscv_zmmul_mul.v` | `u_mul`: 2-stage Wallace + handshake | `EX-MUL`, 1,008 µm² (40.9 %); worst path `u_mul.lv3_q[2][28] → u_mul.result_q[31]` (`runs/v2/6_finish.rpt`) |
+| `regfile.v` | `u_regfile`: 32×32 flop file | `REGFILE`, 813 µm² (33.0 %) |
+| `ex_stage.v`, `id_stage.v`, `if_stage.v`, `mem_stage.v`, `wb_stage.v` | pipeline stages (ALU+mul-select in EX; decode/forwarding in ID; branch compare in ID) | `EX-ALU` 6.8 %, `ID` 3.9 %, `IF`/`MEM`/`WB` small |
+| `vercore_defs.vh` | shared encodings (ALU ops, opcodes) | include file, no cells of its own |
+| `cache_model.v` | **excluded** (TB-side only) | absent from the netlist → "ex-cache" area metric |
+
+The other half of the chain: the same files go to iverilog with
+`tb/vercore_tb.v` for Spike cycle-exact verification (`tools/
+run_all_tests.sh`), so a timing/area number in `runs/v*/` always
+describes exactly the RTL that passed the directed suite.
+
 ## 3. Reading the run artifacts (`runs/v1/`, `runs/v2/`)
 
 Each directory is one complete RTL-to-GDS run's committed text artifacts.
@@ -200,12 +224,18 @@ python3 tools/def_layer_images.py \
   pnr/images/layers
 ```
 
-DEF routing shapes are zero-thickness centerlines (`( x y ) ( x * )`); the
-script resolves `*` against the shape's own first point and draws them
-per-segment; via boxes and PDN straps as filled rectangles. Shape counts
-per layer confirm the stack usage of book §8.2: signals route on M1–M7,
-concentrated on M2/M3 (M2 64,395 segments + 23,297 rects; M3 70,493 +
-7,224; M4–M7 thin out); M8/M9 have no shapes.
+DEF routing shapes are zero-thickness centerlines (`( x y ) ( x * )`);
+the script resolves `*` against the shape's own first point and draws
+them per-segment. Placed vias appear as `NEW M1 ( x y ) VIA12` (signal
+nets, `VIA12`…`VIA67`) or `NEW M5 0 + SHAPE STRIPE ( x y ) via5_6_…`
+(PDN); the span is parsed from the via name and each via is drawn on
+both metals it spans. Via density is physical (~37/µm² on M2: 171,919
+placed vias), so the full-die view shows them as faint dots — any
+individually-visible marker would mask the wires — while each per-layer
+image carries an 8 × 8 µm zoom inset where individual via squares and
+their wire stubs are readable. Counts (wires / rects / vias) are in
+each title. Shape counts confirm the stack usage of book §8.2: signals
+route on M1–M7, concentrated on M2/M3; M8/M9 have no shapes.
 
 ![metal layers M1-M7](images/layers/metal_all.png)
 

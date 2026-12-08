@@ -49,6 +49,11 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 
 ## Physical design flow
 
+A worked example that ties the whole chain together — a tiny C program
+(`sw/tests/t_hello.c`), the RISC-V instructions it compiles to, and what
+each pipeline stage does to execute them (including the ZMMUL stall) —
+is in [`COMPANION_BOOK.md`](COMPANION_BOOK.md), Appendix F.
+
 `bash tools/run_synth.sh [stage...]` runs the RTL-to-GDS chain on ORFS +
 ASAP7 (~33 min total); naming stages resumes from there
 (`run_synth.sh place cts route`). The chain, in order:
