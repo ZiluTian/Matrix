@@ -1,22 +1,32 @@
 #!/usr/bin/env python3
-"""List VCD signal inventory (hierarchy paths) for selecting waveform signals."""
+"""List VCD signal inventory with full hierarchical paths.
+
+Usage: vcd_list.py <file.vcd> [regex-filter]
+"""
 import re, sys
 
 path = sys.argv[1]
 filt = sys.argv[2] if len(sys.argv) > 2 else None
-vars_ = {}
+
+stack = []          # scope stack
+vars_ = {}          # full path -> (id, width)
 with open(path, 'rb') as f:
     for raw in f:
         line = raw.decode('ascii', 'replace').strip()
-        if line.startswith('$var'):
-            # $var wire 1 ! name id $end  (or $var wire 32 [31:0] name id $end)
+        if line.startswith('$scope'):
+            stack.append(line.split()[2])
+        elif line.startswith('$upscope'):
+            if stack:
+                stack.pop()
+        elif line.startswith('$var'):
+            # $var <type> <width> <id> <name> [$end]  (iverilog order)
             parts = line.split()
-            # parts: $var <type> <width> <msb?> <name> <id> $end  (msb optional)
-            if len(parts) >= 6 and parts[-1] == '$end':
-                name = parts[-3]
-                vid = parts[-2]
+            if len(parts) >= 5 and parts[-1] == '$end':
                 width = parts[2]
-                vars_[name] = (vid, width)
+                vid = parts[3]
+                name = parts[4]
+                full = '.'.join(stack + [name])
+                vars_[full] = (vid, width)
         elif line.startswith('$enddefinitions'):
             break
 
