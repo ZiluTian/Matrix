@@ -1,86 +1,96 @@
 # Design Conductor Reproduction: VerCore RISC-V CPU
 
-Reproduction of the experiment in **"Design Conductor: An agent autonomously builds a
-1.5 GHz Linux-capable RISC-V CPU"** (arXiv:2603.08716v1).
+This repository reproduces the CPU design experiment from
+[*Design Conductor: An agent autonomously builds a 1.5 GHz Linux-capable RISC-V CPU*](https://arxiv.org/abs/2603.08716v1).
+Starting with the paper's [219-word requirements](spec/requirements.txt),
+it implements **VerCore**, a single-issue, five-stage, in-order RV32I + Zmmul core.
+It includes bare-metal verification against Spike, CoreMark benchmarking, and
+an OpenROAD/ASAP7 physical implementation.
 
-The paper's experiment: given a 219-word requirements document
-(`spec/requirements.txt`, verbatim from paper §3.1), an autonomous agent builds
-**VerCore** — an RV32I+ZMMUL, 5-stage in-order single-issue pipelined RISC-V CPU —
-verifies it cycle-by-cycle against **Spike** (paper ref [3], `#bib.bib2`), runs
-test programs including MD5 and **CoreMark** (paper result: score 3261, CPI ≤ 1.5),
-and targets 1.6 GHz clock on the **ASAP7 7nm PDK** via OpenROAD (paper result:
-1.48 GHz, 2809 µm² ex-cache).
+## Results at a glance
 
-This repo re-runs that experiment: same input spec, same methodology
-(design proposal → per-module review/testbenches → RTL → Spike-based integration
-verification → PPA closure), measuring how close we get to the paper's numbers.
+| Metric | Reproduction (v2) | Paper |
+| --- | --- | --- |
+| Directed RTL tests | 5/5 passed; zero register-write mismatches against Spike | — |
+| CoreMark at 1.48 GHz | **3,765 iter/s** from 3,930,554 simulated cycles; EEMBC CRCs passed | 3,261 iter/s |
+| CoreMark CPI | 1.2497 | ≤ 1.5 requirement |
+| Post-route frequency | **1,167.9 MHz** (STA estimate) | 1.48 GHz reported |
+| Post-route cell area, excluding cache | **2,505 µm²** | 2,809 µm² |
+| Setup slack at the 676 ps SDC target | **−180.20 ps**; target missed on the second multiplier stage | — |
 
-**Full narrative of the reproduction — tools, flow, bugs found, results — is
-in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
+The CoreMark rate uses 1.48 GHz as a common comparison clock. The routed
+reproduction does not meet that clock. Pipelining the multiplier raised the
+estimated Fmax from 834.9 MHz (v1) to 1,167.9 MHz (v2). See the
+[full results and v1/v2 comparison](results/paper_comparison.md).
 
-## Layout
+## Run the worked example
+
+Follow [`example/README.md`](example/README.md) from [C source](example/hello.c)
+to RISC-V disassembly, pipeline execution, and the synthesized multiplier.
+With the [toolchain installed](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools),
+run from the repository root in WSL:
+
+```bash
+git lfs install
+git lfs pull
+bash tools/run_test.sh hello
+```
+
+Expected: `[TB] RESULT: PASS`, with `cycles=29 insns=24 writes=16 CPI=1.2083`.
+For the full directed suite and the ten-iteration CoreMark run:
+
+```bash
+bash tools/run_all_tests.sh
+bash tools/run_coremark_test.sh 10
+```
+
+See [simulation artifacts and expected outputs](results/README.md) and the
+[physical-design verification steps](pnr/README.md#5-how-to-verify-correctness--exact-reproducible-steps).
+
+## Repository guide
 
 | Path | Contents |
 | --- | --- |
-| `spec/` | Requirements doc (verbatim input) + design proposal |
-| `rtl/` | VerCore RTL (Verilog-2001) — `rtl/README.md`: file roles, verification, downstream pointers |
-| `example/` | Worked example: tiny C program → RISC-V instructions → pipeline stage-by-stage tour — `example/README.md` |
-| `tb/` | Integration testbench (Spike trace comparison) + unit testbenches |
-| `sw/` | Bare-metal test programs (ALU/hazard/mul directed tests, MD5, CoreMark) |
-| `tools/` | elf2hex, Spike commit-log → trace conversion, VCD analysis (paper Listing 1) |
-| `build/` | Build/sim outputs (generated) |
-| `results/` | Verdict table vs paper + waveform renders — `results/README.md`; P&R run artifacts and their reading guides: `pnr/README.md` |
-| `pnr/` | Place-and-route: config inputs (ORFS config.mk + SDC), per-run artifacts (flow log + finish report), all layout images — `pnr/README.md` |
-| `COMPANION_BOOK.md` | Companion book: what was done, how, and why |
+| [`spec/`](spec/) | Paper requirements and design proposal |
+| [`rtl/`](rtl/) | Core, pipeline stages, register file, multiplier, and testbench memory model |
+| [`example/`](example/) | Worked C-to-pipeline example |
+| [`tb/`](tb/) | Unit testbenches and the Spike comparison harness |
+| [`sw/`](sw/) | Bare-metal directed tests, MD5, and the CoreMark port |
+| [`tools/`](tools/) | Build, test, physical-design, and figure-generation scripts |
+| [`results/`](results/) | Paper comparison, simulation artifacts, and waveforms |
+| [`pnr/`](pnr/) | ORFS configuration, timing constraints, physical-design runs, and layout images |
+| [`images/`](images/) | Architecture and logical floorplan figures |
+| [`COMPANION_BOOK.md`](COMPANION_BOOK.md) | Tool setup, methodology, debugging, and detailed results |
 
-**Git LFS:** generated artifacts are committed through LFS — sim images
-and traces (`results/sim/`), waveform VCDs (`results/waveforms/`), and
-the P&R binaries (DEF/GDS/SPEF/netlists under `pnr/runs/`). After
-cloning run `git lfs install` (or `git lfs pull` if cloned without LFS);
-without it those files come down as pointer stubs. The scratch source
-dirs (`build/`, `sw/build/`) stay ignored.
+Git LFS stores the larger simulation images, VCDs, and physical-design
+artifacts (DEF, GDS, SPEF, and selected netlists). Build directories
+`build/` and `sw/build/` are local scratch space.
 
-## Method (mirrors paper §3.2)
+## Core architecture
 
-1. **Design proposal** from the requirements doc (`spec/design_proposal.md`).
-2. **Per-module design review** folded into the proposal (`spec/design_proposal.md`:
-   stage-by-stage signal lists, hazard/stall/flush analysis, CPI strategy), with
-   each module exercised by directed tests before integration.
-3. **RTL implementation** with per-module testbenches passing before integration.
-4. **Integration verification vs Spike**: every register write of the DUT is
-   compared (PC, rd, value, in order) against Spike's commit log; memory-image
-   and final-state checks; CPI measured from cycle counts vs committed instruction
-   counts (paper §5.3).
-5. **PPA closure**: measure CoreMark score and CPI; then synthesis/place-and-route
-   on ASAP7 via OpenROAD flow scripts for timing/area/GDSII (stage-by-stage
-   below).
-
-## Physical design flow
-
-Start with the worked example that ties the whole chain together — a
-tiny C program ([`example/hello.c`](example/hello.c)), the RISC-V
-instructions it compiles to, and what each pipeline stage does to
-execute them (including the ZMMUL stall), down to the silicon block
-that executes the `mul`: [`example/README.md`](example/README.md).
+The [design proposal](spec/design_proposal.md) follows the paper's
+requirements-to-RTL workflow. The integration testbench compares the
+sequence of RTL register writes (instruction PC, destination register,
+and value) against Spike's commit log. CPI comes from RTL cycle and
+instruction counts.
 
 ![VerCore pipeline and memory subsystem](images/vercore_pipeline.png)
 
-*VerCore as designed: five in-order stages (IF/ID/EX/MEM/WB separated by
-pipeline registers), the async-read flop regfile with the EX > MEM > WB
-forwarding network, the three hazard controls (load-use stall, global
-mul stall, branch-in-ID redirect), and the TB-side 64 KiB memory model —
-the core is synthesized "ex-cache". Generated by `tools/arch_diagram.py`;
-every fact in the figure is an RTL anchor (`rtl/*.v`).*
+*VerCore’s five pipeline stages, register file, forwarding and hazard
+controls, and instruction/data memory interfaces. The 64 KiB RAM belongs
+to the testbench, so the area, timing, and power figures cover the core
+only (the paper calls this “ex-cache”). Regenerate with
+`python3 tools/arch_diagram.py images/vercore_pipeline.png`.*
 
 ![Logical architectural floorplan](images/floorplan_modules.png)
 
-*The logical architectural floorplan: hierarchy-preserving synthesis of
-the RTL, rectangles sized by real ASAP7 cell area — where each
-architectural block lands in silicon: `EX-MUL` 1,008 µm² (40.9 %),
-`REGFILE` 813 µm² (33.0 %), top level 352 µm² (14.3 %), `EX-ALU` 167 µm²,
-`ID` 97 µm². The multiplier dominates by 6× over the ALU — which is also
-where the timing path closes (below). Generated by `tools/floorplan_modules.py`
-from the hier netlist; the P&R-side views are in `pnr/images/`.*
+*Logical floorplan sized by cell area from hierarchy-preserving synthesis.
+The multiplier accounts for 1,008 µm² (40.9%) and the register file for
+813 µm² (33.0%). Rectangle positions are illustrative. The
+[floorplan generation commands and placed-instance view](pnr/README.md#42-floorplan-views)
+are in the physical-design guide.*
+
+## Physical design flow
 
 ### The flow, mapped to the ASAP7 tutorial
 
@@ -90,44 +100,26 @@ The table maps the tutorial's steps to the checks performed here.
 
 | Tutorial stage | Tutorial tool | This reproduction | Result |
 | --- | --- | --- | --- |
-| Synthesis | Genus | Yosys + abc (`run_synth.sh synth`) | flat netlist `1_2_yosys.v` (LFS); ~2,260 µm² |
-| Place-and-Route | Innovus | OpenROAD: floorplan → place → cts → route → finish (`run_synth.sh`) | `pnr/runs/v2/`: Fmax 1,168 MHz, 2,505 µm², WNS −180 ps |
+| Synthesis | Genus | Yosys + ABC (`bash tools/run_synth.sh synth`) | [Flat netlist](pnr/runs/v2/1_2_yosys.v), ~2,260 µm² |
+| Place-and-route | Innovus | OpenROAD (`bash tools/run_synth.sh`) | [Routed netlist and GDS](pnr/runs/v2/) |
 | DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and a separate KLayout GDS check (`bash tools/run_synth.sh drc`) | Router: 0 violations. KLayout: run exited before reporting a count; see [DRC status](pnr/README.md#post-route-gds-drc). |
-| LVS | Calibre + encrypted deck | **not runnable** — ORFS's `lvs` target needs `KLAYOUT_LVS_FILE`, which the ASAP7 platform does not ship; the tutorial's deck is a licensed, encrypted tarball | explained below |
-| Simulation (RTL / syn / par) | VCS | RTL: Icarus Verilog + Spike (`run_all_tests.sh`, `run_coremark_test.sh`) | 5/5 directed + CoreMark EEMBC CRCs PASS; gate-level simulation not run |
-| Power/Rail analysis | Voltus (dynamic, from `sim-par` SAIF; static fallback) | OpenROAD `finish` static IR/power (vectorless) | IR drop 0.51–0.59 %, 16.2 mW; `pnr/images/final_ir_drop.webp.png` |
-| Sign-off | Calibre DRC/LVS + timing/power closure sign-off reports | `finish` reports, antenna and router DRC | Full sign-off not achieved: setup timing missed (WNS −180.20 ps at a 676 ps target), GDS DRC unverified, and LVS not run |
+| LVS | Calibre + encrypted deck | ORFS ASAP7 does not ship the deck required by its `lvs` target | Not run |
+| Simulation (RTL / post-synthesis / post-route) | VCS | Icarus Verilog for RTL; Spike for directed-test comparison | RTL directed suite and CoreMark CRCs passed. VCS was unavailable, and gate-level simulation was not run. |
+| Power and rail analysis | Voltus | OpenROAD vectorless power and static IR drop (`finish`) | 16.2 mW estimated power and [0.51–0.59% IR drop](pnr/images/final_ir_drop.webp.png). Dynamic analysis with simulation activity was not run. |
+| Sign-off | Calibre DRC/LVS and timing/power closure reports | [Final STA and physical checks](pnr/runs/v2/6_finish.rpt) | No full sign-off: setup target missed, final-GDS DRC unverified, and LVS not run. |
 
-**Sign-off** is the `finish` stage's report battery in
-`pnr/runs/v2/6_finish.rpt` (block-by-block reading guide:
-[`pnr/README.md`](pnr/README.md) §3.2): setup (`report_wns` /
-`report_checks -path_delay max`), hold (`-path_delay min`, all MET),
-smallest period (`report_clock_min_period` → Fmax), clock skew,
-electrical rules (`max_slew` / `max_cap` / `max_fanout`),
-`-unconstrained` paths, plus antenna (`ANT-0001/0002` = 0 at route),
-PDN connectivity (`PSM-0040`), GDS merge integrity (`No orphan cells`)
-and the IR/power report. The v2 setup miss is on the multiplier
-stage-2 path ([paper comparison](results/paper_comparison.md)).
-
-**Scope of the remaining checks:**
-
-- **LVS** is outside the PPA reproduction: the bundled ORFS ASAP7 platform
-  has no LVS deck. The GDS merge and PDN checks do not extract layout
-  connectivity for an independent comparison with the netlist.
-- **VCS** requires a commercial license. Icarus + Spike covers the RTL
-  functional tests, and post-route STA with extracted SPEF supplies
-  WNS and Fmax. Synthesis and post-route gate-level simulation, including
-  SDF timing simulation, were not run.
-- **Voltus dynamic power** needs activity from a gate-level simulation
-  (SAIF); without it Voltus falls back to the static/vectorless analysis
-  that the `finish` stage runs here, so the reported IR-drop/power figures
-  are the open equivalent of the tutorial's default `make power-par`.
+RTL simulation and static timing analysis provide the functional and
+timing measurements for this reproduction. Post-route STA uses extracted
+SPEF to check setup, hold, skew, and electrical constraints. Final-GDS DRC
+and LVS would be required for physical sign-off; router DRC and GDS merge
+checks cover different stages.
 
 ### Inside place-and-route (ORFS stages)
 
-`bash tools/run_synth.sh [stage...]` runs the RTL-to-GDS chain on ORFS +
-ASAP7 (~33 min total); naming stages resumes from there
-(`run_synth.sh place cts route`). The chain, in order:
+`bash tools/run_synth.sh` runs the RTL-to-GDS chain on ORFS + ASAP7
+(about 33 minutes in the recorded run). You can also request targets,
+for example `bash tools/run_synth.sh place cts route`; ORFS builds any
+required dependencies.
 
 ```
 synth ──► floorplan ──► place ──► cts ──► route ──► finish
@@ -135,54 +127,20 @@ netlist   die + PDN    global    clock   detail    final STA
           straps       place     tree    route     + power + GDS
 ```
 
-| Stage | What it does | Hard gate |
+| Stage | What it does | What to check |
 | --- | --- | --- |
-| `synth` | Yosys + abc against the ASAP7 NLDM libs → flat gate-level netlist | cell count sane, no latches |
-| `floorplan` | die/core from `pnr/config/vercore_config.mk` (55 % util, square, 2 µm margin), PDN straps, tap/filler insertion | `PSM-0040` PDN connected |
-| `place` | global placement, timing-driven | place DRC = 0 (slack here is *optimistic*: ideal clocks) |
-| `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) |
-| `route` | detail route — first *real* timing verdict (wire + slew delays enter STA) | `DRT-0199` violations = 0, antenna = 0 |
+| `synth` | Map RTL to ASAP7 standard cells with Yosys and ABC | Mapped area and inferred cells |
+| `floorplan` | Set die/core dimensions, place pins, and build the power distribution network | `PSM-0040` power-grid connectivity |
+| `place` | Place and legalize standard cells | Placement violations and pre-route slack |
+| `cts` | Insert and balance the clock tree | Clock skew (v2: 17.60 ps setup skew) |
+| `route` | Global and detailed routing | `DRT-0199` violations = 0, antenna = 0 |
 | `finish` | final STA vs the SDC, power/IR analysis, GDS merge | `wns` vs the 676 ps target; GDS `No orphan cells` |
 
-Inputs are the RTL (`rtl/`) plus the two config files (`pnr/config/`:
-`vercore_config.mk`, `vercore.sdc`); `run_synth.sh` stages both into ORFS
-on every run. Committed per-run text artifacts: `pnr/runs/v1/`,
-`pnr/runs/v2/` (flow log + `6_finish.rpt`); all layout images (ORFS
-renders, floorplan views, per-metal layers): `pnr/images/`. The
-stage-by-stage guide, image catalog and exact verification steps are in
-[`pnr/README.md`](pnr/README.md). Functional gates run *before* P&R —
-`tools/run_all_tests.sh` (directed suite vs Spike) and
-`tools/run_coremark_test.sh` (EEMBC CRC check) — a functional bug caught
-post-route costs the full ~33 min flow.
-
-## Status
-
-- [x] Environment: Icarus Verilog 12, RISC-V GNU toolchain 13.2, Spike 1.1.1-dev
-      (WSL Ubuntu 24.04); ORFS (May 2026) + OpenROAD 26Q2 + Yosys 0.71 for phase 2
-- [x] Design proposal from the requirements doc (`spec/design_proposal.md`)
-- [x] RTL: full VerCore (5-stage in-order pipeline, radix-4 Booth ZMMUL
-      multiplier, ID-stage forwarding, branch-in-ID) — compiles clean
-- [x] Spike integration TB (`tb/vercore_tb.v`): 5/5 directed tests PASS with
-      0 register-write mismatches (cycle-exact vs Spike commit log);
-      CPI 1.10–1.46 (paper: ≤ 1.5)
-- [x] MD5 test (`sw/tests/t_md5.c`): PASS — all 4 vectors match hashlib after
-      fixing a C undefined-behavior bug (shifting a 32-bit length field by
-      ≥ 32 bits; both x86 and RISC-V mask the count, duplicating low bytes)
-- [x] CoreMark 2K performance run: PASS — EEMBC known-CRC validated on the DUT
-      (0xe714/0x1fd7/0x8e3a); N=10 run (v1 RTL): 3,836,594 timed cycles,
-      CPI 1.2199 → **CoreMark 3,858 iter/s @ 1.48 GHz** (paper: 3261, 1.18×);
-      v2 re-measured below
-- [x] OpenROAD + ASAP7 physical design, run v1 (single-cycle multiplier):
-      full flow to GDS — **2,390 µm² ex-cache** (paper: 2,809), DRC-clean,
-      power 49.8 mW; **timing miss**: 834.9 MHz Fmax, worst −521.63 ps,
-      all on the multiplier path (artifacts: `pnr/runs/v1/`)
-- [x] Run v2 (multiplier pipelined at Wallace level 3): RTL re-verified
-      5/5 vs Spike; CoreMark 3,765 iter/s @ 1.48 GHz (1.15× paper);
-      full P&R rerun done — **Fmax 1,168 MHz** (v1: 835), area 2,505 µm²,
-      GDS clean; 676 ps target still missed (stage-2 path, −180 ps) —
-      see `results/paper_comparison.md` and COMPANION_BOOK.md App. D
-
-See `results/` for measured numbers as phases complete.
+The driver stages the [RTL](rtl/), [ORFS design configuration](pnr/config/vercore_config.mk),
+and [timing constraints](pnr/config/vercore.sdc). Logs, final reports,
+and layout artifacts are under [`pnr/runs/`](pnr/runs/). The
+[physical-design guide](pnr/README.md) explains the RTL-to-netlist
+mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-views).
 
 ## Toolchain references
 
