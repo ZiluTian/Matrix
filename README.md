@@ -28,7 +28,7 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 | `sw/` | Bare-metal test programs (ALU/hazard/mul directed tests, MD5, CoreMark) |
 | `tools/` | elf2hex, Spike commit-log → trace conversion, VCD analysis (paper Listing 1) |
 | `build/` | Build/sim outputs (generated) |
-| `results/` | Run logs, measured CPI / CoreMark score / area / timing — `results/README.md`: per-artifact reading guide + generation commands |
+| `results/` | Verdict table vs paper + waveform renders — `results/README.md`; P&R run artifacts and their reading guides: `pnr/README.md` |
 | `pnr/` | Place-and-route: config inputs (ORFS config.mk + SDC), per-run artifacts (flow log + finish report), all layout images — `pnr/README.md` |
 | `COMPANION_BOOK.md` | Companion book: what was done, how, and why |
 

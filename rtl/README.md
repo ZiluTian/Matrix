@@ -49,7 +49,7 @@ of flow time — the gate chain is spelled out in the book, Appendix D.
    `mul_start` → `v1_q` → `valid_q` → `mul_out_valid/ready`, products
    landing in `result_q`) and `gtkwave_t_mul_window.png` (zero-product
    case). Regenerate with `tools/waveform_shots.sh` (see
-   `results/README.md` §5).
+   `results/README.md` §2).
 
 ## Where the RTL shows up downstream
 

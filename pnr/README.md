@@ -2,9 +2,10 @@
 
 The physical-implementation home of the repo. Everything about RTL-to-GDS
 lives here: the two config inputs, the committed text artifacts of each
-run, and every layout image. The GDS/DEF/netlist binaries are gitignored
-(kept locally and in the ORFS results dir); the runner is
-`tools/run_synth.sh`; the RTL is `../rtl/`.
+run, and every layout image — including the reading guides for them
+(§3–4). The GDS/DEF/netlist binaries are gitignored (kept locally and in
+the ORFS results dir); the runner is `tools/run_synth.sh`; the RTL is
+`../rtl/`.
 
 ```
 pnr/
@@ -47,7 +48,7 @@ Modeled on ORFS's `designs/asap7/gcd`. Key settings and why:
 ### `config/vercore.sdc` — timing constraints
 
 - `clk_period = 676` ps = the paper's reported **1.48 GHz** target
-  (ORFS/ASAP7 time unit ps; default corner BC/fast).
+  (ORFS/ASAP7 time unit is ps; default corner BC/fast).
 - `clk_io_pct = 0.2` → 20 % of period as I/O delay; pre-CTS ideal clock
   latency ≈ 11.7 % of period (same ratio as the gcd reference design).
 - Every `wns` in `runs/*/6_finish.rpt` is judged against this target:
@@ -77,35 +78,138 @@ cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt  pnr/runs/v3/
 cp /root/ORFS-may/flow/reports/asap7/vercore/base/*.webp.png    pnr/images/
 ```
 
-## 3. The floorplan, visually
+## 3. Reading the run artifacts (`runs/v1/`, `runs/v2/`)
 
-The floorplan question ("where does each piece live?") has three views,
-from cheapest to most physical:
+Each directory is one complete RTL-to-GDS run's committed text artifacts.
+
+### 3.1 `vercore_flow_v*.log` — the flow log
+
+One line per ORFS stage, in order. Read it top to bottom as the story of
+the run:
+
+- **Yosys/OpenROAD command banners** — which Liberty libs and RTL files were
+  read (sanity: `vercore` top, not the cache model).
+- **`Elapsed time: ...` + summary table** after each tool invocation.
+  Per-stage wall time, extracted with:
+  `python3 tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`
+- **Per-stage INFO/WARNING lines** — e.g. `GPL-0106 Timing-driven: worst
+  slack` (place-stage slack, optimistic), `DRT-0199 Number of violations`
+  (route DRC count — must be 0), `ANT-0001/0002` (antenna — must be 0),
+  `PSM-0040 All shapes on net VDD are connected` (PDN sanity),
+  `No orphan cells in the final layout` (GDS merge integrity).
+
+### 3.2 `6_finish.rpt` — the final report (the important one)
+
+Written by the `finish` stage; each `finish report_*` block is one check:
+
+| Block | Meaning | v2 value |
+| --- | --- | --- |
+| `report_tns` | total negative slack over all endpoints | −17,117.59 ps |
+| `report_wns` | worst single-endpoint slack (ps); **0 or positive = timing met** | −180.20 ps |
+| `report_worst_slack` | same number, standalone | −180.20 ps |
+| `report_clock_min_period` | smallest period the design survives; `fmax = 1e12/period_min` | 856.20 ps → 1,167.95 MHz |
+| `report_clock_skew` | setup skew across the clock tree (small = good CTS) | 17.60 ps |
+| `report_checks -path_delay min` | hold-time checks; MET everywhere = no hold fix needed | all MET |
+| `report_checks -path_delay max` | setup checks; worst path printed with full delay annotation | worst = `u_mul.lv3_q[2][28] → u_mul.result_q[31]` |
+| `report_checks -unconstrained` | paths the SDC does not constrain (should be none/empty) | — |
+| `report_check_types -max_slew -max_cap -max_fanout` | electrical-rule checks; clean = signals not over-loaded | clean |
+| `report_checks -path_delay max reg to reg` | worst *register-to-register* path only | same mul stage-2 path |
+| cell-type report (`Fill/Tap/Tie/Clock buffer/Sequential/Combinational/Total`) | area accounting of the final layout; `Total` = core area | Total 3,766 µm² core, design 2,505 µm² |
+| IR report (`Average/Worstcase IR drop`, `Percentage drop`) | static IR analysis on the PDN | 0.51–0.59 % |
+
+**How to read a verdict:** `report_wns` ≥ 0 ⇒ the 676 ps SDC target is met;
+`report_clock_min_period` converts whatever the design achieves into MHz.
+v1: −521.63 ps (834.9 MHz). v2: −180.20 ps (1,167.9 MHz). Neither meets
+676 ps; the residual is the multiplier stage-2 path (book §8.5).
+
+Regenerate the report itself by re-running the flow's finish stage:
+`tools/run_synth.sh finish`, then
+`cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt pnr/runs/v2/`.
+
+## 4. The layout images (`images/`)
+
+### 4.1 ORFS finish-stage renders
+
+Rendered by OpenROAD during the `finish` stage into
+`/root/ORFS-may/flow/reports/asap7/vercore/base/` and copied verbatim:
+
+```bash
+cp /root/ORFS-may/flow/reports/asap7/vercore/base/*.webp.png pnr/images/
+```
+
+| File | Shows |
+| --- | --- |
+| `final_all.webp.png` | whole layout: placement + routing + clock, overview |
+| `final_placement.webp.png` | placed instances (before routing) |
+| `final_routing.webp.png` | final metal routing |
+| `final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` | clock tree buffers and clock nets |
+| `final_worst_path.webp.png` | the −180 ps critical path drawn over the layout |
+| `final_congestion.webp.png` | routing-congestion map |
+| `final_ir_drop.webp.png` | IR-drop heatmap |
+| `final_resizer.webp.png` | cells resized by timing repair |
+
+![whole layout: placement + routing + clock](images/final_all.webp.png)
+
+![−180 ps critical path over the layout](images/final_worst_path.webp.png)
+
+![IR-drop heatmap](images/final_ir_drop.webp.png)
+
+![routing congestion](images/final_congestion.webp.png)
+
+### 4.2 Floorplan views
+
+The floorplan question ("where does each piece live?") has two
+derived views, from cheapest to most physical:
 
 1. **Module-level ("soft core") view** — rectangles sized by real ASAP7
-   area from a *hierarchy-preserving* synthesis of `../rtl/`
-   (`bash tools/synth_hier.sh /root/vercore_hier.v` then
-   `python3 tools/floorplan_modules.py …`). Pre-P&R split: EX-MUL 40.9 %,
-   regfile 33.0 %, top 14.3 %, EX-ALU 6.8 %, ID 3.9 % — the multiplier is
-   the design.
+   area from a *hierarchy-preserving* synthesis of `../rtl/`:
+
+   ```bash
+   bash tools/synth_hier.sh /root/vercore_hier.v
+   python3 tools/floorplan_modules.py /root/vercore_hier.v \
+     /root/ORFS-may/flow/platforms/asap7/lef pnr/images/floorplan_modules.png
+   ```
+
+   Pre-P&R split (18,713 cells, 2,462.6 µm² — compare the flat flow's
+   2,505 µm² post-route): EX-MUL 8,438 cells / 1,008.3 µm² (40.9 %),
+   REGFILE 5,149 / 812.8 (33.0 %), top level 2,444 / 352.0 (14.3 %),
+   EX-ALU 1,566 / 166.9 (6.8 %), ID 888 / 96.7 (3.9 %), MEM 159 / 17.1,
+   IF 66 / 8.6, WB 3 / 0.3 — the multiplier is the dominant block by a
+   factor of six over the ALU.
 
    ![module-level floorplan](images/floorplan_modules.png)
 
 2. **Instance-level stage map** — every placed instance of the routed DEF
-   colored by pipeline stage (`python3 tools/floorplan_stages.py
-   <6_final.def> …`): how pipe regs, regfile and multiplier spread across
-   the die.
+   colored by pipeline stage:
+
+   ```bash
+   python3 tools/floorplan_stages.py \
+     /root/ORFS-may/flow/results/asap7/vercore/base/6_final.def \
+     pnr/images/floorplan_stages.png
+   ```
+
+   Shows how pipe regs, regfile and multiplier spread across the die.
 
    ![instance stage map](images/floorplan_stages.png)
 
-3. **Silicon truth** — one image per routed metal layer
-   (`python3 tools/def_layer_images.py <6_final.def> images/layers`):
-   M2/M3 dominate (64k/70k wire segments), M8/M9 unused — matches book
-   §8.2.
+### 4.3 Per-metal-layer views
 
-   ![metal layers M1-M7](images/layers/metal_all.png)
+```bash
+python3 tools/def_layer_images.py \
+  /root/ORFS-may/flow/results/asap7/vercore/base/6_final.def \
+  pnr/images/layers
+```
 
-## 4. How to verify correctness — exact reproducible steps
+DEF routing shapes are zero-thickness centerlines (`( x y ) ( x * )`); the
+script resolves `*` against the shape's own first point and draws them
+per-segment; via boxes and PDN straps as filled rectangles. Shape counts
+per layer confirm the stack usage of book §8.2: signals route on M1–M7,
+concentrated on M2/M3 (M2 64,395 segments + 23,297 rects; M3 70,493 +
+7,224; M4–M7 thin out); M8/M9 have no shapes.
+
+![metal layers M1-M7](images/layers/metal_all.png)
+
+## 5. How to verify correctness — exact reproducible steps
 
 Run these in order; each step states the exact expected output.
 
@@ -205,12 +309,11 @@ python3 tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log
 Route is the long pole (~25 min, ~75 % of flow time). Area cross-check:
 the cell-type table in `6_finish.rpt` must sum to the reported design area
 (2,505 µm² v2), and the independent hierarchy-preserving estimate
-(Step: `tools/synth_hier.sh` + `tools/floorplan_modules.py`, 2,463 µm²
-pre-P&R) must stay consistent with it.
+(`tools/synth_hier.sh` + `tools/floorplan_modules.py`, 2,463 µm² pre-P&R)
+must stay consistent with it.
 
-## 5. Pointers
+## 6. Pointers
 
 - Verdict table vs the paper: `../results/paper_comparison.md`.
-- Reading guide for `6_finish.rpt` block by block: `../results/README.md`
-  §2 (mirrored here in §4 steps 3–4).
+- Waveform renders (t_mul run): `../results/README.md` §2.
 - Narrative: `../COMPANION_BOOK.md` §8 + Appendices D–E.
