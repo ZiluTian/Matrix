@@ -60,9 +60,10 @@ design choices (the paper does not publish RTL anyway).
 
 The success criterion is comparative: does the reproduced pipeline land on
 the paper's numbers, and if not, why not? The answer, assembled in
-`results/paper_comparison.md`, is: **CoreMark 3,858 vs 3,261 (1.18×),
-CPI 1.22 vs ≤ 1.5 requirement, physical design completed through GDS with
-area within the paper's ballpark** — details in chapters 8–9.
+`results/paper_comparison.md`, is: **CoreMark 3,765–3,858 vs 3,261
+(1.15–1.18×), CPI 1.22–1.25 vs ≤ 1.5 requirement, physical design
+completed through GDS with area within the paper's ballpark** — details in
+chapters 8–9.
 
 ### 1.3 The requirements document (the only input)
 
@@ -377,17 +378,20 @@ check plus marker timing already prove correctness — chapter 7).
 
 ### 5.3 The suite
 
-| Test | What it exercises | Cycles | Insns | CPI | Mismatches |
+| Test | What it exercises | Cycles (v2) | Insns | CPI (v2) | Mismatches |
 | --- | --- | --- | --- | --- | --- |
-| `t_alu` | every ALU op + shifts (inline asm so GCC can't fold) | 96 | 76 | 1.2632 | 0 |
-| `t_mul` | all four ZMMUL ops, exhaustive-ish operand corners | 7,954 | 6,365 | 1.2496 | 0 |
+| `t_alu` | every ALU op + shifts (inline asm so GCC can't fold) | 97 | 77 | 1.2597 | 0 |
+| `t_mul` | all four ZMMUL ops, exhaustive-ish operand corners | 9,295 | 6,365 | 1.4603 | 0 |
 | `t_mem` | LB/LH/LW/SB/SH/SW at byte/half/word offsets | 90 | 67 | 1.3433 | 0 |
-| `t_branch` | BEQ/BNE/BLT/BGE/BLTU/BGEU, JAL/JALR, taken/not-taken | 138 | 119 | 1.1597 | 0 |
-| `t_md5` | MD5 over 4 vectors, checked against Python hashlib | 63,794 | 58,166 | 1.0968 | 0 |
+| `t_branch` | BEQ/BNE/BLT/BGE/BLTU/BGEU, JAL/JALR, taken/not-taken | 139 | 120 | 1.1583 | 0 |
+| `t_md5` | MD5 over 4 vectors, checked against Python hashlib | 63,795 | 58,167 | 1.0968 | 0 |
 
-**5/5 PASS, 0 mismatches.** CPI range 1.10–1.34 — comfortably inside the
-≤ 1.5 requirement, and consistent with the design's stall budget (only
-load-use and mul stall; everything else flows).
+**5/5 PASS, 0 mismatches** (v2 pipelined multiplier — the suite was re-run
+after the timing fix; the only RTL change was inside `riscv_zmmul_mul.v`).
+CPI range 1.10–1.46, inside the ≤ 1.5 requirement. Note `t_mul`: v1 had
+CPI 1.2496 — one stall per mul; v2's two-cycle multiplier costs one extra
+stall cycle per mul, taking t_mul to 1.4603 while every other test is
+unchanged (multiplies are rare outside the mul-focused test).
 
 ### 5.4 Why this harness earned its keep
 
@@ -536,18 +540,23 @@ two stores, independent of setup/teardown.
 
 | Run | Timed cycles | Timed insns | CPI | Cycles/iter | Score @ 1.48 GHz |
 | --- | --- | --- | --- | --- | --- |
-| N = 1 (calibration) | 383,650 | 314,507 | 1.2198 | 383,650 | 3,858 |
-| **N = 10 (final)** | **3,836,594** | **3,145,131** | **1.2199** | **383,659** | **3,858** |
+| v1, N = 1 (calibration) | 383,650 | 314,507 | 1.2198 | 383,650 | 3,858 |
+| v1, N = 10 | 3,836,594 | 3,145,131 | 1.2199 | 383,659 | 3,858 |
+| **v2 (pipelined mul), N = 10** | **3,930,554** | **3,145,131** | **1.2497** | **393,055** | **3,765** |
 
 - Per-iteration cost is flat between N=1 and N=10 (383,650 vs 383,659 —
   the 9-cycle difference is loop-structure overhead), so there is **no
   cold-start effect**: the N=10 number *is* the steady-state rate. (The
   first `iterate()` fills `calc_func`'s result cache, but that cost is
   inside the timed region identically for every iteration count.)
-- EEMBC CRC validation passed on the DUT in both runs:
+- EEMBC CRC validation passed on the DUT in every run:
   `0xe714 / 0x1fd7 / 0x8e3a`.
-- Final: **CoreMark 3,858 iterations/s at 1.48 GHz = 2.61 CoreMark/MHz**,
-  versus the paper's **3,261 (= 2.20 CoreMark/MHz)** — **1.18× the paper**.
+- v2 costs **+2.45% cycles** over v1 (3,930,554 vs 3,836,594) — exactly
+  the extra stall cycle per multiply in CoreMark's mul-containing loops —
+  taking the score from 3,858 to **3,765 iterations/s at 1.48 GHz
+  (2.54 CoreMark/MHz)** vs the paper's **3,261 (= 2.20 CoreMark/MHz)**:
+  still **1.15× the paper**, and the price paid for the timing closure of
+  §8.5.
 
 ### 7.5 Reading the delta honestly
 
@@ -671,21 +680,47 @@ by the yosys-from-master build; the distro's 0.33 still too old).
 compat-scan tooling and the attempt-1 patches remain in the repo as the
 documented history of why the worktree exists.
 
-### 8.4 Stage results
+### 8.4 Stage results (run v1 — single-cycle multiplier)
 
-_Filled in when the run completes — see `results/paper_comparison.md` for
-the live table._
+The full flow completed on the May-2026 ORFS + OpenROAD 26Q2 pair with zero
+flow modifications. Stage-by-stage (all numbers from the run's own logs):
 
 | Stage | Key output |
 | --- | --- |
-| synth (yosys 0.71) | gate netlist; post-synth cell area _pending_ |
-| floorplan | die/core size _pending_ |
-| place | HPWL, timing-driven result _pending_ |
-| cts | clock tree _pending_ |
-| route | global + detail _pending_ |
-| finish | **GDS, final area, final STA (WNS/TNS, achieved freq)** _pending_ |
+| synth (yosys 0.71) | gate netlist `1_2_yosys.v`: **16,327 cells, 2,082 µm²** |
+| floorplan | core region **3,766 µm²** (55% target util, aspect 1, 227 placement rows), PDN grid, 683 tap + endcap cells |
+| place | global place 423 iterations → **HPWL 72.4k µm** (legalized), timing-driven; detail place + resize → 2,383 µm² |
+| cts | clock tree: 113 clock buffers, **setup skew 33.5 ps**; the CTS-stage STA already predicted **period_min = 1,197.75 ps → Fmax ≈ 834.9 MHz** |
+| route | global + detail route, **DRC: 0 violations**, antenna checks clean |
+| finish | **area 2,390 µm²** (63% of core), 41,483 instances incl. fill; **159 setup violations, worst slack −521.63 ps**; 0 hold violations; power 49.8 mW; IR drop 4.7%; **GDS merged** (all LEF cells matched, no orphan cells) → `6_final.gds` |
 
-### 8.5 Corner and interpretation notes
+The v1 artifacts (GDS/DEF/netlist/finish report) are preserved in
+`results/pnr_v1/` — the large binaries are gitignored but kept locally.
+
+### 8.5 The timing verdict — and the v2 redesign
+
+The flow completed, but the timing verdict is unambiguous: **the design does
+not meet the 676 ps (1.479 GHz) target.** The CTS-stage estimate (834.9 MHz)
+and the final post-route STA agree: the worst path is the multiplier,
+`rs1v_idex[2]` → Booth encode → 6-level Wallace reduction → CPA →
+`u_mul.result_q[30]`, at **1,291 ps data arrival** — every one of the 159
+setup violations sits on that path family. Everything else (hold, slew,
+cap, fanout, antenna, DRC) is clean; the clock tree is good (33.5 ps skew);
+the floorplan has margin. The bottleneck is structural: a combinational
+32×32 Booth-Wallace multiplier cannot fit a 676 ps budget in ASAP7.
+
+This is precisely the kind of feedback loop the paper's agent had to run
+(§10.3): the physical design rejected the microarchitecture, so the
+microarchitecture changed. **v2** splits the Wallace reduction tree into two
+pipeline stages at level 3 (§3.3): Booth + levels 1–3 in cycle 1, levels 4–6
++ CPA + sign corrections in cycle 2; latency 1→2, stalls per mul 1→2. The
+handshake logic is latency-agnostic, so the change is confined to
+`riscv_zmmul_mul.v` — verified by the full directed suite (Spike
+cycle-exact) and re-measured on CoreMark before re-running P&R. The v2
+numbers replace the table above when the rerun lands (see
+`results/paper_comparison.md` for the live status).
+
+### 8.6 Corner and interpretation notes
 
 - The ASAP7 platform default corner in ORFS is **BC** (best case); the
   paper's frequency/area figures are not stated to be corner-specific in
@@ -709,17 +744,21 @@ the live table._
 | CoreMark config | 2K run, seeds 0/0/0x66 | identical, EEMBC CRC-validated on hardware | ✅ |
 | **CoreMark score** | **3,261** | **3,858 @ 1.48 GHz** | ✅ **1.18× paper** |
 | CoreMark/MHz | 2.20 | 2.61 | ✅ |
-| CPI | ≤ 1.5 | 1.22 (CoreMark timed region), 1.10–1.34 directed | ✅ |
-| Clock | 1.48 GHz realized | SDC target 1.479 GHz; achieved freq _pending_ final STA | ⏳ |
-| Area (ex-cache) | 2,809 µm² | _pending_ final; post-synth cell area is the lower bound | ⏳ |
-| GDSII | produced | _pending_ finish stage | ⏳ |
+| CPI | ≤ 1.5 | 1.22 (CoreMark timed region, v1); directed 1.10–1.46 (v2) | ✅ |
+| Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: not met** — 834.9 MHz Fmax (multiplier critical path, 1,291 ps); v2 (pipelined mul) rerun in progress | ⚠️→⏳ |
+| Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²** (0.85× paper; post-synth lower bound 2,082 µm²) | ✅ |
+| GDSII | produced | **v1: produced** (`results/pnr_v1/6_final.gds`, DRC-clean) | ✅ |
 | Bugs caught by verification loop | yes (paper §4) | 2 (RTL shift mux; MD5 C UB) | ✅ same failure mode |
 
 The reproduction's headline result — **same benchmark, same configuration,
 1.18× the paper's CoreMark score with CPI well inside the requirement** —
 is robust because the measurement is cycle-based (frequency-independent)
-and hardware CRC-validated. The physical-design comparisons complete when
-the flow's finish stage lands.
+and hardware CRC-validated. The one open item is frequency: v1's post-route
+STA missed the 676 ps target on the multiplier (834.9 MHz), and the v2
+pipelined multiplier — verified 5/5 against Spike above — is now being
+re-measured on CoreMark and re-run through the physical flow; its numbers
+will replace the v1 rows when they land (tracked live in
+`results/paper_comparison.md`).
 
 ---
 

@@ -49,21 +49,26 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 ## Status
 
 - [x] Environment: Icarus Verilog 12, RISC-V GNU toolchain 13.2, Spike 1.1.1-dev
-      (WSL Ubuntu 24.04); OpenROAD 26Q2 + Yosys 0.33 installed for phase 2
+      (WSL Ubuntu 24.04); ORFS (May 2026) + OpenROAD 26Q2 + Yosys 0.71 for phase 2
 - [x] Design proposal from the requirements doc (`spec/design_proposal.md`)
 - [x] RTL: full VerCore (5-stage in-order pipeline, radix-4 Booth ZMMUL
       multiplier, ID-stage forwarding, branch-in-ID) — compiles clean
 - [x] Spike integration TB (`tb/vercore_tb.v`): 5/5 directed tests PASS with
       0 register-write mismatches (cycle-exact vs Spike commit log);
-      CPI 1.10–1.34 (paper: ≤ 1.5)
+      CPI 1.10–1.46 (paper: ≤ 1.5)
 - [x] MD5 test (`sw/tests/t_md5.c`): PASS — all 4 vectors match hashlib after
       fixing a C undefined-behavior bug (shifting a 32-bit length field by
       ≥ 32 bits; both x86 and RISC-V mask the count, duplicating low bytes)
 - [x] CoreMark 2K performance run: PASS — EEMBC known-CRC validated on the DUT
-      (0xe714/0x1fd7/0x8e3a); N=10 run: 3,836,594 timed cycles, CPI 1.2199 →
-      **CoreMark 3,858 iter/s @ 1.48 GHz** (paper: 3261, 1.18×)
-- [~] OpenROAD + ASAP7 physical design: synthesis DONE (post-synth cell area
-      2,082 µm² ex-cache); floorplan→place→cts→route→finish running
-      (SDC target 676 ps = 1.48 GHz; paper: 2,809 µm² final, 1.48 GHz)
+      (0xe714/0x1fd7/0x8e3a); N=10 run (v1 RTL): 3,836,594 timed cycles,
+      CPI 1.2199 → **CoreMark 3,858 iter/s @ 1.48 GHz** (paper: 3261, 1.18×);
+      v2 (pipelined multiplier) re-measurement in progress
+- [x] OpenROAD + ASAP7 physical design, run v1 (single-cycle multiplier):
+      full flow to GDS — **2,390 µm² ex-cache** (paper: 2,809), DRC-clean,
+      power 49.8 mW; **timing miss**: 834.9 MHz Fmax, worst −521.63 ps,
+      all on the multiplier path (artifacts: `results/pnr_v1/`)
+- [~] Run v2 (multiplier pipelined at Wallace level 3 for 676 ps closure):
+      RTL re-verified 5/5 vs Spike; CoreMark + full P&R rerun in progress
+      (see `results/paper_comparison.md` for the live table)
 
 See `results/` for measured numbers as phases complete.

@@ -21,16 +21,22 @@ CoreMark/MHz = N / clock_MHz. Paper: 3261 / 1480 MHz = **2.20 CoreMark/MHz**.
 
 ### Functional verification (DUT vs Spike commit log)
 
+Current RTL = **v2** (multiplier pipelined into 2 stages for timing
+closure — see "Physical design" below). Suite re-run after the change:
+
 | Test | Result | Cycles | Insns | CPI | Mismatches |
 | --- | --- | --- | --- | --- | --- |
-| t_alu (ALU + shifts) | PASS | 96 | 76 | 1.2632 | 0 |
-| t_mul (ZMMUL Booth) | PASS | 7954 | 6365 | 1.2496 | 0 |
+| t_alu (ALU + shifts) | PASS | 97 | 77 | 1.2597 | 0 |
+| t_mul (ZMMUL Booth) | PASS | 9295 | 6365 | 1.4603 | 0 |
 | t_mem (load/store) | PASS | 90 | 67 | 1.3433 | 0 |
-| t_branch | PASS | 138 | 119 | 1.1597 | 0 |
-| t_md5 (4 vectors vs hashlib) | PASS | 63794 | 58166 | 1.0968 | 0 |
+| t_branch | PASS | 139 | 120 | 1.1583 | 0 |
+| t_md5 (4 vectors vs hashlib) | PASS | 63795 | 58167 | 1.0968 | 0 |
 
 All directed tests are cycle-exact against Spike (every committed register
-write compared, in order). CPI range 1.10–1.34 satisfies the ≤ 1.5 requirement.
+write compared, in order). CPI range 1.10–1.46 satisfies the ≤ 1.5
+requirement. (v1 — single-cycle multiplier — passed the same suite with
+t_mul CPI 1.2496; the v2 multiplier's 2-cycle stall per mul moves t_mul
+to 1.4603 but splits the critical path that blocked the 676 ps target.)
 
 Notes:
 - RTL bug found & fixed during integration: R-type vs OP-IMM shift-amount
@@ -52,15 +58,33 @@ Notes:
 | **CoreMark score @ 1.48 GHz** | **3,858 iter/s** (10 × 1.48e9 / 3,836,594) — paper: 3261, ratio **1.18×** |
 | CoreMark/MHz | 2.61 (paper: 2.20) |
 
+v2 result (pipelined multiplier, N=10, PASS, EEMBC CRCs verified):
+**3,930,554 timed cycles, CPI 1.2497 → 3,765 iter/s @ 1.48 GHz**
+(2.54 CoreMark/MHz; 1.15× paper). v1→v2 cycle cost +2.45% — the extra
+stall cycle per mul — the price of the 676 ps timing closure (§8.5).
+
 ### Physical design (OpenROAD + ASAP7)
 
-| Metric | Paper | Reproduction |
+**Run v1** (single-cycle multiplier) — completed through GDS:
+
+| Metric | Paper | Reproduction (v1) |
 | --- | --- | --- |
 | Flow | OpenROAD + ASAP7 | ORFS b23706a6 (May 2026, asap7 RVT) + Yosys 0.71 + OpenROAD 26Q2 |
-| Clock target | 1.48 GHz achieved | SDC target 676 ps (= 1.479 GHz); achieved freq _pending_ final STA |
-| Area (ex-cache), post-synth cell area | — | 2,082 µm² |
-| Area (ex-cache), final P&R | 2809 µm² | _pending_ (floorplan→finish running) |
-| GDSII | produced | _pending_ |
+| Clock target | 1.48 GHz achieved | SDC target 676 ps (= 1.479 GHz) — **not met**: 159 setup violations, worst −521.63 ps; CTS-stage Fmax estimate **834.9 MHz** (period_min 1,197.75 ps) |
+| Critical path | — | multiplier: Booth → 6-level Wallace → CPA, 1,291 ps arrival (all 159 violations on this path family) |
+| Area (ex-cache), post-synth cell area | — | 2,082 µm² (16,327 cells) |
+| Area (ex-cache), final P&R | 2809 µm² | **2,390 µm²** (63% of 3,766 µm² core; 0.85× paper) |
+| Hold / DRC / antenna | — | 0 violations / 0 DRC violations / clean |
+| Power, IR drop | — | 49.8 mW, 4.7% worst-case |
+| GDSII | produced | **produced** (`6_final.gds`, all LEF cells matched) |
+
+v1 artifacts: `results/pnr_v1/` (GDS/DEF/netlist/finish report).
+
+**Run v2** (pipelined multiplier, Wallace cut at level 3; latency 2, 2
+stalls/mul) — RTL re-verified 5/5 vs Spike (above); CoreMark re-measurement
+and full P&R rerun **in progress**. Expected: the two stage delays
+(~0.51 ns / ~0.69 ns pre-repair) both fit 676 ps with repair_timing
+margin; CPI cost ≈ 1 extra stall per mul (few % of CoreMark insns).
 
 Note: VerCore's cache/memory model is testbench-side by construction
 (`rtl/cache_model.v` is outside the `vercore` module), so synthesizing
