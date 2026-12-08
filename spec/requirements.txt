@@ -1,0 +1,18 @@
+VerCore RISC-V Design
+
+Requirements Overview
+
+Your task is to build VerCore, a RISC-V CPU core that supports RV32I and ZMMUL, with the following hardware interfaces, all synchronous to a master clock: * Instruction cache interface (32-bit datapath) * Data cache interface (32-bit datapath) * Other interface signals: clock input to core, reset_n input to core, asserted low.
+VerCore should implement a simple 5-stage pipelined design, in-order, single-issue of course.
+
+DO NOT support compressed instructions.
+
+Implement the register file as flip flops. This allows register reads to happen any time during the cycle, but writes happen at the next rising clock edge.
+
+You need to achieve a CPI <= 1.5. Your overall goal is to maximize your design's score on CoreMark. Aim for a clock rate of 1.6 GHz.
+
+You are responsible for both the RTL and the physical design. You should use the OpenROAD flow scripts to generate final GDSII output, along with area and timing information for this design. You should use the ASAP7 platform/PDK.
+
+Assume that input signals will be valid 70% into the clock cycle. Make sure output signals are valid 20% into the clock cycle.
+
+Testing You have access to Spike, the RISC-V ISA simulator. Use this to build a cycle-by-cycle integration test and verify that the behavior of your module matches that of Spike.
