@@ -193,6 +193,9 @@ human-readable.
 
 ## 4. The layout images (`images/`)
 
+See the [visual reading guide](images/README.md) for what the symbols,
+colors, and axes mean in each render.
+
 ### 4.1 ORFS finish-stage renders
 
 Rendered by OpenROAD during the `finish` stage into
@@ -354,8 +357,8 @@ grep -E 'timed region|results: crc' /tmp/cm_v2.log
 Expected (v2 RTL):
 
 ```
-[TB] timed region: cycles=3930554 insns=3146762 CPI=1.2497
-[TB] results: crc_list=0000e714 crc_matrix=00001fd7 crc_state=00008e3a crc=…
+[TB] timed region: cycles=3930554 insns=3145131 CPI=1.2497
+[TB] results: crc_list=0000e714 crc_matrix=00001fd7 crc_state=00008e3a crc=0000fcaf
 ```
 
 The three CRCs are EEMBC's published known-good constants for the 2K

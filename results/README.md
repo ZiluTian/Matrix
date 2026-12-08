@@ -48,6 +48,9 @@ it quotes come from the artifacts under `../pnr/runs/`.
 
 ## 2. `waveforms/` — real GTKWave renders of the t_mul run
 
+See [how to read the waveforms](waveforms/README.md#read-the-plots-from-left-to-right)
+for a worked example of a multiplier request, stall, and result.
+
 These are **not** redrawn plots: they are GTKWave's own PostScript renderer
 driven headless (Xvfb + GTKWave's Tcl API), converted to PNG. What you see
 is what GTKWave draws.

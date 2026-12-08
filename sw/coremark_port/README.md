@@ -11,7 +11,7 @@ From the repository root in WSL, run `bash tools/run_coremark_test.sh 10`.
 Expected for v2:
 
 ```text
-[TB] timed region: cycles=3930554 insns=3146762 CPI=1.2497
+[TB] timed region: cycles=3930554 insns=3145131 CPI=1.2497
 ```
 
 Expect `RESULT: PASS` and CRCs `0000e714`, `00001fd7`, and `00008e3a` for

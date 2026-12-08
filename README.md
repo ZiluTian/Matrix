@@ -97,6 +97,11 @@ The multiplier accounts for 1,008 µm² (40.9%) and the register file for
 [floorplan generation commands and placed-instance view](pnr/README.md#42-floorplan-views)
 are in the physical-design guide.*
 
+See [how to read the images](images/README.md): start with the pipeline
+and module-area figures, then read the
+[layout renders](pnr/images/README.md) and
+[simulation waveforms](results/waveforms/README.md).
+
 ## Physical design flow
 
 ### The flow, mapped to the ASAP7 tutorial
