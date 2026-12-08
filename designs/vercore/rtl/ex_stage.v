@@ -37,28 +37,16 @@ module ex_stage (
 `include "vercore_defs.vh"
 
     // Operand B: register or immediate
-    wire [31:0] opb       = alu_src ? imm : rs2_val;
-    // Shift amount: OP-IMM shifts (slli/srli/srai) encode it in imm;
-    // OP shifts (sll/srl/sra) take it from rs2. Both masked to 5 bits
-    // (RV32). Unused by non-shift ops.
-    wire [4:0]  shift_amt = alu_src ? imm[4:0] : rs2_val[4:0];
+    wire [31:0] opb = alu_src ? imm : rs2_val;
+    wire [31:0] integer_result;
+    rv32_alu u_alu (.a(rs1_val), .b(opb), .op(alu_op), .result(integer_result));
 
     reg [31:0] alu_res_c;
     always @* begin
         case (alu_op)
-            ALU_ADD:   alu_res_c = rs1_val + opb;
-            ALU_SUB:   alu_res_c = rs1_val - opb;
-            ALU_AND:   alu_res_c = rs1_val & opb;
-            ALU_OR:    alu_res_c = rs1_val | opb;
-            ALU_XOR:   alu_res_c = rs1_val ^ opb;
-            ALU_SLL:   alu_res_c = rs1_val << shift_amt;
-            ALU_SRL:   alu_res_c = rs1_val >> shift_amt;
-            ALU_SRA:   alu_res_c = $signed(rs1_val) >>> shift_amt;
-            ALU_SLT:   alu_res_c = {31'b0, $signed(rs1_val) < $signed(opb)};
-            ALU_SLTU:  alu_res_c = {31'b0, rs1_val < opb};
             ALU_AUIPC: alu_res_c = pc_ex + imm;
             ALU_LUI:   alu_res_c = imm;
-            default:   alu_res_c = 32'b0;
+            default:   alu_res_c = integer_result;
         endcase
     end
 

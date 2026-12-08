@@ -67,7 +67,7 @@ def parse_hier_netlist(path):
     return mods
 
 MOD2BLOCK = {
-    'if_stage': 'IF', 'id_stage': 'ID', 'ex_stage': 'EX-ALU',
+    'if_stage': 'IF', 'id_stage': 'ID', 'ex_stage': 'EX-ALU', 'rv32_alu': 'EX-ALU',
     'riscv_zmmul_mul': 'EX-MUL', 'mem_stage': 'MEM', 'wb_stage': 'WB',
     'regfile': 'REGFILE', 'vercore': 'TOP',
 }

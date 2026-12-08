@@ -14,6 +14,7 @@ for clocked logic, forwarding, hazards, and the multiplier.
 | `if_stage.v` | IF: instruction fetch interface and PC + 4 |
 | `id_stage.v` | ID: decode, register addresses, immediate generation, branch/jump decision, load-use detection |
 | `ex_stage.v` | EX: ALU + mul-result selection (`alu_result` is the canonical EX result; mul result substituted when `mul_out_valid`) |
+| `rv32_alu.v`, `rv32_alu_ops.vh` | Shared integer ALU and its operation encodings, also used by the Warp4 lane datapath. |
 | `riscv_zmmul_mul.v` | ZMMUL unit, v2: 2-stage pipelined Wallace tree (cut at level 3), latency 2, `mul_start`/`mul_out_valid`/`mul_out_ready` handshake; the pipeline stalls while a mul is pending (paper §3.2) |
 | `mem_stage.v` | MEM: load/store data path, byte enables, load-to-use forwarding |
 | `wb_stage.v` | WB: writeback mux select |

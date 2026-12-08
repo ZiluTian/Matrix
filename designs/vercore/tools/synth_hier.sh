@@ -13,7 +13,7 @@ OUT="${1:-/tmp/vercore_hier.v}"
 "$YOSYS" -p "
 read_verilog -I$RTL \
   $RTL/vercore.v $RTL/if_stage.v $RTL/id_stage.v $RTL/ex_stage.v \
-  $RTL/mem_stage.v $RTL/wb_stage.v $RTL/regfile.v $RTL/riscv_zmmul_mul.v
+  $RTL/mem_stage.v $RTL/wb_stage.v $RTL/regfile.v $RTL/rv32_alu.v $RTL/riscv_zmmul_mul.v
 hierarchy -top vercore -check
 proc
 opt
