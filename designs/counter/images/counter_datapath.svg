@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" role="img" aria-labelledby="title desc">
+  <title id="title">Counter logical datapath</title>
+  <desc id="desc">The eight-bit count feeds an incrementer and the hold input of next-count logic. Reset selects zero, enable selects count plus one, and otherwise the count holds. The register samples on the rising clock edge.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="5" y="5" width="670" height="210" rx="13" fill="#f8fafc" stroke="#94a3b8"/>
+  <rect x="66" y="70" width="125" height="55" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <rect x="249" y="62" width="180" height="71" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <rect x="487" y="70" width="124" height="55" rx="8" fill="#d1fae5" stroke="#047857"/>
+  <g fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M191 98 H244"/>
+    <path d="M429 98 H482"/>
+    <path d="M611 98 H652 V174 H37 V98 H61"/>
+    <path d="M339 174 V138"/>
+    <path d="M339 46 V58"/>
+  </g>
+  <g fill="#0f172a" font-family="system-ui, sans-serif" font-size="14" text-anchor="middle">
+    <text x="339" y="43">reset, enable</text>
+    <text x="128" y="103">+1 modulo 256</text>
+    <text x="339" y="90">Select next count</text>
+    <text x="339" y="112">Zero · increment · hold</text>
+    <text x="549" y="93">8-bit register</text>
+    <text x="549" y="112">Rising edge</text>
+    <text x="340" y="199">count[7:0] output and feedback</text>
+  </g>
+</svg>

@@ -11,6 +11,21 @@ See the [recorded simulation](results/README.md) and the
 [physical-design archive](pnr/runs/smoke/README.md) for the final
 placement image, timing reports, netlists, and GDS.
 
+![Counter logical datapath](images/counter_datapath.svg)
+
+| Folder | Contents |
+| --- | --- |
+| [`spec/`](spec/README.md) | Port behavior, reset priority, and timing targets. |
+| [`rtl/`](rtl/README.md), [`tb/`](tb/README.md) | Synthesizable counter and self-checking testbench. |
+| [`example/`](example/README.md) | Worked trace from reset through wraparound. |
+| [`images/`](images/README.md) | Logical datapath figure and how to read the placement view. |
+| [`results/`](results/README.md), [`pnr/`](pnr/README.md) | Simulation and physical-design archives. |
+
+VerCore's `sw/` holds CPU workloads and runtime code, and its local
+`tools/` holds Spike, CoreMark, and CPU-specific utilities. The counter
+is driven entirely by its testbench and uses the repository's
+[shared tools](../../tools/README.md).
+
 ## Run and verify
 
 From the repository root in WSL, with Icarus and the

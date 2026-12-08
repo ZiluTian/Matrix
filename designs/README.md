@@ -23,6 +23,12 @@ and any software, reports, or example-specific tools beside them. Use
 repository-relative paths in the file lists. The
 [VerCore folder](vercore/README.md) shows the same structure on a larger design.
 
+The runners use the profile files below. Documentation folders such as
+`spec/`, `example/`, `images/`, `results/`, and `pnr/` describe each design
+and its artifacts. Add `sw/` when the design runs software workloads and
+a design-local `tools/` when it needs scripts beyond the
+[shared tools](../tools/README.md).
+
 | File | What to supply |
 | --- | --- |
 | `rtl.f` | Synthesizable source files in compilation order, one repository-relative path per line. Use a plain list without flags or comments so Icarus and ORFS can consume the same files. Include packages before the modules that use them. |
