@@ -140,6 +140,9 @@ which summary lines to read first, follows the v2 multiplier path
 from launch through capture, and shows where to find the power, area,
 and rail results.
 
+New to the terminology? [What the timing and power numbers mean](../README.md#what-the-timing-and-power-numbers-mean)
+explains why slack, clock skew, electrical limits, and IR drop matter.
+
 In brief, the [v2 report](runs/v2/6_finish.rpt) shows setup WNS
 **−180.20 ps at a 676 ps target**, with **152 setup violations** and
 **zero hold violations**. The estimated Fmax comes from `core_clock`,

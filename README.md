@@ -120,13 +120,29 @@ The table maps the tutorial's steps to the checks performed here.
 | Power and rail analysis | Voltus | OpenROAD vectorless power and static IR drop (`finish`) | 16.2 mW estimated power and [0.51–0.59% IR drop](pnr/images/final_ir_drop.webp.png). Dynamic analysis with simulation activity was not run. |
 | Sign-off | Calibre DRC/LVS and timing/power closure reports | [Final STA and physical checks](pnr/runs/v2/6_finish.rpt) | No full sign-off: setup target missed, final-GDS DRC unverified, and LVS not run. |
 
-RTL simulation and static timing analysis provide the functional and
-timing measurements for this reproduction. Post-route STA uses extracted
-SPEF to check setup, hold, skew, and electrical constraints. Final-GDS DRC
-and LVS would be required for physical sign-off; router DRC and GDS merge
-checks cover different stages.
-See [how to read the finish report](pnr/REPORTS.md) for a worked example
-of the critical path and what to check before comparing runs.
+### What the timing and power numbers mean
+
+Think of one register sending a bit through logic and wires to a second
+register. The second register samples that bit at a clock edge. **Static
+timing analysis (STA)** uses cell timing models and the resistance and
+capacitance of routed wires (stored in SPEF) to check when the bit can
+arrive. An RTL simulation can produce the right answer on every test
+and still miss this physical deadline.
+
+| Report term | What it means and why it matters |
+| --- | --- |
+| **Setup slack** | Time left before the receiving register's deadline: **required time − arrival time**. In v2 the worst path needed its data by **756.47 ps** and got it at **936.67 ps**, so slack was **−180.20 ps**. A negative value means the next register may sample before the data is stable. |
+| **WNS and TNS** | Worst negative slack tells you how far the worst endpoint misses. Total negative slack sums misses across violating endpoints. Read them with the setup violation count: a single bad path calls for a different investigation from many paths missing by a little. |
+| **Hold slack** | How long the old data remains stable after the sampling edge beyond the minimum required. Negative hold slack means the new value can arrive too soon. Many hold checks use the same clock edge at both registers, so slowing the clock alone generally does not fix them. v2 reports zero hold violations despite the setup miss. |
+| **Clock skew** | The difference in arrival time of a clock edge at two registers. The clock travels through wires and buffers too, so the registers do not necessarily see the edge together. Skew can give one path more setup time while reducing its hold margin. |
+| **Slew, capacitance, and fanout** | Slew measures how long a signal takes to change; capacitance is the electrical load; fanout counts the inputs being driven. Long wires or heavily loaded drivers can slow a transition. Check both the reported violations and whether a limit was actually set. |
+| **Target clock and Fmax** | The target period is the design constraint (676 ps, about 1.48 GHz). The post-route minimum period is an estimate from the timing model (856.20 ps for v2), corresponding to **1,167.95 MHz** for `core_clock`. That estimate can change with manufacturing process, supply voltage, and temperature assumptions. |
+| **Power and IR drop** | Power is estimated energy use per second. Current through the resistance of the power grid changes the local supply voltage (`V = I × R`); a large drop can slow cells or compromise operation. The v2 figures are 16.2 mW estimated power and 0.51–0.59% static rail deviation under the modeled conditions. |
+
+The [annotated finish report](pnr/REPORTS.md) follows the −180.20 ps
+multiplier path line by line. Meeting setup and hold is part of timing
+closure; full physical sign-off also needs checks such as final-GDS
+DRC and LVS.
 
 ### From synthesized netlist to final GDS
 
