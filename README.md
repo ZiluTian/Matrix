@@ -33,6 +33,13 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 | `pnr/` | Place-and-route: config inputs (ORFS config.mk + SDC), per-run artifacts (flow log + finish report), all layout images — `pnr/README.md` |
 | `COMPANION_BOOK.md` | Companion book: what was done, how, and why |
 
+**Git LFS:** generated artifacts are committed through LFS — sim images
+and traces (`results/sim/`), waveform VCDs (`results/waveforms/`), and
+the P&R binaries (DEF/GDS/SPEF/netlists under `pnr/runs/`). After
+cloning run `git lfs install` (or `git lfs pull` if cloned without LFS);
+without it those files come down as pointer stubs. The scratch source
+dirs (`build/`, `sw/build/`) stay ignored.
+
 ## Method (mirrors paper §3.2)
 
 1. **Design proposal** from the requirements doc (`spec/design_proposal.md`).

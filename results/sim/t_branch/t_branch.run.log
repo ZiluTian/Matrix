@@ -1,0 +1,11 @@
+parsed 118 lines, emitted 96 register writes
+wrote t_branch.hex: 8292 bytes (image base 0x00002000)
+WARNING: tb/vercore_tb.v:99: $readmemh(sw/build/t_branch.hex): Not enough words in the file for the requested range [0:65535].
+[TB] loaded program image: sw/build/t_branch.hex
+[TB] opened trace file: sw/build/t_branch.trace
+[TB] ================================================
+[TB] RESULT: PASS
+[TB] cycles=139 insns=120 writes=96 CPI=1.1583
+[TB] mismatches=0
+[TB] ================================================
+tb/vercore_tb.v:264: $finish called at 1405000 (1ps)

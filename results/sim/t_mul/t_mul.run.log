@@ -1,0 +1,11 @@
+parsed 6363 lines, emitted 5642 register writes
+wrote t_mul.hex: 8816 bytes (image base 0x00002000)
+WARNING: tb/vercore_tb.v:99: $readmemh(sw/build/t_mul.hex): Not enough words in the file for the requested range [0:65535].
+[TB] loaded program image: sw/build/t_mul.hex
+[TB] opened trace file: sw/build/t_mul.trace
+[TB] ================================================
+[TB] RESULT: PASS
+[TB] cycles=9295 insns=6365 writes=5642 CPI=1.4603
+[TB] mismatches=0
+[TB] ================================================
+tb/vercore_tb.v:264: $finish called at 92965000 (1ps)

@@ -15,10 +15,19 @@ the ORFS checkout is paired with the prebuilt OpenROAD binary
 results/
 ├── README.md                  <- this file
 ├── paper_comparison.md        <- live verdict table: reproduction vs paper
+├── sim/                       <- per-test generated artifacts (Git LFS)
+│   ├── t_alu/ t_mul/ t_mem/ t_branch/ t_md5/ hello/
+│   │   ├── <test>.elf         <- linked image (rv32izmmul, -O2, no libc)
+│   │   ├── <test>.hex         <- $readmemh byte image fed to the TB
+│   │   ├── <test>.trace       <- Spike commit log -> TB event format
+│   │   ├── <test>.commit.log  <- Spike commit log (truncated at magic store)
+│   │   └── <test>.run.log     <- Icarus run verdict (RESULT/CPI/mismatches)
+│   └── coremark/              <- coremark.elf + coremark.hex
 └── waveforms/                 <- real GTKWave renders of the t_mul run
     ├── gtkwave_t_mul_window.png    <- zero-product handshake window
     ├── gtkwave_t_mul_products.png  <- window with real products
-    └── gtkwave_t_mul_full.png      <- whole-run overview
+    ├── gtkwave_t_mul_full.png      <- whole-run overview
+    └── *.vcd                      <- the source VCDs (Git LFS)
 ```
 
 ---
@@ -41,6 +50,11 @@ driven headless (Xvfb + GTKWave's Tcl API), converted to PNG. What you see
 is what GTKWave draws.
 
 ### 2.1 The source VCD
+
+The source VCD itself is committed (Git LFS): `waveforms/t_mul.vcd`
+(full run, 21 MB) plus the two slices `waveforms/w_gtkwave_t_mul_window.vcd`
+and `waveforms/w_gtkwave_t_mul_products.vcd` — so the §2.3 renders can be
+replayed with GTKWave without re-simulating. It is produced by:
 
 ```bash
 vvp build/t_mul.vvp +hex=sw/build/t_mul.hex \
@@ -97,7 +111,29 @@ convert -density 150 -background white -rotate 90 -trim +repage \
 (`-rotate 90` undoes GTKWave's portrait-page rotation of the landscape
 waveform drawing; `tools/t_mul_export.tcl` holds the 16-signal list.)
 
-## 3. End-to-end reproduction checklist
+## 3. `sim/` — the generated artifacts themselves (Git LFS)
+
+The exact binary inputs/outputs of the verification loop, committed via
+Git LFS (`.gitattributes` tracks `*.elf *.hex *.vcd` …) so they can be
+inspected or opened in a viewer without re-running the flow. Per test
+(`t_alu`, `t_mul`, `t_mem`, `t_branch`, `t_md5`, `hello` — the worked
+example from `../example/hello.c`):
+
+| File | What it is |
+| --- | --- |
+| `<test>.elf` | linked image (rv32izmmul, ilp32, `-O2`, no libc) |
+| `<test>.hex` | `$readmemh` byte image fed to the TB |
+| `<test>.trace` | Spike commit log → TB event format (the golden trace) |
+| `<test>.commit.log` | Spike commit log, truncated at the magic-word store |
+| `<test>.run.log` | Icarus run verdict: `RESULT: PASS`, cycles, CPI, mismatches |
+
+`coremark/` holds `coremark.elf` + `coremark.hex` (the 3,765 iter/s run).
+Every file here is reproducible: `bash tools/run_test.sh <test>` (or
+`tools/run_all_tests.sh`) rebuilds and re-runs it; the committed copies
+are what the PASS runs produced. A clone therefore needs Git LFS
+(`git lfs install` after clone, or `git lfs pull` if cloned without it).
+
+## 4. End-to-end reproduction checklist
 
 ```bash
 tools/run_all_tests.sh                 # all directed tests vs Spike (5/5 PASS)

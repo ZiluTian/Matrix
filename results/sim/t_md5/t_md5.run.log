@@ -1,0 +1,11 @@
+parsed 58165 lines, emitted 47390 register writes
+wrote t_md5.hex: 9848 bytes (image base 0x00002000)
+WARNING: tb/vercore_tb.v:99: $readmemh(sw/build/t_md5.hex): Not enough words in the file for the requested range [0:65535].
+[TB] loaded program image: sw/build/t_md5.hex
+[TB] opened trace file: sw/build/t_md5.trace
+[TB] ================================================
+[TB] RESULT: PASS
+[TB] cycles=63795 insns=58167 writes=47390 CPI=1.0968
+[TB] mismatches=0
+[TB] ================================================
+tb/vercore_tb.v:264: $finish called at 637965000 (1ps)

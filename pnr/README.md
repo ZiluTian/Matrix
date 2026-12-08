@@ -3,9 +3,8 @@
 The physical-implementation home of the repo. Everything about RTL-to-GDS
 lives here: the two config inputs, the committed text artifacts of each
 run, and every layout image — including the reading guides for them
-(§3–4). The GDS/DEF/netlist binaries are gitignored (kept locally and in
-the ORFS results dir); the runner is `tools/run_synth.sh`; the RTL is
-`../rtl/`.
+(§3–4). The GDS/DEF/SPEF/netlist binaries are committed through Git
+LFS (§3.3); the runner is `tools/run_synth.sh`; the RTL is `../rtl/`.
 
 ```
 pnr/
@@ -63,12 +62,12 @@ bash tools/run_synth.sh place cts route # resume from a stage
 
 | Stage | What it does | Gates | Artifacts / images |
 | --- | --- | --- | --- |
-| `synth` | Yosys + abc vs ASAP7 NLDM libs → flat netlist | cell count sane, no latches; post-synth area ≈ 2,260 µm² | `1_2_yosys.v` (gitignored); hierarchy-preserving twin via `tools/synth_hier.sh` → `images/floorplan_modules.png` |
+| `synth` | Yosys + abc vs ASAP7 NLDM libs → flat netlist | cell count sane, no latches; post-synth area ≈ 2,260 µm² | `1_2_yosys.v` (Git LFS, §3.3); hierarchy-preserving twin via `tools/synth_hier.sh` → `images/floorplan_modules.png` |
 | `floorplan` | die/core from config.mk (55 % util → 68.2 × 68.2 µm die), PDN straps, tap/filler | `PSM-0040 … VDD … connected` | `images/final_all.webp.png` |
 | `place` | global place, timing-driven | place DRC = 0; slack *optimistic* here | `images/final_placement.webp.png`, `final_congestion.webp.png` |
 | `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) | `images/final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` |
 | `route` | detail route — first *real* timing verdict | `DRT-0199 … = 0`, `ANT-0001/0002 … 0` | `images/final_routing.webp.png`; per-metal `images/layers/` |
-| `finish` | final STA, power/IR, GDS merge | `wns`, GDS `No orphan cells`; area table sums to design area | `runs/v*/6_finish.rpt` (committed), `6_final.gds/.def/.v` (gitignored); `images/final_worst_path.webp.png`, `final_ir_drop.webp.png`, `final_resizer.webp.png` |
+| `finish` | final STA, power/IR, GDS merge | `wns`, GDS `No orphan cells`; area table sums to design area | `runs/v*/6_finish.rpt` (committed), `6_final.gds/.def/.v` (Git LFS, §3.3); `images/final_worst_path.webp.png`, `final_ir_drop.webp.png`, `final_resizer.webp.png` |
 
 After a run, copy the committed artifacts in (same layout as v1/v2):
 
@@ -76,6 +75,11 @@ After a run, copy the committed artifacts in (same layout as v1/v2):
 cp /root/ORFS-may/vercore_flow.log                     pnr/runs/v3/vercore_flow_v3.log
 cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt  pnr/runs/v3/
 cp /root/ORFS-may/flow/reports/asap7/vercore/base/*.webp.png    pnr/images/
+cp /root/ORFS-may/flow/results/asap7/vercore/base/6_final.def \
+   /root/ORFS-may/flow/results/asap7/vercore/base/6_final.gds \
+   /root/ORFS-may/flow/results/asap7/vercore/base/6_final.v \
+   /root/ORFS-may/flow/results/asap7/vercore/base/6_final.spef  pnr/runs/v3/
+cp /root/ORFS-may/flow/results/asap7/vercore/base/1_2_yosys.v   pnr/runs/v3/
 ```
 
 ### What the flow consumes from `../rtl/`
@@ -149,6 +153,36 @@ v1: −521.63 ps (834.9 MHz). v2: −180.20 ps (1,167.9 MHz). Neither meets
 Regenerate the report itself by re-running the flow's finish stage:
 `tools/run_synth.sh finish`, then
 `cp /root/ORFS-may/flow/reports/asap7/vercore/base/6_finish.rpt pnr/runs/v2/`.
+
+### 3.3 The physical artifacts (Git LFS)
+
+The binary outputs of each run are committed through Git LFS
+(`.gitattributes` tracks `*.def *.gds *.spef *.vcd *.elf *.hex` plus the
+netlist paths under `runs/`):
+
+| Run | Files | Sizes |
+| --- | --- | --- |
+| v1 | `6_final.def`, `6_final.gds`, `6_final.v` | 21.5 / 26.1 / 2.2 MB |
+| v2 | same, plus `6_final.spef`, `1_2_yosys.v` | 21.8 / 26.3 / 2.3 / 30.6 / 3.0 MB |
+
+What each is for:
+
+- `6_final.def` — the routed DEF: source for `images/layers/` and
+  `images/floorplan_stages.png` (§4.2–4.3); opens in KLayout.
+- `6_final.gds` — the final GDSII, the mask-layout artifact of the run.
+- `6_final.v` — post-route netlist (what place/CTS/route left behind;
+  compare against `1_2_yosys.v` to see the tool's changes).
+- `6_final.spef` — extracted parasitics, the input the `6_finish.rpt`
+  STA annotated (v2 only; v1's spef was not kept when v2 overwrote the
+  ORFS results dir).
+- `1_2_yosys.v` — the flat Yosys netlist straight out of the `synth`
+  stage, before any placement.
+
+Regenerate by re-running `tools/run_synth.sh` and copying from
+`/root/ORFS-may/flow/results/asap7/vercore/base/` (the cp block in §2).
+The per-stage `.odb` databases (9–36 MB each) are deliberately *not*
+committed: OpenROAD-internal binary format, fully regenerable, and not
+human-readable.
 
 ## 4. The layout images (`images/`)
 

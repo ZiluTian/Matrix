@@ -1,0 +1,9 @@
+*.elf filter=lfs diff=lfs merge=lfs -text
+*.hex filter=lfs diff=lfs merge=lfs -text
+*.def filter=lfs diff=lfs merge=lfs -text
+*.spef filter=lfs diff=lfs merge=lfs -text
+pnr/runs/v1/6_final.v filter=lfs diff=lfs merge=lfs -text
+pnr/runs/v2/6_final.v filter=lfs diff=lfs merge=lfs -text
+*.vcd filter=lfs diff=lfs merge=lfs -text
+*.gds filter=lfs diff=lfs merge=lfs -text
+pnr/runs/v2/1_2_yosys.v filter=lfs diff=lfs merge=lfs -text

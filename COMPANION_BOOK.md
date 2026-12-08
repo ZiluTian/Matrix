@@ -115,8 +115,9 @@ Three things in this document shape the whole project:
 
 - The work is tracked in git and pushed to GitHub
   (`ZiluTian/design_conductor_reprod`, private); large P&R binaries
-  (GDS/DEF/netlist) are gitignored and kept locally under `results/` —
-  noted because it affects how results are tracked and shared.
+  (GDS/DEF/SPEF/netlist) and the sim images/traces are committed
+  through Git LFS under `results/` and `pnr/runs/` — noted because it
+  affects how results are tracked and shared.
 - Long-running work (installs, builds, simulations, the P&R flow) runs in
   the background; interactive turns stay short.
 - All software is compiled with `-march=rv32izmmul -mabi=ilp32`; tests that
@@ -708,7 +709,8 @@ flow modifications. Stage-by-stage (all numbers from the run's own logs):
 | finish | **area 2,390 µm²** (63% of core), 41,483 instances incl. fill; **159 setup violations, worst slack −521.63 ps**; 0 hold violations; power 49.8 mW; IR drop 4.7%; **GDS merged** (all LEF cells matched, no orphan cells) → `6_final.gds` |
 
 The v1 artifacts (GDS/DEF/netlist/finish report) are preserved in
-`pnr/runs/v1/` — the large binaries are gitignored but kept locally.
+`pnr/runs/v1/` — the large binaries (GDS/DEF/netlist) are committed
+through Git LFS.
 
 ### 8.5 The timing verdict — and the v2 redesign
 
@@ -895,7 +897,7 @@ design_conductor_reprod/
 ├── pnr/
 │   ├── config/vercore_config.mk  ORFS design config (55% util, flat synth)
 │   ├── config/vercore.sdc        676 ps clock + I/O delays
-│   ├── runs/v1/ runs/v2/         flow logs + 6_finish.rpt per P&R run
+│   ├── runs/v1/ runs/v2/         flow logs + 6_finish.rpt + DEF/GDS/SPEF/netlist (LFS)
 │   └── images/                   ORFS renders, floorplans, metal layers
 ├── tools/
 │   ├── run_test.sh                build+run one directed test (Spike compare)
@@ -917,7 +919,8 @@ design_conductor_reprod/
 │   └── (find_fail.sh, yosys_wrap.sh, test_yosys_s_tcl.sh — debug helpers)
 ├── results/
 │   ├── paper_comparison.md       live results table vs paper claims
-│   └── waveforms/                real GTKWave renders of the t_mul run
+│   ├── sim/                      per-test elf/hex/trace/commit logs (LFS)
+│   └── waveforms/                real GTKWave renders + source VCDs (LFS)
 └── (folder READMEs: example/, rtl/, pnr/, results/ — roles, verification, commands)
 ```
 
