@@ -44,7 +44,40 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
    and final-state checks; CPI measured from cycle counts vs committed instruction
    counts (paper §5.3).
 5. **PPA closure**: measure CoreMark score and CPI; then synthesis/place-and-route
-   on ASAP7 via OpenROAD flow scripts for timing/area/GDSII.
+   on ASAP7 via OpenROAD flow scripts for timing/area/GDSII (stage-by-stage
+   below).
+
+## Physical design flow
+
+`bash tools/run_synth.sh [stage...]` runs the RTL-to-GDS chain on ORFS +
+ASAP7 (~33 min total); naming stages resumes from there
+(`run_synth.sh place cts route`). The chain, in order:
+
+```
+synth ──► floorplan ──► place ──► cts ──► route ──► finish
+netlist   die + PDN    global    clock   detail    final STA
+          straps       place     tree    route     + power + GDS
+```
+
+| Stage | What it does | Hard gate |
+| --- | --- | --- |
+| `synth` | Yosys + abc against the ASAP7 NLDM libs → flat gate-level netlist | cell count sane, no latches |
+| `floorplan` | die/core from `pnr/config/vercore_config.mk` (55 % util, square, 2 µm margin), PDN straps, tap/filler insertion | `PSM-0040` PDN connected |
+| `place` | global placement, timing-driven | place DRC = 0 (slack here is *optimistic*: ideal clocks) |
+| `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) |
+| `route` | detail route — first *real* timing verdict (wire + slew delays enter STA) | `DRT-0199` violations = 0, antenna = 0 |
+| `finish` | final STA vs the SDC, power/IR analysis, GDS merge | `wns` vs the 676 ps target; GDS `No orphan cells` |
+
+Inputs are the RTL (`rtl/`) plus the two config files (`pnr/config/`:
+`vercore_config.mk`, `vercore.sdc`); `run_synth.sh` stages both into ORFS
+on every run. Committed per-run text artifacts: `pnr/runs/v1/`,
+`pnr/runs/v2/` (flow log + `6_finish.rpt`); all layout images (ORFS
+renders, floorplan views, per-metal layers): `pnr/images/`. The
+stage-by-stage guide, image catalog and exact verification steps are in
+[`pnr/README.md`](pnr/README.md). Functional gates run *before* P&R —
+`tools/run_all_tests.sh` (directed suite vs Spike) and
+`tools/run_coremark_test.sh` (EEMBC CRC check) — a functional bug caught
+post-route costs the full ~33 min flow.
 
 ## Status
 
