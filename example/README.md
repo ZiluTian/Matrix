@@ -129,7 +129,7 @@ Expected output (tail):
 ## 5. Where this example lands in silicon
 
 The same `rtl/*.v` files that execute this example are what
-`tools/run_synth.sh` stages into ORFS (see `pnr/README.md` §2): the
+[VerCore profile](../designs/vercore/README.md) supplies to ORFS: the
 `mul` instruction runs in `u_mul`, the 1,008 µm² (40.9 %) block in
 `../images/floorplan_modules.png`, and the worst setup path in
 `pnr/runs/v2/6_finish.rpt` terminates inside it (`u_mul.lv3_q[2][28] →

@@ -8,8 +8,10 @@ constraints. The testbench RAM is outside the selected synthesis top.
 ## Use and verify
 
 In the configured WSL environment, run `bash tools/run_synth.sh synth`
-from the repository root. The recipe stages these inputs into ORFS and
-produces the flat netlist under `flow/results/asap7/vercore/base/`.
+from the repository root. The default
+[VerCore profile](../../designs/vercore/README.md) passes these inputs to
+ORFS from the repository and produces the flat netlist under
+`flow/results/asap7/vercore/base/`.
 For the recorded v2 run, compare with
 [`1_2_yosys.v`](../runs/v2/1_2_yosys.v) and check that its top is
 `vercore`. Run the [full P&R checks](../README.md#5-how-to-verify-correctness--exact-reproducible-steps)

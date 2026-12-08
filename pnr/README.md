@@ -91,13 +91,13 @@ cp /root/ORFS-may/flow/results/asap7/vercore/base/1_2_yosys.v   pnr/runs/v3/
 
 ### What the flow consumes from `../rtl/`
 
-The physical flow and the functional verification read the *same* RTL:
-`tools/run_synth.sh` stages `rtl/*.v` + `rtl/*.vh` into the ORFS design
-source dir on every run (the `cp "$ROOT"/rtl/*.v ...` line), and
-`pnr/config/vercore_config.mk` adds the dir to the include path (so
-`vercore_defs.vh` resolves). Synthesis top is `vercore` — the cache
-model is *not* in the image, which is what makes the area number the
-paper's "ex-cache" metric:
+The [VerCore profile](../designs/vercore/README.md) lists the same
+synthesizable RTL for simulation and ORFS. `run_synth.sh` points ORFS
+at the repository files directly. The `rtl/` include path lets
+`vercore_defs.vh` resolve. Synthesis top is `vercore`; the testbench
+and RAM model are listed separately for simulation, so the area remains
+comparable to the paper's “ex-cache” metric. To add another design,
+see the [profile guide](../designs/README.md).
 
 | `rtl/` file | In the synthesized design | Where it shows up downstream |
 | --- | --- | --- |

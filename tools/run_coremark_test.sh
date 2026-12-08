@@ -40,10 +40,6 @@ riscv64-unknown-elf-gcc -march=rv32izmmul -mabi=ilp32 -O2 -g \
 
 python3 tools/elf2hex.py sw/build/coremark.elf sw/build/coremark.hex
 
-iverilog -g2012 -I rtl -o build/coremark.vvp \
-    rtl/cache_model.v rtl/regfile.v rtl/riscv_zmmul_mul.v \
-    rtl/if_stage.v rtl/id_stage.v rtl/ex_stage.v rtl/mem_stage.v \
-    rtl/wb_stage.v rtl/vercore.v tb/vercore_tb.v
-
 echo "[coremark] simulating (max=$MAXC cycles) ..."
-vvp build/coremark.vvp "+hex=sw/build/coremark.hex" "+trace=none" "+max=$MAXC"
+bash tools/run_sim.sh vercore build/coremark.vvp \
+    "+hex=sw/build/coremark.hex" "+trace=none" "+max=$MAXC"

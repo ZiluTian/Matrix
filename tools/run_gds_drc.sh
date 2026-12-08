@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Run the ASAP7 KLayout rule expressions on the archived v2 GDS in flat mode.
+# Run ASAP7 KLayout rules in flat mode.
+# Usage: run_gds_drc.sh [INPUT.gds [OUTPUT_DIR]]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-gds="$PWD/pnr/runs/v2/6_final.gds"
-deck=/root/ORFS-may/flow/platforms/asap7/drc/asap7.lydrc
-out="$PWD/build/drc-flat"
+gds="$(realpath -e "${1:-pnr/runs/v2/6_final.gds}")"
+deck="${ORFS_ROOT:-/root/ORFS-may}/flow/platforms/asap7/drc/asap7.lydrc"
+out="$(realpath -m "${2:-build/drc-flat}")"
 mkdir -p "$out"
 
 # Change the execution mode only: flatten, disable tiling, and use one thread.

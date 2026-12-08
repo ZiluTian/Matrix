@@ -1,12 +1,20 @@
 # Reproduction tools
 
-Run these examples **from the repository root in WSL**. Simulation
-requires RISC-V GCC, Spike, Icarus Verilog, and Python 3; physical design
+Run these examples **from the repository root in WSL**. VerCore's
+software tests require RISC-V GCC, Spike, Icarus Verilog, and Python 3;
+the reusable simulation runner needs only Icarus. Physical design
 requires the [pinned ORFS toolchain](../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools).
 Use `git lfs pull` to inspect committed ELF, HEX, VCD, or physical-design
 artifacts. Use `build/` for new outputs you want to compare with committed files.
 
 ## Build software and simulate the RTL
+
+[`run_sim.sh`](run_sim.sh) compiles the RTL and testbench from a
+[design profile](../designs/README.md), then runs `vvp`. For example,
+`bash tools/run_sim.sh counter build/counter.vvp` prints
+`counter: PASS (reset, hold, increment, wrap)`. Add `--compile-only` to
+save the simulation without executing it. The VerCore wrappers below
+use the same runner after building their RISC-V inputs.
 
 ```bash
 bash tools/run_test.sh hello
@@ -47,9 +55,12 @@ bash tools/run_synth.sh synth       # synthesis only
 bash tools/run_synth.sh             # full implementation through GDS export
 ```
 
-[`run_synth.sh`](run_synth.sh) copies `rtl/` and `pnr/config/` into the
-ORFS workspace and runs the named Make targets. It writes the combined
-log to `/root/ORFS-may/vercore_flow.log`. The generated artifacts are
+[`run_synth.sh`](run_synth.sh) selects a [profile](../designs/README.md)
+and gives its native config to ORFS. RTL and constraints are read
+directly from the repository. [`orfs_inputs.mk`](orfs_inputs.mk) extends
+the pinned ORFS dependency rules so changing a config, source list, or
+included header invalidates synthesis. For VerCore it writes the
+combined log to `/root/ORFS-may/vercore_flow.log`. The generated artifacts are
 under `/root/ORFS-may/flow/{results,reports,logs}/asap7/vercore/base/`.
 For synthesis, look for `1_2_yosys.v`; for a full run, check the routed
 DEF, final GDS, and `6_finish.rpt`. The
@@ -61,7 +72,8 @@ it prints elapsed seconds by stage and a `TOTAL` line.
 [`run_gds_drc.sh`](run_gds_drc.sh) checks the archived v2 GDS using the
 ASAP7 KLayout deck in flat mode. It writes a report database and count
 under `build/drc-flat/`; the [archived result and interpretation](../pnr/runs/v2/README.md#read-the-final-gds-drc-report)
-explain the expected 24,363 markers.
+explain the expected 24,363 markers. Pass an input GDS and an output
+directory to check another ASAP7 layout.
 
 [`synth_hier.sh`](synth_hier.sh) runs a separate synthesis with RTL
 module boundaries preserved. `bash tools/synth_hier.sh /root/vercore_hier.v`
@@ -79,7 +91,7 @@ Matplotlib. These commands write scratch images; the
 | `python3 tools/arch_diagram.py build/vercore_pipeline.png` | Diagram labels and connections defined in the script → pipeline schematic. Check that testbench RAM is outside the core. |
 | `python3 tools/floorplan_modules.py /root/vercore_hier.v /root/ORFS-may/flow/platforms/asap7/lef build/floorplan_modules.png` | Hierarchical netlist and library dimensions → module area chart and area totals. The recorded total is about 2,463 µm². |
 | `python3 tools/floorplan_stages.py pnr/runs/v2/6_final.def build/floorplan_stages.png` | Placed DEF instances → coordinate map grouped by recognizable RTL names. |
-| `python3 tools/def_layer_images.py pnr/runs/v2/6_final.def build/metal_layers` | Routed DEF → `metal_all.png` and one PNG per used layer. Expect M1–M7 renders and 215,617 via instances in the grid header. |
+| `python3 tools/def_layer_images.py pnr/runs/v2/6_final.def build/metal_layers` | Routed ASAP7 DEF → `metal_all.png` and one PNG per used layer. Expect M1–M7 renders and 215,617 via instances in the grid header. Use `--title NAME` to label another design. |
 
 To inspect the archived multiplier run without simulating again:
 

@@ -10,6 +10,10 @@ an OpenROAD/ASAP7 physical implementation.
 New to chip design? Start with the [beginner’s guide](BEGINNERS_GUIDE.md)
 to follow the code, test results, and layout one concept at a time.
 
+Want to run the same flow on another RTL design? Start with the
+[design profiles](designs/README.md) and the runnable non-CPU
+[counter example](designs/counter/README.md).
+
 ## Results at a glance
 
 | Metric | Reproduction (v2) | Paper |
@@ -56,6 +60,7 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | --- | --- |
 | [`spec/`](spec/) | Paper requirements and design proposal |
 | [`rtl/`](rtl/) | Core, pipeline stages, register file, multiplier, and testbench memory model |
+| [`designs/`](designs/) | Selectable RTL, simulation, and ORFS profiles |
 | [`example/`](example/) | Worked C-to-pipeline example |
 | [`tb/`](tb/) | Unit testbenches and the Spike comparison harness |
 | [`sw/`](sw/) | Bare-metal directed tests, MD5, and the CoreMark port |
@@ -169,8 +174,10 @@ is absent.
 | `route` | Global and detailed routing | `DRT-0199` violations = 0, antenna = 0 |
 | `finish` | final STA vs the SDC, power/IR analysis, GDS merge | `wns` vs the 676 ps target; GDS `No orphan cells` |
 
-The driver stages the [RTL](rtl/), [ORFS design configuration](pnr/config/vercore_config.mk),
-and [timing constraints](pnr/config/vercore.sdc). Logs, final reports,
+The driver reads the [VerCore profile](designs/vercore/README.md) by
+default. It supplies the RTL list, ORFS settings, and timing constraints.
+Select another profile with `bash tools/run_synth.sh --design counter`.
+Archived VerCore logs, final reports,
 and layout artifacts are under [`pnr/runs/`](pnr/runs/). The
 [physical-design guide](pnr/README.md) explains the RTL-to-netlist
 mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-views).

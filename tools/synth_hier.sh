@@ -3,10 +3,11 @@
 # Same ASAP7 NLDM libs + abc script as the ORFS flow, but WITHOUT flatten, so
 # every cell keeps its module path (u_stage_ex.*, u_mul.*, ...).
 # Output: /tmp/vercore_hier.v  (write to pnr/runs/v2/ to keep it)
-set -eu
-RTL=/mnt/c/Users/ruby.tian/Gitlab/design_conductor_reprod/rtl
-PLAT=/root/ORFS-may/flow/platforms/asap7/lib/NLDM
-YOSYS=/root/yosys/build-rel/yosys
+set -euo pipefail
+RTL="$(cd "$(dirname "$0")/../rtl" && pwd)"
+ORFS_ROOT="${ORFS_ROOT:-/root/ORFS-may}"
+PLAT="$ORFS_ROOT/flow/platforms/asap7/lib/NLDM"
+YOSYS="${YOSYS_EXE:-/root/yosys/build-rel/yosys}"
 OUT="${1:-/tmp/vercore_hier.v}"
 
 "$YOSYS" -p "
@@ -19,7 +20,7 @@ opt
 techmap
 opt
 dfflibmap -liberty $PLAT/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
-abc -script /root/ORFS-may/flow/scripts/abc_speed.script \
+abc -script $ORFS_ROOT/flow/scripts/abc_speed.script \
   -liberty $PLAT/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz \
   -liberty $PLAT/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz \
   -liberty $PLAT/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz \

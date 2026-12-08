@@ -11,9 +11,10 @@
 export DESIGN_NAME            = vercore
 export PLATFORM               = asap7
 
-export VERILOG_FILES          = $(sort $(wildcard $(DESIGN_HOME)/src/$(DESIGN_NAME)/*.v))
-export VERILOG_INCLUDE_DIRS  += $(DESIGN_HOME)/src/$(DESIGN_NAME)
-export SDC_FILE               = $(DESIGN_HOME)/$(PLATFORM)/$(DESIGN_NAME)/constraint.sdc
+VERCORE_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
+export VERILOG_FILES := $(addprefix $(VERCORE_ROOT)/,$(file <$(VERCORE_ROOT)/designs/vercore/rtl.f))
+export VERILOG_INCLUDE_DIRS += $(VERCORE_ROOT)/rtl
+export SDC_FILE := $(VERCORE_ROOT)/pnr/config/vercore.sdc
 
 # Floorplan: small-to-medium core; 55% util, square, 2 um margin
 export CORE_UTILIZATION       = 55

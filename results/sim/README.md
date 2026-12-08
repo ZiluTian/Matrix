@@ -35,7 +35,7 @@ and captures their logs the same way; it does not run `hello`.
 | `sw/build/t_alu.commit.log` | The wrapper runs `spike --no-dm --disable-dtb --isa=rv32izmmul -m0:65536 --instructions=2000000 --log-commits --log=t_alu.commit.log t_alu.elf` from `sw/build/`, then truncates the log after the first `mem 0x00000010` line. [Spike and truncation commands](../../tools/run_test.sh#L32-L40). |
 | `sw/build/t_alu.trace` | `python3 tools/spike_trace2txt.py sw/build/t_alu.commit.log sw/build/t_alu.trace` |
 | `sw/build/t_alu.hex` | `python3 tools/elf2hex.py sw/build/t_alu.elf sw/build/t_alu.hex` |
-| `sw/build/t_alu.run.log` | The `> sw/build/t_alu.run.log 2>&1` redirection saves the wrapper's build messages and `vvp` output. The wrapper compiles `build/t_alu.vvp` with Icarus, then runs `vvp build/t_alu.vvp +hex=sw/build/t_alu.hex +trace=sw/build/t_alu.trace +max=5000000`. [Compile and run commands](../../tools/run_test.sh#L45-L53). |
+| `sw/build/t_alu.run.log` | The `> sw/build/t_alu.run.log 2>&1` redirection saves the wrapper's build messages and simulator output. The wrapper delegates Icarus compilation and `vvp` execution to [`run_sim.sh`](../../tools/run_sim.sh), with the `vercore` profile and the program image and trace paths. |
 
 The generated files stay in `sw/build/`; the matching `results/sim/<test>/`
 folder contains the archived copies. `build/<test>.vvp` is an intermediate

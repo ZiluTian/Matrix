@@ -42,12 +42,5 @@ mv "$TEST.commit.trunc" "$TEST.commit.log"
 python3 "$ROOT/tools/spike_trace2txt.py" "$TEST.commit.log" "$TEST.trace"
 python3 "$ROOT/tools/elf2hex.py" "$TEST.elf" "$TEST.hex"
 
-cd "$ROOT"
-mkdir -p build
-iverilog -g2012 -I rtl -o "build/$TEST.vvp" \
-    rtl/cache_model.v rtl/regfile.v rtl/riscv_zmmul_mul.v \
-    rtl/if_stage.v rtl/id_stage.v rtl/ex_stage.v rtl/mem_stage.v \
-    rtl/wb_stage.v rtl/vercore.v tb/vercore_tb.v
-
-vvp "build/$TEST.vvp" "+hex=sw/build/$TEST.hex" \
+bash "$ROOT/tools/run_sim.sh" vercore "build/$TEST.vvp" "+hex=sw/build/$TEST.hex" \
     "+trace=sw/build/$TEST.trace" "+max=$MAX_CYCLES"

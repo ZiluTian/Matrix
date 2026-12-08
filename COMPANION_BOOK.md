@@ -610,9 +610,9 @@ synth → floorplan → place → cts → route → finish
           PDN, taps)   detail)   tree)    detail)    final STA)
 ```
 
-`tools/run_synth.sh` is the reproduction's driver: it stages the RTL and
-design config into an ORFS tree, writes `settings.mk` (tool paths), and
-invokes `make` with the stage targets, tee-ing the full log.
+`tools/run_synth.sh` invokes ORFS Make with the requested stage targets
+and captures the full log. It reads the repository inputs directly
+through the [VerCore design profile](designs/vercore/README.md).
 
 ### 8.2 Design configuration and constraints
 
@@ -920,7 +920,7 @@ design_conductor_reprod/
 │   ├── spike_trace2txt.py        Spike commit log → TB event format
 │   ├── host_md5/                 host-side MD5 oracle vs hashlib
 │   ├── check_md5_ktable.py       MD5 K/S table sanity
-│   ├── run_synth.sh              ORFS driver (staging, settings.mk, make)
+│   ├── run_synth.sh              ORFS driver (design profile and Make targets)
 │   ├── build_yosys.sh            yosys-from-master build (CMake, Tcl traps)
 │   ├── install_openroad.sh       prebuilt OpenROAD deb install
 │   ├── probe_vaultlink*.sh       VaultLink release API probes
@@ -1023,10 +1023,10 @@ stage's own report/log — no separate tooling needed.
 | finish | ~1.0 / 0.7 min | Final STA, power/IR, GDS | Final STA vs SDC: WNS/TNS + `report_clock_min_period` (the frequency verdict); IR drop % reported; cell-type area breakdown must sum to the reported design area (cross-check); **GDS merge integrity**: KLayout must report `All LEF cells have matching GDS/OAS cells` and `No orphan cells in the final layout` — an orphan-cell warning would mean the GDS is not a faithful mirror of the routed netlist. |
 
 Full-flow runtime: **~33 min tool time** (v2: 2,009 s; v1: 1,960 s),
-dominated by detail route. Reruns resume from completed stages (ORFS
-checks stage outputs), but `tools/run_synth.sh` re-stages the RTL fresh
-each time, which forces a full rebuild — deliberate, so a stale netlist can
-never masquerade as a fresh result.
+dominated by detail route. Reruns reuse up-to-date stage outputs.
+The runner supplies RTL and constraints from the repository and tracks
+file-list, config, and header changes for synthesis. Use a separate
+`FLOW_VARIANT` to compare experiments with different settings.
 
 ### D.3 The gate chain, end to end
 

@@ -17,9 +17,10 @@ where individual via squares are readable. Counts are in the title.
 
 Output: one PNG per metal layer + combined overview.
 
-Usage: def_layer_images.py <file.def> <outdir>
+Usage: def_layer_images.py <file.def> <outdir> [--title DESIGN]
 """
-import re, sys, os
+import argparse
+import re, os
 from collections import defaultdict
 
 import matplotlib
@@ -192,7 +193,12 @@ def render_layer(ax, lay, die, title, inset=False, dot=(0.8, 0.25)):
             pass
 
 def main():
-    path, outdir = sys.argv[1], sys.argv[2]
+    parser = argparse.ArgumentParser(description="Render ASAP7 routing from a DEF")
+    parser.add_argument("path", help="routed DEF")
+    parser.add_argument("outdir", help="directory for the PNGs")
+    parser.add_argument("--title", help="design label for another ASAP7 layout")
+    args = parser.parse_args()
+    path, outdir = args.path, args.outdir
     os.makedirs(outdir, exist_ok=True)
     global die, segs, rects, vias
     die, segs, rects, vias = parse_def(path)
@@ -207,7 +213,7 @@ def main():
             continue
         fig, ax = plt.subplots(figsize=(6, 6), dpi=110)
         render_layer(ax, lay, die,
-                     f"vercore — metal {lay} ({n_seg} wires, {n_rect} rects, "
+                     f"{args.title or 'vercore'} — metal {lay} ({n_seg} wires, {n_rect} rects, "
                      f"{n_via} vias)", inset=True, dot=(1.2, 0.3))
         fig.tight_layout()
         out = os.path.join(outdir, f"metal_{lay}.png")
@@ -227,7 +233,7 @@ def main():
         render_layer(ax, lay, die,
                      f"{lay} — {n_seg} wires, {n_rect} rects, {n_via} vias",
                      dot=(2.2, 0.45))
-    fig.suptitle("vercore v2 — per-metal-layer routing M1..M9; "
+    fig.suptitle(f"{args.title or 'vercore v2'} — per-metal-layer routing M1..M9; "
                  f"placed vias ({n_inst:,} instances) as faint dots",
                  color='w', fontsize=13)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
