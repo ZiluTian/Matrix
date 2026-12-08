@@ -26,6 +26,7 @@ and there were several — the deviation and its reason are stated plainly.
 - [Appendix A: File Map](#appendix-a-file-map)
 - [Appendix B: Reproduction Commands](#appendix-b-reproduction-commands)
 - [Appendix C: Tool Versions](#appendix-c-tool-versions)
+- [Appendix D: Stage Runtimes and Correctness Gates](#appendix-d-stage-runtimes-and-correctness-gates)
 
 ---
 
@@ -716,9 +717,34 @@ pipeline stages at level 3 (§3.3): Booth + levels 1–3 in cycle 1, levels 4–
 + CPA + sign corrections in cycle 2; latency 1→2, stalls per mul 1→2. The
 handshake logic is latency-agnostic, so the change is confined to
 `riscv_zmmul_mul.v` — verified by the full directed suite (Spike
-cycle-exact) and re-measured on CoreMark before re-running P&R. The v2
-numbers replace the table above when the rerun lands (see
-`results/paper_comparison.md` for the live status).
+cycle-exact, 5/5 PASS) and re-measured on CoreMark (3,765 iter/s, +2.45%
+cycles vs v1) before re-running P&R.
+
+**v2 physical-design results** (same flow, same constraints):
+
+| Metric | v1 | v2 | Paper |
+| --- | --- | --- | --- |
+| Post-synth cells / area | 16,327 / 2,082 µm² | 17,353 / 2,260 µm² | — |
+| Final area (ex-cache) | 2,390 µm² (63%) | **2,505 µm² (61%)** | 2,809 µm² |
+| Worst setup slack | −521.63 ps | **−180.20 ps** | 0 (met) |
+| Achieved period / Fmax | 1,197.6 ps / 834.9 MHz | **856.2 ps / 1,167.9 MHz** | 676 ps / 1.48 GHz |
+| Worst path | Booth→Wallace→CPA (1,291 ps) | multiplier **stage 2** `lv3_q[28]→result_q[31]` (936.7 ps arrival) | — |
+| Setup skew | 33.5 ps | 17.6 ps | — |
+| Power / IR drop | 49.8 mW / 4.7% | **16.2 mW / 0.5–0.6%** | — |
+| DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+
+The v2 verdict, honestly: **the redesign bought +40% frequency (835 →
+1,168 MHz) and cut power ~3×, but still misses the 1.479 GHz target.** The
+level-3 cut balanced the tree *pre-route* (~0.51 ns / ~0.69 ns estimated),
+but post-route stage 2 arrives at 936.7 ps against a 756.5 ps required time
+— routing wire/slew overhead (~0.25 ns) ate the margin, and TNS (−17.1 µs)
+says the violation family is wider than one endpoint. The residual is
+concentrated in the stage-2 chain (Wallace lv4–6 + CPA + sign corrections);
+the natural next moves are a cut one level earlier (after lv2, giving
+stage 2 = lv3–6 + CPA with more balance) or a three-stage tree — each a
+local edit to `riscv_zmmul_mul.v` re-verified by the same harness. The
+area story improved too: v2 is 0.89× the paper's 2,809 µm² (v1 was 0.85×),
+i.e. the pipeline registers cost ~115 µm² (+4.8%) and are well worth it.
 
 ### 8.6 Corner and interpretation notes
 
@@ -745,9 +771,9 @@ numbers replace the table above when the rerun lands (see
 | **CoreMark score** | **3,261** | **3,765 @ 1.48 GHz (v2); 3,858 (v1)** | ✅ **1.15–1.18× paper** |
 | CoreMark/MHz | 2.20 | 2.54 (v2); 2.61 (v1) | ✅ |
 | CPI | ≤ 1.5 | 1.22 (CoreMark timed region, v1); directed 1.10–1.46 (v2) | ✅ |
-| Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: not met** — 834.9 MHz Fmax (multiplier critical path, 1,291 ps); v2 (pipelined mul) rerun in progress | ⚠️→⏳ |
-| Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²** (0.85× paper; post-synth lower bound 2,082 µm²) | ✅ |
-| GDSII | produced | **v1: produced** (`results/pnr_v1/6_final.gds`, DRC-clean) | ✅ |
+| Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: 834.9 MHz** (−521.63 ps); **v2 (pipelined mul): 1,167.9 MHz** (−180.20 ps, stage-2 multiplier path) — not met, but +40% over v1 | ⚠️ |
+| Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²; v2: 2,505 µm²** (0.85–0.89× paper) | ✅ |
+| GDSII | produced | **produced for both runs** (`results/pnr_v1/6_final.gds` preserved; v2 GDS in ORFS results tree, DRC-clean) | ✅ |
 | Bugs caught by verification loop | yes (paper §4) | 2 (RTL shift mux; MD5 C UB) | ✅ same failure mode |
 
 The reproduction's headline result — **same benchmark, same configuration,
@@ -908,6 +934,66 @@ wsl -d Ubuntu-24.04 -u root -- bash tools/run_synth.sh synth      # one stage
 | ORFS | master clone /root/ORFS (5d5989f, 2026-12-07); **used**: worktree /root/ORFS-may (b23706a6, 2026-05-19) |
 | ASAP7 | ORFS-bundled platform (asap7sc7p5t_* libs, RVT) |
 | KLayout | 0.30.14 (python module) |
+
+---
+
+## Appendix D: Stage Runtimes and Correctness Gates
+
+Every stage of the pipeline has (a) a measured wall-clock runtime on this
+reproduction's host (WSL, 14 cores) and (b) an explicit correctness gate —
+the check that decides whether the stage's output may be trusted and the
+next stage started. Runtimes below are from the two completed v1/v2 flow
+runs (parseable from any flow log with `tools/flow_stage_times.py`).
+
+### D.1 Front end: RTL → verified bitstream image
+
+| Stage | Command | Typical runtime | Correctness gate (how to verify) |
+| --- | --- | --- | --- |
+| RTL compile | `iverilog -g2012 -I rtl …` (inside `tools/run_test.sh`) | ~2–5 s | Zero errors/warnings. Necessary but not sufficient — elaboration catches syntax/genvar mistakes only. |
+| Directed suite | `tools/run_all.sh` (builds + runs all 5 tests) | ~1–2 min total (t_md5 dominates) | **The primary RTL gate.** The TB converts Spike's commit log (`spike --log-commits --isa=rv32izmmul`) into a trace and compares *every architectural register write* of the DUT — PC, rd, value, in order. Pass = `RESULT: PASS` magic at 0x10 **and** `mismatches=0`. A single wrong ALU op, shift amount, or stall decision shows up as an out-of-order or wrong-valued write. |
+| MD5 cross-check | inside `t_md5` | (in suite above) | Second, independent oracle: the 4 MD5 digests computed *in hardware* must equal Python `hashlib.md5` byte-for-byte. Catches bugs Spike and the DUT could share only if both were wrong in the same way (they aren't — different codebases). |
+| CoreMark N=10 | `tools/run_coremark.sh 10 6000000` | ~10–40 min (3.93M timed cycles at ~6.5k cycles/s sim rate; build + Spike steps add overhead) | EEMBC's own self-check: `crc_list/crc_matrix/crc_state` must equal the known-good constants **0xe714 / 0x1fd7 / 0x8e3a** on the DUT (chapter 7.2 explains why these, not a host-computed value, are the reference). STAR/STOP marker stores at 0x14 delimit the timed region. Full Spike trace-compare is available (`--compare`) but impractical at 3.9M insns; the CRCs + marker timing are the acceptance criterion. |
+
+Rule adopted: **no RTL change is accepted until the full directed suite is
+5/5 PASS with 0 mismatches** (this is exactly what caught the shift-mux bug,
+chapter 6.1, and the multiplier's stale-result bug during the v2 rewrite).
+
+### D.2 Back end: netlist → GDS (ORFS stages)
+
+Runtimes measured on this host (v2 run / v1 run); gates are read off the
+stage's own report/log — no separate tooling needed.
+
+| Stage | Runtime (v2 / v1) | What it produces | Correctness gate |
+| --- | --- | --- | --- |
+| synth (Yosys) | ~0.7 / 0.5 min | Gate-level netlist `1_2_yosys.v` + `synth_stat.txt` | Cell/area report is sane vs RTL complexity (17.4k cells / 2,260 µm² v2); **no latches inferred** (grep yosys log for `$dlatch`/`$_DLATCH_` — every state element must be a DFF, matching the 5-stage spec); SDC clock period extracted (676 ps). Note: ORFS does not run formal equivalence checking here — the downstream STA + the fact that the *same RTL* passed simulation is the practical assurance. |
+| floorplan | ~0.5 / 0.7 min | Die/core region, PDN grid, tap/endcap cells | Utilization equals the configured target (55%); core area reported (3,766 µm²); **PDN connectivity check passes** (`PSM-0040 All shapes on net VDD are connected`); tap cell count > 0 (latch-up protection). |
+| place | ~3.5 / 2.2 min | Legalized placement, timing-driven | Detail-place DRC clean (no overlaps); HPWL reported (72.4k µm v1); timing-driven mode reports its worst slack as a sanity signal (place-stage slack is *optimistic* — pre-CTS, pre-route). |
+| cts | ~3.1 / 3.3 min | Clock tree (113 buffers v1) | **Clock skew report** (setup skew 17.6 ps v2 / 33.5 ps v1 — target ≪ period); insertion delays balanced; `report_clock_min_period` gives the first Fmax estimate (this is where v1's 834.9 MHz verdict was already visible — chapter 8.5). |
+| route | ~24.8 / 25.3 min | Routed metal (the long pole: ~75% of flow time) | **DRC violations = 0** (`DRT-0199 Number of violations = 0`); **antenna = 0** (`ANT-0001/0002`); post-route STA is the first *real* timing verdict (wire + slew delays now included — this is where v1's −521 ps and v2's −180 ps were measured). |
+| finish | ~1.0 / 0.7 min | Final STA, power/IR, GDS | Final STA vs SDC: WNS/TNS + `report_clock_min_period` (the frequency verdict); IR drop % reported; cell-type area breakdown must sum to the reported design area (cross-check); **GDS merge integrity**: KLayout must report `All LEF cells have matching GDS/OAS cells` and `No orphan cells in the final layout` — an orphan-cell warning would mean the GDS is not a faithful mirror of the routed netlist. |
+
+Full-flow runtime: **~33 min tool time** (v2: 2,009 s; v1: 1,960 s),
+dominated by detail route. Reruns resume from completed stages (ORFS
+checks stage outputs), but `tools/run_synth.sh` re-stages the RTL fresh
+each time, which forces a full rebuild — deliberate, so a stale netlist can
+never masquerade as a fresh result.
+
+### D.3 The gate chain, end to end
+
+```
+RTL edit ──► iverilog clean ──► directed suite 5/5, 0 mismatches (Spike)
+        ──► MD5 == hashlib ──► CoreMark CRCs 0xe714/0x1fd7/0x8e3a
+        ──► synth stat sane, no latches ──► floorplan PDN connected
+        ──► place DRC clean ──► cts skew ok ──► route DRC/antenna 0
+        ──► finish: STA vs SDC + GDS orphan-check ──► results recorded
+```
+
+Each arrow is a place where work can be thrown away cheaply: a bug caught
+at the directed-suite stage costs minutes; the same bug caught post-route
+costs ~33 min of flow time plus a redesign cycle — which is precisely why
+the v2 multiplier rewrite was re-verified *before* the P&R rerun was
+launched, and why the v1 timing failure triggered a *microarchitecture*
+change rather than a re-run of the same RTL.
 
 ---
 

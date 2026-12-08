@@ -6,11 +6,14 @@ sw/build/
 *.hex
 *.vcd
 
-# Large P&R binaries (kept locally in results/pnr_v1/; documented in
-# COMPANION_BOOK.md - commit the small reports, not the 25 MB GDS/DEF)
+# Large P&R binaries (kept locally in results/pnr_v1/ and results/pnr_v2/;
+# documented in COMPANION_BOOK.md - commit the small reports, not the 25 MB GDS/DEF)
 results/pnr_v1/*.gds
 results/pnr_v1/*.def
 results/pnr_v1/6_final.v
+results/pnr_v2/*.gds
+results/pnr_v2/*.def
+results/pnr_v2/6_final.v
 
 # Compiled host-side oracle tool
 tools/host_md5/host_md5

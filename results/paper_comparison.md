@@ -81,10 +81,29 @@ stall cycle per mul — the price of the 676 ps timing closure (§8.5).
 v1 artifacts: `results/pnr_v1/` (GDS/DEF/netlist/finish report).
 
 **Run v2** (pipelined multiplier, Wallace cut at level 3; latency 2, 2
-stalls/mul) — RTL re-verified 5/5 vs Spike (above); CoreMark re-measurement
-and full P&R rerun **in progress**. Expected: the two stage delays
-(~0.51 ns / ~0.69 ns pre-repair) both fit 676 ps with repair_timing
-margin; CPI cost ≈ 1 extra stall per mul (few % of CoreMark insns).
+stalls/mul) — RTL re-verified 5/5 vs Spike (above); CoreMark re-measured
+(3,930,554 cycles, CPI 1.2497, **3,765 iter/s @ 1.48 GHz**, +2.45% cycles
+vs v1); full P&R rerun **completed**:
+
+| Metric | v1 | v2 | Paper |
+| --- | --- | --- | --- |
+| Post-synth cells / area | 16,327 / 2,082 µm² | 17,353 / 2,260 µm² | — |
+| Final area (ex-cache) | 2,390 µm² (63%) | **2,505 µm² (61%)** | 2,809 µm² |
+| Worst setup slack | −521.63 ps | **−180.20 ps** | 0 |
+| Fmax (period_min) | 834.9 MHz (1,197.6 ps) | **1,167.9 MHz (856.2 ps)** | 1.48 GHz |
+| Worst path | Booth→Wallace→CPA, 1,291 ps | mul stage-2 `lv3_q[28]→result_q[31]`, 936.7 ps arrival | — |
+| Setup skew | 33.5 ps | 17.6 ps | — |
+| Power / IR | 49.8 mW / 4.7% | 16.2 mW / 0.5–0.6% | — |
+| DRC / antenna / hold | 0 / 0 / 0 | 0 / 0 / 0 | — |
+| GDS | produced | produced (merge clean, no orphan cells) | produced |
+
+v2 verdict: **+40% frequency over v1 (835 → 1,168 MHz), ~3× power
+reduction, area still 0.89× the paper — but the 1.479 GHz target is still
+missed** (stage-2 multiplier path, post-route overhead ate the pre-route
+margin; TNS −17.1 µs). Next lever: cut the Wallace tree one level earlier
+(after lv2) or go 3-stage — a local RTL edit re-verified by the same
+harness. Stage runtimes + per-stage correctness gates: COMPANION_BOOK.md
+Appendix D.
 
 Note: VerCore's cache/memory model is testbench-side by construction
 (`rtl/cache_model.v` is outside the `vercore` module), so synthesizing

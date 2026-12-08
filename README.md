@@ -67,8 +67,10 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
       full flow to GDS — **2,390 µm² ex-cache** (paper: 2,809), DRC-clean,
       power 49.8 mW; **timing miss**: 834.9 MHz Fmax, worst −521.63 ps,
       all on the multiplier path (artifacts: `results/pnr_v1/`)
-- [~] Run v2 (multiplier pipelined at Wallace level 3 for 676 ps closure):
-      RTL re-verified 5/5 vs Spike; CoreMark + full P&R rerun in progress
-      (see `results/paper_comparison.md` for the live table)
+- [x] Run v2 (multiplier pipelined at Wallace level 3): RTL re-verified
+      5/5 vs Spike; CoreMark 3,765 iter/s @ 1.48 GHz (1.15× paper);
+      full P&R rerun done — **Fmax 1,168 MHz** (v1: 835), area 2,505 µm²,
+      GDS clean; 676 ps target still missed (stage-2 path, −180 ps) —
+      see `results/paper_comparison.md` and COMPANION_BOOK.md App. D
 
 See `results/` for measured numbers as phases complete.
