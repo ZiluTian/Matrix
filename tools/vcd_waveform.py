@@ -14,7 +14,6 @@ import sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch
 
 CYCLE_PS = 10000          # TB clock period: 10 ns = 10000 ps
 # (full VCD path, display label)
@@ -38,10 +37,11 @@ SIGNALS = [
 ]
 
 def load_vcd(path, wanted):
-    """Return {name: [(time_ps, value_str), ...]} for wanted full paths."""
+    """Return ({name: [(t_ps, val), ...]}, {name: width_str})."""
     id2name = {}
     stack = []
     trans = {w: [] for w in wanted}
+    widths = {}
     with open(path, 'rb') as f:
         in_defs = True
         t = 0
@@ -59,6 +59,7 @@ def load_vcd(path, wanted):
                         full = '.'.join(stack + [name])
                         if full in wanted:
                             id2name[vid] = (full, width)
+                            widths[full] = width
                 elif line.startswith('$enddefinitions'):
                     in_defs = False
                 continue
@@ -67,24 +68,23 @@ def load_vcd(path, wanted):
                 continue
             if not line:
                 continue
-            # value change: single char value + id, or b<val> <id>
             if line[0] in '01xzXZ':
                 vid = line[1:]
                 if vid in id2name:
                     name, w = id2name[vid]
                     trans[name].append((t, line[0]))
-            elif line[0] == 'b' or line[0] == 'B':
+            elif line[0] in 'bB':
                 val, vid = line[1:].split()
                 if vid in id2name:
                     name, w = id2name[vid]
                     trans[name].append((t, val))
-    return trans
+    return trans, widths
 
 def main():
     vcd, out = sys.argv[1], sys.argv[2]
     trigger = "vercore_tb.u_dut.mul_start"
     arg_from = None
-    n_cycles = 22
+    n_cycles = 14
     title = "VerCore t_mul — mul instruction waveforms across RTL stages"
     args = sys.argv[3:]
     i = 0
@@ -96,66 +96,63 @@ def main():
         else: i += 1
 
     wanted = [s for s, _ in SIGNALS]
-    trans = load_vcd(vcd, set(wanted))
+    trans, widths = load_vcd(vcd, set(wanted))
 
     # window: around first rising edge of trigger
     if arg_from is not None:
         t0 = arg_from * CYCLE_PS
     else:
         rises = [t for t, v in trans.get(trigger, []) if v == '1']
-        t0 = (rises[0] - 4 * CYCLE_PS) if rises else 0
+        t0 = (rises[0] - 3 * CYCLE_PS) if rises else 0
     t1 = t0 + n_cycles * CYCLE_PS
 
     n = len(SIGNALS)
-    fig, axes = plt.subplots(n, 1, figsize=(13, 1.6 * n), dpi=110,
+    fig, axes = plt.subplots(n, 1, figsize=(13, 1.5 * n), dpi=110,
                              sharex=True)
     fig.patch.set_facecolor('#101418')
-    hi, lo = 1.0, 0.0
 
     for ax, (path, label) in zip(axes, SIGNALS):
         ax.set_facecolor('#101418')
         tr = [(t, v) for t, v in trans.get(path, []) if t0 <= t <= t1]
-        width = dict(SIGNALS and []).get(path)
-        is_bus = any(v not in '01xzXZ' for _, v in trans.get(path, [])) \
-                 or path.endswith('mul_a') or 'wd3' in path or 'result_q' in path
+        is_bus = widths.get(path, '1') != '1'
         if is_bus:
-            # bus: draw value boxes at transitions
             prev_t, prev_v = t0, None
             for t, v in tr:
                 if prev_v is not None and prev_v != v:
-                    ax.hlines(y=0.5, xmin=(prev_t-t0)/1e3, xmax=(t-t0)/1e3,
-                              color='#4fc3f7', lw=1.2)
+                    ax.hlines(y=0.5, xmin=(prev_t-t0)/CYCLE_PS,
+                              xmax=(t-t0)/CYCLE_PS, color='#4fc3f7', lw=1.2)
                 try:
-                    txt = f"{int(v, 16):08x}" if not v.startswith('b') else \
-                          f"{int(v, 2):x}"
+                    txt = f"{int(v, 16):08x}" if not v[:1] in 'bB' else f"{int(v, 2):x}"
                 except ValueError:
                     txt = v
-                ax.text((t-t0)/1e3 + 0.15, 0.5, txt, color='#e0e0e0',
-                        fontsize=7, va='center', family='monospace')
+                ax.text((t-t0)/CYCLE_PS + 0.08, 0.62, txt, color='#e0e0e0',
+                        fontsize=6.5, va='bottom', family='monospace')
                 prev_t, prev_v = t, v
             ax.hlines(y=0.5, xmin=0, xmax=n_cycles, color='#333', lw=0.5)
         else:
-            prev_t, prev_v = t0, '0'
+            prev_t = t0
             for t, v in tr:
-                y = hi if v == '1' else lo
-                ax.hlines(y=y, xmin=(prev_t-t0)/1e3, xmax=(t-t0)/1e3,
-                          color='#81c784' if v == '1' else '#666', lw=1.3)
-                prev_t, prev_v = t, v
-            ax.hlines(y=lo, xmin=0, xmax=n_cycles, color='#666', lw=1.3)
-        ax.set_ylim(-0.2, 1.3)
-        ax.set_yticks([lo, hi], ['0', '1'], fontsize=7)
+                y = 1.0 if v == '1' else 0.0
+                ax.hlines(y=y, xmin=(prev_t-t0)/CYCLE_PS,
+                          xmax=(t-t0)/CYCLE_PS,
+                          color='#81c784' if v == '1' else '#555', lw=1.3)
+                prev_t = t
+            ax.hlines(y=0.0, xmin=0, xmax=n_cycles, color='#555', lw=1.3)
+        ax.set_ylim(-0.2, 1.4)
+        ax.set_yticks([0.0, 1.0], ['0', '1'], fontsize=7)
         ax.set_ylabel(label, color='#ddd', fontsize=8, rotation=0,
-                      ha='right', va='center', labelpad=8)
+                      ha='right', va='center', labelpad=6)
         ax.tick_params(colors='#888')
         for s in ax.spines.values():
             s.set_color('#333')
 
     axes[0].set_title(title, color='w', fontsize=11)
-    axes[-1].set_xlabel(f"time (cycles from {t0//CYCLE_PS}); 1 cycle = 10 ns",
-                        color='#aaa', fontsize=8)
-    axes[-1].set_xlim(0, n_cycles)
+    axes[-1].set_xlabel(
+        f"time (cycles; window starts at cycle {t0//CYCLE_PS}, "
+        f"1 cycle = 10 ns)", color='#aaa', fontsize=8)
+    axes[-1].set_xlim(-0.2, n_cycles)
     axes[-1].set_xticks(range(0, n_cycles + 1, 2))
-    fig.tight_layout(rect=(0.16, 0, 1, 1))
+    fig.tight_layout(rect=(0.19, 0, 1, 1))
     fig.savefig(out, facecolor='#101418')
     plt.close(fig)
     print(f"wrote {out} (window cycles {t0//CYCLE_PS}..{t1//CYCLE_PS})")
