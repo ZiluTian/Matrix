@@ -742,8 +742,8 @@ numbers replace the table above when the rerun lands (see
 | Verification method | cycle-by-cycle vs Spike | per-write cycle-exact vs Spike | ✅ |
 | Directed tests | — | 5/5 PASS, 0 mismatches | ✅ |
 | CoreMark config | 2K run, seeds 0/0/0x66 | identical, EEMBC CRC-validated on hardware | ✅ |
-| **CoreMark score** | **3,261** | **3,858 @ 1.48 GHz** | ✅ **1.18× paper** |
-| CoreMark/MHz | 2.20 | 2.61 | ✅ |
+| **CoreMark score** | **3,261** | **3,765 @ 1.48 GHz (v2); 3,858 (v1)** | ✅ **1.15–1.18× paper** |
+| CoreMark/MHz | 2.20 | 2.54 (v2); 2.61 (v1) | ✅ |
 | CPI | ≤ 1.5 | 1.22 (CoreMark timed region, v1); directed 1.10–1.46 (v2) | ✅ |
 | Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: not met** — 834.9 MHz Fmax (multiplier critical path, 1,291 ps); v2 (pipelined mul) rerun in progress | ⚠️→⏳ |
 | Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²** (0.85× paper; post-synth lower bound 2,082 µm²) | ✅ |
