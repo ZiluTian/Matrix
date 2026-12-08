@@ -23,13 +23,14 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 | Path | Contents |
 | --- | --- |
 | `spec/` | Requirements doc (verbatim input) + design proposal |
-| `rtl/` | VerCore RTL (Verilog-2001) |
+| `rtl/` | VerCore RTL (Verilog-2001) — `rtl/README.md`: file roles, verification, downstream pointers |
 | `tb/` | Integration testbench (Spike trace comparison) + unit testbenches |
 | `sw/` | Bare-metal test programs (ALU/hazard/mul directed tests, MD5, CoreMark) |
 | `tools/` | elf2hex, Spike commit-log → trace conversion, VCD analysis (paper Listing 1) |
 | `build/` | Build/sim outputs (generated) |
-| `results/` | Run logs, measured CPI / CoreMark score / area / timing |
-| `synth/` | OpenROAD + ASAP7 physical design config (phase 2) |
+| `results/` | Run logs, measured CPI / CoreMark score / area / timing — `results/README.md`: per-artifact reading guide + generation commands |
+| `synth/` | Synthesis/P&R config inputs (ORFS config.mk + SDC) — `synth/README.md` |
+| `pnr/` | Place-and-route documentation entry point: stages, gates, floorplan views — `pnr/README.md` |
 | `COMPANION_BOOK.md` | Companion book: what was done, how, and why |
 
 ## Method (mirrors paper §3.2)
@@ -62,7 +63,7 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 - [x] CoreMark 2K performance run: PASS — EEMBC known-CRC validated on the DUT
       (0xe714/0x1fd7/0x8e3a); N=10 run (v1 RTL): 3,836,594 timed cycles,
       CPI 1.2199 → **CoreMark 3,858 iter/s @ 1.48 GHz** (paper: 3261, 1.18×);
-      v2 (pipelined multiplier) re-measurement in progress
+      v2 re-measured below
 - [x] OpenROAD + ASAP7 physical design, run v1 (single-cycle multiplier):
       full flow to GDS — **2,390 µm² ex-cache** (paper: 2,809), DRC-clean,
       power 49.8 mW; **timing miss**: 834.9 MHz Fmax, worst −521.63 ps,
