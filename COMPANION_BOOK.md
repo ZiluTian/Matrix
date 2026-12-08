@@ -113,8 +113,10 @@ Three things in this document shape the whole project:
 
 ### 1.4 Ground rules adopted for the reproduction
 
-- The repository is **not** a git repository; all work is uncommitted
-  (noted because it affects how results are tracked).
+- The work is tracked in git and pushed to GitHub
+  (`ZiluTian/design_conductor_reprod`, private); large P&R binaries
+  (GDS/DEF/netlist) are gitignored and kept locally under `results/` —
+  noted because it affects how results are tracked and shared.
 - Long-running work (installs, builds, simulations, the P&R flow) runs in
   the background; interactive turns stay short.
 - All software is compiled with `-march=rv32izmmul -mabi=ilp32`; tests that
@@ -773,18 +775,20 @@ i.e. the pipeline registers cost ~115 µm² (+4.8%) and are well worth it.
 | CPI | ≤ 1.5 | 1.22 (CoreMark timed region, v1); directed 1.10–1.46 (v2) | ✅ |
 | Clock | 1.48 GHz realized | SDC target 1.479 GHz; **v1: 834.9 MHz** (−521.63 ps); **v2 (pipelined mul): 1,167.9 MHz** (−180.20 ps, stage-2 multiplier path) — not met, but +40% over v1 | ⚠️ |
 | Area (ex-cache) | 2,809 µm² | **v1: 2,390 µm²; v2: 2,505 µm²** (0.85–0.89× paper) | ✅ |
-| GDSII | produced | **produced for both runs** (`results/pnr_v1/6_final.gds` preserved; v2 GDS in ORFS results tree, DRC-clean) | ✅ |
+| GDSII | produced | **produced for both runs** (`results/pnr_v1/` and `results/pnr_v2/`, DRC-clean) | ✅ |
 | Bugs caught by verification loop | yes (paper §4) | 2 (RTL shift mux; MD5 C UB) | ✅ same failure mode |
 
 The reproduction's headline result — **same benchmark, same configuration,
-1.18× the paper's CoreMark score with CPI well inside the requirement** —
+1.15–1.18× the paper's CoreMark score with CPI well inside the requirement** —
 is robust because the measurement is cycle-based (frequency-independent)
-and hardware CRC-validated. The one open item is frequency: v1's post-route
-STA missed the 676 ps target on the multiplier (834.9 MHz), and the v2
-pipelined multiplier — verified 5/5 against Spike above — is now being
-re-measured on CoreMark and re-run through the physical flow; its numbers
-will replace the v1 rows when they land (tracked live in
-`results/paper_comparison.md`).
+and hardware CRC-validated. The one metric not reproduced is frequency: v1's
+post-route STA missed the 676 ps target on the multiplier (834.9 MHz); the v2
+pipelined multiplier (verified 5/5 against Spike, CoreMark 3,765) lifted the
+flow to **1,167.9 MHz — +40% over v1, still short of 1.479 GHz** (§8.5).
+The honest reading: the methodology and the benchmark results reproduce;
+the paper's exact frequency does not, and the residual (a −180 ps stage-2
+multiplier path) is documented with concrete next levers. All numbers are
+tracked live in `results/paper_comparison.md`.
 
 ---
 
