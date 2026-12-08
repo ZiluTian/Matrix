@@ -25,6 +25,17 @@ It writes the two RTL logs, `translated.cuh`, and `reference.log` under
 `build/gpgpu-sim/`. A successful run ends with
 `Reference comparison: 24/24 lane outputs match`.
 
+The [recorded comparison](reference-results.txt) passed all 24 checks
+on GPGPU-Sim 4.2.0 (`c3eeb6d19016960ab66789efdd8a3200cc30222a`)
+with CUDA 12.4.131 and the `SM7_QV100` configuration. The file
+contains the lane-result rows extracted from the simulator log. It can
+also serve as an offline baseline with fresh RTL logs:
+
+```bash
+python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+  build/gpgpu-sim/{warp4,warp2x4}.log
+```
+
 ### Generate the translated kernels without CUDA
 
 ```bash

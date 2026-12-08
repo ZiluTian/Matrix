@@ -21,7 +21,7 @@ def translate(case, warp, rom):
         return f"{prefix}_pc_{pc:x}"
 
     ops = ("add.u32", "shl.b32", "slt", "sltu", "xor.b32", "shr.u32", "or.b32", "and.b32")
-    lines = ["{", ".reg .b32 r<32>;", ".reg .b32 lane, bit, temp, addr;",
+    lines = [".reg .b32 r<32>;", ".reg .b32 lane, bit, temp, addr;",
              ".reg .b64 ptr;", ".reg .pred active, cond, slot;",
              "mov.u32 lane, %1;", "shl.b32 bit, 1, lane;", "setp.eq.u32 active, 0, 0;"]
     lines.extend(f"mov.u32 r{reg}, 0;" for reg in range(32))
@@ -66,13 +66,15 @@ def translate(case, warp, rom):
                 lines.append(f"@active ld.global.u32 {dest}, [ptr];")
             elif opcode == 0x23:
                 for lane in range(4):
-                    lines.extend((f"setp.eq.and.u32 slot, lane, {lane}, active;",
+                    lines.extend(("setp.ne.u32 slot, 0, 0;",
+                                  f"@active setp.eq.u32 slot, lane, {lane};",
                                   f"@slot st.global.u32 [ptr], {b};"))
         elif opcode == 0x63 and funct in (0, 1):
             offset = signed(((word >> 31) << 12) | (((word >> 7) & 1) << 11) |
                             (((word >> 25) & 63) << 5) | (((word >> 8) & 15) << 1), 13)
             comparison = "eq" if funct == 0 else "ne"
-            lines.extend((f"setp.{comparison}.and.u32 cond, {a}, {b}, active;",
+            lines.extend(("setp.ne.u32 cond, 0, 0;",
+                          f"@active setp.{comparison}.u32 cond, {a}, {b};",
                           f"@cond bra {label(pc + offset)};"))
         elif opcode == 0x0b and funct == 0 and word >> 15 == 0:
             if rd:
@@ -87,8 +89,12 @@ def translate(case, warp, rom):
             lines.append(f"bra {label(pc + imm)};")
         else:
             raise ValueError(f"unsupported word at 0x{pc:x}: {word:08x}")
-    lines += [f"{prefix}_done:", "mov.u32 temp, 0;", "}"]
-    return "\n".join(lines) + "\n"
+    lines += [f"{prefix}_done:", "mov.u32 temp, 0;"]
+    # GPGPU-Sim's assembler resolves branch labels at function scope. Use
+    # distinct register names for each translated ROM rather than PTX blocks.
+    text = "\n".join(lines) + "\n"
+    return re.sub(r"\br(?=\d+\b|<)|\b(lane|bit|temp|addr|ptr|active|cond|slot)\b",
+                  lambda match: f"{prefix}_{match[0]}", text)
 
 
 def main():

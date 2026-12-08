@@ -1,0 +1,24 @@
+vector mask=f lane=0 a=0000000b b=00000003 out=0000000e
+vector mask=f lane=1 a=ffffffff b=00000002 out=00000001
+vector mask=f lane=2 a=00000021 b=00000009 out=0000002a
+vector mask=f lane=3 a=7fffffff b=00000001 out=80000000
+vector mask=b lane=0 a=0000000b b=00000003 out=0000000e
+vector mask=b lane=1 a=ffffffff b=00000002 out=00000001
+vector mask=b lane=2 a=00000021 b=00000009 out=deadbeef
+vector mask=b lane=3 a=7fffffff b=00000001 out=80000000
+branch case=beq warp=0 lane=0 out=0000000a
+branch case=beq warp=0 lane=1 out=00000014
+branch case=beq warp=0 lane=2 out=00000014
+branch case=beq warp=0 lane=3 out=00000014
+branch case=beq warp=1 lane=0 out=0000000a
+branch case=beq warp=1 lane=1 out=00000014
+branch case=beq warp=1 lane=2 out=00000014
+branch case=beq warp=1 lane=3 out=00000014
+branch case=uniform warp=0 lane=0 out=0000000a
+branch case=uniform warp=0 lane=1 out=0000000a
+branch case=uniform warp=0 lane=2 out=0000000a
+branch case=uniform warp=0 lane=3 out=0000000a
+branch case=bne warp=0 lane=0 out=00000014
+branch case=bne warp=0 lane=1 out=0000000a
+branch case=bne warp=0 lane=2 out=0000000a
+branch case=bne warp=0 lane=3 out=0000000a
