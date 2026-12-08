@@ -16,7 +16,7 @@ these files; nothing here is generated.
 | `wb_stage.v` | WB: writeback mux select |
 | `regfile.v` | 32×32 flop register file (2 read ports, 1 write port, write-first bypass) |
 | `vercore_defs.vh` | shared encodings: ALU ops, WB source select, RV32I opcodes, `RESET_PC = 0x2000` |
-| `cache_model.v` | **TB-side only** behavioral instruction/data cache model (not part of the core, not synthesized — `synth/orfs/vercore_config.mk` synthesizes `vercore` alone, which is what makes the area number the paper's "ex-cache" metric) |
+| `cache_model.v` | **TB-side only** behavioral instruction/data cache model (not part of the core, not synthesized — `pnr/config/vercore_config.mk` synthesizes `vercore` alone, which is what makes the area number the paper's "ex-cache" metric) |
 
 ## What to do with these files
 
@@ -45,7 +45,7 @@ of flow time — the gate chain is spelled out in the book, Appendix D.
    CPI ≤ 1.5 target; measured 1.2497.
 4. **Microarchitecture timing**: the mul handshake and stall behavior are
    visible in real GTKWave renders:
-   `results/images/waveforms/gtkwave_t_mul_products.png` (operands →
+   `results/waveforms/gtkwave_t_mul_products.png` (operands →
    `mul_start` → `v1_q` → `valid_q` → `mul_out_valid/ready`, products
    landing in `result_q`) and `gtkwave_t_mul_window.png` (zero-product
    case). Regenerate with `tools/waveform_shots.sh` (see
@@ -53,10 +53,10 @@ of flow time — the gate chain is spelled out in the book, Appendix D.
 
 ## Where the RTL shows up downstream
 
-- **Silicon split**: `results/images/floorplan_modules.png` — module-level
+- **Silicon split**: `pnr/images/floorplan_modules.png` — module-level
   floorplan from a hierarchy-preserving synthesis of exactly these files
   (`tools/synth_hier.sh`): EX-MUL 40.9 % of area, regfile 33.0 %, top
   14.3 %, EX-ALU 6.8 %.
-- **Placement**: `results/images/floorplan_stages.png` — the same design
+- **Placement**: `pnr/images/floorplan_stages.png` — the same design
   post-P&R, instances colored by the stage they belong to.
 - Verdicts: `results/paper_comparison.md`, book §3–§9.

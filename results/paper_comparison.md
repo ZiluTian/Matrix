@@ -78,7 +78,7 @@ stall cycle per mul — the price of the 676 ps timing closure (§8.5).
 | Power, IR drop | — | 49.8 mW, 4.7% worst-case |
 | GDSII | produced | **produced** (`6_final.gds`, all LEF cells matched) |
 
-v1 artifacts: `results/pnr_v1/` (GDS/DEF/netlist/finish report).
+v1 artifacts: `pnr/runs/v1/` (GDS/DEF/netlist/finish report).
 
 **Run v2** (pipelined multiplier, Wallace cut at level 3; latency 2, 2
 stalls/mul) — RTL re-verified 5/5 vs Spike (above); CoreMark re-measured

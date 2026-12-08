@@ -40,8 +40,8 @@ echo "[synth] staged $(ls "$SRC" | wc -l) RTL files into $SRC"
 
 # 2. stage design config + SDC
 mkdir -p "$CFG"
-cp "$ROOT/synth/orfs/vercore_config.mk" "$CFG/config.mk"
-cp "$ROOT/synth/sdc/vercore.sdc"        "$CFG/constraint.sdc"
+cp "$ROOT/pnr/config/vercore_config.mk" "$CFG/config.mk"
+cp "$ROOT/pnr/config/vercore.sdc"        "$CFG/constraint.sdc"
 
 # 3. tool paths (prebuilt OpenROAD/OpenSTA; yosys from master)
 cat > "$FLOW/settings.mk" <<'EOF'

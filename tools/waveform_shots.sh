@@ -34,11 +34,11 @@ render() {  # render <vcd> <t0|-> <t1|-> <out.png> <ps-file>
 }
 
 render build/t_mul.vcd 940000 1200000 \
-  results/images/waveforms/gtkwave_t_mul_window.png build/gtkwave_window.ps
+  results/waveforms/gtkwave_t_mul_window.png build/gtkwave_window.ps
 render build/t_mul.vcd 2000000 2300000 \
-  results/images/waveforms/gtkwave_t_mul_products.png build/gtkwave_products.ps
+  results/waveforms/gtkwave_t_mul_products.png build/gtkwave_products.ps
 render build/t_mul.vcd - - \
-  results/images/waveforms/gtkwave_t_mul_full.png build/gtkwave_full.ps
+  results/waveforms/gtkwave_t_mul_full.png build/gtkwave_full.ps
 
 kill $XVFB 2>/dev/null
 echo WAVEFORM_SHOTS_DONE

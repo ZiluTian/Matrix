@@ -2,7 +2,7 @@
 # Hierarchy-preserving synthesis of VerCore for module-level area attribution.
 # Same ASAP7 NLDM libs + abc script as the ORFS flow, but WITHOUT flatten, so
 # every cell keeps its module path (u_stage_ex.*, u_mul.*, ...).
-# Output: /tmp/vercore_hier.v  (write to results/pnr_v2/ to keep it)
+# Output: /tmp/vercore_hier.v  (write to pnr/runs/v2/ to keep it)
 set -eu
 RTL=/mnt/c/Users/ruby.tian/Gitlab/design_conductor_reprod/rtl
 PLAT=/root/ORFS-may/flow/platforms/asap7/lib/NLDM

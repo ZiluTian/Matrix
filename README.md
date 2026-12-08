@@ -29,8 +29,7 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 | `tools/` | elf2hex, Spike commit-log → trace conversion, VCD analysis (paper Listing 1) |
 | `build/` | Build/sim outputs (generated) |
 | `results/` | Run logs, measured CPI / CoreMark score / area / timing — `results/README.md`: per-artifact reading guide + generation commands |
-| `synth/` | Synthesis/P&R config inputs (ORFS config.mk + SDC) — `synth/README.md` |
-| `pnr/` | Place-and-route documentation entry point: stages, gates, floorplan views — `pnr/README.md` |
+| `pnr/` | Place-and-route: config inputs (ORFS config.mk + SDC), per-run artifacts (flow log + finish report), all layout images — `pnr/README.md` |
 | `COMPANION_BOOK.md` | Companion book: what was done, how, and why |
 
 ## Method (mirrors paper §3.2)
@@ -67,7 +66,7 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 - [x] OpenROAD + ASAP7 physical design, run v1 (single-cycle multiplier):
       full flow to GDS — **2,390 µm² ex-cache** (paper: 2,809), DRC-clean,
       power 49.8 mW; **timing miss**: 834.9 MHz Fmax, worst −521.63 ps,
-      all on the multiplier path (artifacts: `results/pnr_v1/`)
+      all on the multiplier path (artifacts: `pnr/runs/v1/`)
 - [x] Run v2 (multiplier pipelined at Wallace level 3): RTL re-verified
       5/5 vs Spike; CoreMark 3,765 iter/s @ 1.48 GHz (1.15× paper);
       full P&R rerun done — **Fmax 1,168 MHz** (v1: 835), area 2,505 µm²,
