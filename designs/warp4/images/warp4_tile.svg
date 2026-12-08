@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 470" role="img" aria-labelledby="title desc">
+  <title id="title">Warp4 logical floorplan</title>
+  <desc id="desc">A shared fetch and decode block drives four lanes with independent register files and ALUs. One lane at a time accesses the tile scratchpad, which is also available to the host while idle.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="820" height="450" rx="20" fill="#f8fafc" stroke="#64748b"/>
+  <rect x="30" y="95" width="780" height="249" rx="14" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <rect x="243" y="48" width="354" height="35" rx="8" fill="#e2e8f0"/>
+  <rect x="205" y="121" width="430" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <g fill="#d1fae5" stroke="#047857">
+    <rect x="51" y="220" width="165" height="65" rx="8"/>
+    <rect x="242" y="220" width="165" height="65" rx="8"/>
+    <rect x="433" y="220" width="165" height="65" rx="8"/>
+    <rect x="624" y="220" width="165" height="65" rx="8"/>
+  </g>
+  <rect x="230" y="307" width="380" height="27" rx="6" fill="#e2e8f0"/>
+  <rect x="263" y="378" width="314" height="60" rx="9" fill="#fef3c7" stroke="#b45309"/>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M420 84 V117 M133 197 V216 M324 197 V216 M515 197 V216 M706 197 V216" marker-end="url(#arrow)"/>
+    <path d="M420 173 V197 M133 197 H706"/>
+    <path d="M133 286 V320 H226 M324 286 V303 M515 286 V303 M706 286 V320 H614"/>
+    <path d="M420 339 V373 M584 408 H634" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#0f172a" text-anchor="middle">
+    <text x="420" y="35" font-size="20" font-weight="700">Warp4 tile · logical floorplan</text>
+    <text x="420" y="70" font-size="14">External instruction source · address + valid word</text>
+    <text x="89" y="117" font-size="13" font-weight="700">u_warp</text>
+    <text x="420" y="143" font-size="16" font-weight="700">One PC · instruction register · shared decode</text>
+    <text x="420" y="162" font-size="13">Broadcast instruction controls and active mask</text>
+    <g font-size="14" font-weight="700">
+      <text x="133" y="246">Lane 0</text><text x="324" y="246">Lane 1</text>
+      <text x="515" y="246">Lane 2</text><text x="706" y="246">Lane 3</text>
+    </g>
+    <g font-size="12">
+      <text x="133" y="268">Regfile + RV32 ALU</text><text x="324" y="268">Regfile + RV32 ALU</text>
+      <text x="515" y="268">Regfile + RV32 ALU</text><text x="706" y="268">Regfile + RV32 ALU</text>
+    </g>
+    <text x="420" y="326" font-size="14">Lane memory select · slots 0 → 3</text>
+    <text x="420" y="403" font-size="16" font-weight="700">Shared scratchpad</text>
+    <text x="420" y="424" font-size="13">32 × 32-bit words</text>
+    <text x="716" y="405" font-size="13">Host preload / readback</text>
+    <text x="716" y="424" font-size="12">while idle</text>
+  </g>
+</svg>

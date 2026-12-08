@@ -1,0 +1,41 @@
+
+20. Printing statistics.
+
+=== demo_counter ===
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        |
+       43        -       43        - wires
+       50        -       50        - wire bits
+        4        -        4        - public wires
+       11        -       11        - public wire bits
+        4        -        4        - ports
+       11        -       11        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+       46    6.619       46    6.619 cells
+        4     0.35        4     0.35   AND2x2_ASAP7_75t_R
+        3    0.262        3    0.262   AND3x1_ASAP7_75t_R
+        1    0.102        1    0.102   AND4x1_ASAP7_75t_R
+        2    0.233        2    0.233   AND4x2_ASAP7_75t_R
+        1    0.117        1    0.117   AND5x1_ASAP7_75t_R
+        2    0.233        2    0.233   AOI21x1_ASAP7_75t_R
+        1    0.146        1    0.146   BUFx6f_ASAP7_75t_R
+        8    2.916        8    2.916   DFFHQx4_ASAP7_75t_R
+        1    0.131        1    0.131   HAxp5_ASAP7_75t_R
+        7    0.306        7    0.306   INVx1_ASAP7_75t_R
+        3    0.262        3    0.262   NAND2x1_ASAP7_75t_R
+        1     0.16        1     0.16   NAND3x1_ASAP7_75t_R
+        1    0.087        1    0.087   NOR2x1_ASAP7_75t_R
+        5     0.51        5     0.51   OA21x2_ASAP7_75t_R
+        2    0.233        2    0.233   OAI21x1_ASAP7_75t_R
+        2    0.233        2    0.233   OR5x1_ASAP7_75t_R
+        1    0.175        1    0.175   XNOR2x1_ASAP7_75t_R
+        1     0.16        1     0.16   XOR2x2_ASAP7_75t_R
+
+   Chip area for module '\demo_counter': 6.619320
+     of which used for sequential elements: 2.916000 (44.05%)

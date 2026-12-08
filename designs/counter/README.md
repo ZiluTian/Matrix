@@ -7,6 +7,10 @@ synthesis sources, and `sim.f` and `sim.top` identify the testbench.
 [`config.mk`](config.mk) selects ASAP7 with an explicit small floorplan;
 [`constraint.sdc`](constraint.sdc) sets a 1,000 ps clock and I/O delays.
 
+See the [recorded simulation](results/README.md) and the
+[physical-design archive](pnr/runs/smoke/README.md) for the final
+placement image, timing reports, netlists, and GDS.
+
 ## Run and verify
 
 From the repository root in WSL, with Icarus and the

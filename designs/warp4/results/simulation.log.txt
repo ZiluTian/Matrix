@@ -1,0 +1,10 @@
+vector mask=f lane=0 a=0000000b b=00000003 out=0000000e
+vector mask=f lane=1 a=ffffffff b=00000002 out=00000001
+vector mask=f lane=2 a=00000021 b=00000009 out=0000002a
+vector mask=f lane=3 a=7fffffff b=00000001 out=80000000
+vector mask=b lane=0 a=0000000b b=00000003 out=0000000e
+vector mask=b lane=1 a=ffffffff b=00000002 out=00000001
+vector mask=b lane=2 a=00000021 b=00000009 out=deadbeef
+vector mask=b lane=3 a=7fffffff b=00000001 out=80000000
+warp4: PASS (vector add, mask, shared scratchpad, faults)
+designs/warp4/tb/warp4_tb.v:175: $finish called at 1930000 (1ps)

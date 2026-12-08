@@ -13,7 +13,10 @@ Each of the four `lanes` instantiates VerCore's
 - Pulse `start_i` for one clock while idle. Fetch starts at byte address
   0 with all four lanes active. `done_o` and `fault_o` stay latched until
   the next start or reset. Scratchpad storage is not reset; initialize
-  its inputs from the host. Lane registers are cleared by `reset_n`.
+  its inputs from the host. Lane registers are cleared by `reset_n`
+  and retain their contents across launches. A kernel should initialize
+  registers before reading them, unless the host deliberately supplies
+  their values through a preceding launch.
 - While `instr_req_o` is high, return the word at `instr_addr_o` and
   pulse `instr_valid_i` when it can be captured. An address can be held
   across cycles while the warp waits for that response.
@@ -21,11 +24,21 @@ Each of the four `lanes` instantiates VerCore's
   Writes commit on a rising edge; reads are combinational. Starting a
   warp takes priority over host access, and the host port is unavailable
   while the warp runs. Addresses are byte addresses and must be aligned
-  32-bit words in the range `0x00`–`0x7c`.
+  32-bit words in the range `0x00`–`0x7c`. A valid host access to an
+  invalid address raises `host_fault_o` and does not modify scratchpad.
 - A warp load or store visits lane slots in order 0–3, skipping
   masked-off lanes. If active lanes store to the same word, the last
   active lane wins. Unaligned or out-of-range active-lane accesses stop
   the warp with `fault_o`; writes by earlier lanes are not rolled back.
+
+## Supported instruction encodings
+
+| RV32 opcode | Operations |
+| --- | --- |
+| `OP` (`0x33`) | `ADD`, `SUB`, `SLL`, `SLT`, `SLTU`, `XOR`, `SRL`, `SRA`, `OR`, `AND` |
+| `OP-IMM` (`0x13`) | `ADDI`, `SLLI`, `SLTI`, `SLTIU`, `XORI`, `SRLI`, `SRAI`, `ORI`, `ANDI` |
+| `LUI` (`0x37`) | Write the upper immediate with the low 12 bits clear. |
+| `LOAD` / `STORE` (`0x03` / `0x23`) | `LW` and `SW` only. The lane ALU adds the sign-extended immediate to `rs1`. |
 
 The custom instructions use opcode `0x0b`:
 

@@ -6,13 +6,11 @@ each lane has its own register file and ALU. The active mask decides
 which lanes may write registers or access memory. [`gpu_warp_tile`](rtl/gpu_warp_tile.v)
 combines the warp with a 128-byte scratchpad that all lanes share.
 
-```text
-instruction port → shared PC + decode
-                          ↓ one instruction, four operands
-                lane 0   lane 1   lane 2   lane 3
-                  ↕        ↕        ↕        ↕
-                 masked writes and one scratchpad access per cycle
-```
+![Warp4 logical floorplan: shared instruction control, four ALU/register-file lanes, and one scratchpad](images/warp4_tile.svg)
+
+Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
+[vector add from instruction words to lane outputs](example/README.md).
+The [figure guide](images/README.md) explains how to read the diagram.
 
 The design supports straight-line integer kernels: register and immediate
 arithmetic/logic, `LUI`, aligned `LW`/`SW`, and three local custom
@@ -25,6 +23,9 @@ binary encodings.
 | --- | --- |
 | [`rtl/`](rtl/README.md) | Warp decoder, shared PC, lane instances, and scratchpad tile. |
 | [`tb/`](tb/README.md) | Self-checking vector-add kernel, masked-memory and fault tests, and independent Python result checker. |
+| [`example/`](example/README.md) | Annotated kernel, scratchpad map, and lane-by-lane results. |
+| [`results/`](results/README.md) | Recorded simulation output and Python cross-check. |
+| [`pnr/`](pnr/README.md) | ASAP7 artifact recipes, timing checks, and instructions for inspecting the routed layout. |
 | `rtl.f`, `sim.f`, `sim.top` | Sources and testbench entry point. `rtl.f` also includes VerCore's `rv32_alu` and `regfile` modules. |
 | [`config.mk`](config.mk), [`constraint.sdc`](constraint.sdc) | ASAP7 physical-design profile for `gpu_warp_tile`; clock target 2,000 ps. |
 
@@ -56,9 +57,5 @@ ORFS synthesizes **the whole tile**, including `u_warp` and its four
 GDS or a hardened macro. The standard-cell placer decides the locations;
 the RTL hierarchy does not reserve separate lane regions.
 
-Check the mapped netlist at
-`/root/ORFS-may/flow/results/asap7/warp4/base/1_2_yosys.v`.
-When the full run finishes, the same folder holds `6_final.def` and
-`6_final.gds`; the sibling report tree holds `6_finish.rpt`. See the
-[report reading guide](../vercore/pnr/REPORTS.md) for checking setup,
-hold, and power against this tile's constraints.
+See the [physical-design walkthrough](pnr/README.md) for the exact output
+paths, what to read in the reports, and how to render the layout.

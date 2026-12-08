@@ -1,0 +1,165 @@
+
+==========================================================================
+floorplan final report_tns
+--------------------------------------------------------------------------
+tns max 0.00
+
+==========================================================================
+floorplan final report_wns
+--------------------------------------------------------------------------
+wns max 0.00
+
+==========================================================================
+floorplan final report_worst_slack
+--------------------------------------------------------------------------
+worst slack max 812.56
+
+==========================================================================
+floorplan final report_clock_min_period
+--------------------------------------------------------------------------
+core_clock period_min = 187.44 fmax = 5335.05
+
+==========================================================================
+floorplan final report_checks -path_delay min
+--------------------------------------------------------------------------
+Startpoint: count[6]$_SDFFE_PP0P_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: count[6]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                  0.00    0.00    0.00 ^ count[6]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+     4    1.42    6.28   44.60   44.60 v count[6]$_SDFFE_PP0P_/Q (DFFHQx4_ASAP7_75t_R)
+                                         count[6] (net)
+                  6.28    0.00   44.60 v _66_/B (NAND2x1_ASAP7_75t_R)
+     1    0.95    8.71    7.30   51.90 ^ _66_/Y (NAND2x1_ASAP7_75t_R)
+                                         _36_ (net)
+                  8.71    0.00   51.90 ^ _69_/A2 (OAI21x1_ASAP7_75t_R)
+     1    0.55    5.66    6.44   58.33 v _69_/Y (OAI21x1_ASAP7_75t_R)
+                                         _02_ (net)
+                  5.66    0.00   58.33 v count[6]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                                 58.33   data arrival time
+
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          0.00    0.00   clock reconvergence pessimism
+                                  0.00 ^ count[6]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                          7.01    7.01   library hold time
+                                  7.01   data required time
+-----------------------------------------------------------------------------
+                                  7.01   data required time
+                                -58.33   data arrival time
+-----------------------------------------------------------------------------
+                                 51.32   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_checks -path_delay max
+--------------------------------------------------------------------------
+Startpoint: enable (input port clocked by core_clock)
+Endpoint: count[5]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                        100.00  100.00 ^ input external delay
+     1    1.33    0.00    0.00  100.00 ^ enable (in)
+                                         enable (net)
+                  0.00    0.00  100.00 ^ _39_/A (BUFx6f_ASAP7_75t_R)
+     7    5.27    8.59   11.02  111.02 ^ _39_/Y (BUFx6f_ASAP7_75t_R)
+                                         _10_ (net)
+                  8.59    0.00  111.02 ^ _40_/D (AND4x2_ASAP7_75t_R)
+     5    5.36   23.96   34.59  145.61 ^ _40_/Y (AND4x2_ASAP7_75t_R)
+                                         _11_ (net)
+                 23.96    0.00  145.61 ^ _63_/B (AND3x1_ASAP7_75t_R)
+     1    0.65    9.02   19.85  165.46 ^ _63_/Y (AND3x1_ASAP7_75t_R)
+                                         _34_ (net)
+                  9.02    0.00  165.46 ^ _64_/A2 (OA21x2_ASAP7_75t_R)
+     1    0.62    6.85   14.88  180.34 ^ _64_/Y (OA21x2_ASAP7_75t_R)
+                                         _03_ (net)
+                  6.85    0.00  180.34 ^ count[5]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                                180.34   data arrival time
+
+                  0.00 1000.00 1000.00   clock core_clock (rise edge)
+                          0.00 1000.00   clock network delay (ideal)
+                          0.00 1000.00   clock reconvergence pessimism
+                               1000.00 ^ count[5]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                         -7.10  992.90   library setup time
+                                992.90   data required time
+-----------------------------------------------------------------------------
+                                992.90   data required time
+                               -180.34   data arrival time
+-----------------------------------------------------------------------------
+                                812.56   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_checks -unconstrained
+--------------------------------------------------------------------------
+Startpoint: enable (input port clocked by core_clock)
+Endpoint: count[5]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                        100.00  100.00 ^ input external delay
+     1    1.33    0.00    0.00  100.00 ^ enable (in)
+                                         enable (net)
+                  0.00    0.00  100.00 ^ _39_/A (BUFx6f_ASAP7_75t_R)
+     7    5.27    8.59   11.02  111.02 ^ _39_/Y (BUFx6f_ASAP7_75t_R)
+                                         _10_ (net)
+                  8.59    0.00  111.02 ^ _40_/D (AND4x2_ASAP7_75t_R)
+     5    5.36   23.96   34.59  145.61 ^ _40_/Y (AND4x2_ASAP7_75t_R)
+                                         _11_ (net)
+                 23.96    0.00  145.61 ^ _63_/B (AND3x1_ASAP7_75t_R)
+     1    0.65    9.02   19.85  165.46 ^ _63_/Y (AND3x1_ASAP7_75t_R)
+                                         _34_ (net)
+                  9.02    0.00  165.46 ^ _64_/A2 (OA21x2_ASAP7_75t_R)
+     1    0.62    6.85   14.88  180.34 ^ _64_/Y (OA21x2_ASAP7_75t_R)
+                                         _03_ (net)
+                  6.85    0.00  180.34 ^ count[5]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                                180.34   data arrival time
+
+                  0.00 1000.00 1000.00   clock core_clock (rise edge)
+                          0.00 1000.00   clock network delay (ideal)
+                          0.00 1000.00   clock reconvergence pessimism
+                               1000.00 ^ count[5]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                         -7.10  992.90   library setup time
+                                992.90   data required time
+-----------------------------------------------------------------------------
+                                992.90   data required time
+                               -180.34   data arrival time
+-----------------------------------------------------------------------------
+                                812.56   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_power
+--------------------------------------------------------------------------
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.35e-05   3.00e-07   2.33e-09   1.38e-05  88.0%
+Combinational          1.10e-06   7.80e-07   2.74e-09   1.88e-06  12.0%
+Clock                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  1.46e-05   1.08e-06   5.07e-09   1.56e-05 100.0%
+                          93.1%       6.9%       0.0%

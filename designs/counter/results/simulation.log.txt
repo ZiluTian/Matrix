@@ -1,0 +1,2 @@
+counter: PASS (reset, hold, increment, wrap)
+designs/counter/tb/counter_tb.v:29: $finish called at 2580000 (1ps)
