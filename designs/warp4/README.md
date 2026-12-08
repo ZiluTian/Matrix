@@ -47,6 +47,8 @@ With mask `0xb`, lane 2 leaves its output word at `deadbeef`.
 For a second functional reference, the
 [GPGPU-Sim adapter](../../tools/gpgpu_sim/README.md) translates the
 same ROM words into PTX and compares those eight outputs.
+The [tutorial](../../tools/gpgpu_sim/TUTORIAL.md) walks through the
+offline comparison and a live simulator run.
 
 ## Put the warp on the floorplan
 

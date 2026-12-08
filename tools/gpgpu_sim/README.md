@@ -7,6 +7,10 @@ the translated PTX to execution-driven [GPGPU-Sim](https://github.com/gpgpu-sim/
 through its CUDA runtime. The comparator checks the eight masked
 vector-add observations and sixteen branch observations by lane.
 
+New to GPGPU-Sim? Start with the [step-by-step tutorial](TUTORIAL.md).
+It starts with an offline comparison, traces a divergent RISC-V branch
+into PTX, and shows how to run the simulator live and read its log.
+
 ## Run the comparison
 
 Build GPGPU-Sim and install a compatible CUDA toolkit using the upstream
