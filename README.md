@@ -24,6 +24,7 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 | --- | --- |
 | `spec/` | Requirements doc (verbatim input) + design proposal |
 | `rtl/` | VerCore RTL (Verilog-2001) — `rtl/README.md`: file roles, verification, downstream pointers |
+| `example/` | Worked example: tiny C program → RISC-V instructions → pipeline stage-by-stage tour — `example/README.md` |
 | `tb/` | Integration testbench (Spike trace comparison) + unit testbenches |
 | `sw/` | Bare-metal test programs (ALU/hazard/mul directed tests, MD5, CoreMark) |
 | `tools/` | elf2hex, Spike commit-log → trace conversion, VCD analysis (paper Listing 1) |
@@ -49,10 +50,11 @@ in [`COMPANION_BOOK.md`](COMPANION_BOOK.md).**
 
 ## Physical design flow
 
-A worked example that ties the whole chain together — a tiny C program
-(`sw/tests/t_hello.c`), the RISC-V instructions it compiles to, and what
-each pipeline stage does to execute them (including the ZMMUL stall) —
-is in [`COMPANION_BOOK.md`](COMPANION_BOOK.md), Appendix F.
+Start with the worked example that ties the whole chain together — a
+tiny C program ([`example/hello.c`](example/hello.c)), the RISC-V
+instructions it compiles to, and what each pipeline stage does to
+execute them (including the ZMMUL stall), down to the silicon block
+that executes the `mul`: [`example/README.md`](example/README.md).
 
 `bash tools/run_synth.sh [stage...]` runs the RTL-to-GDS chain on ORFS +
 ASAP7 (~33 min total); naming stages resumes from there
