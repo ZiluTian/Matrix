@@ -113,7 +113,7 @@ The table maps the tutorial's steps to the checks performed here.
 | Tutorial stage | Tutorial tool | This reproduction | Result |
 | --- | --- | --- | --- |
 | Synthesis | Genus | Yosys + ABC (`bash tools/run_synth.sh synth`) | [Flat netlist](pnr/runs/v2/1_2_yosys.v), ~2,260 µm² |
-| Place-and-route | Innovus | OpenROAD (`bash tools/run_synth.sh`) | [Routed netlist and GDS](pnr/runs/v2/) |
+| Place-and-route | Innovus | OpenROAD (`floorplan`, `place`, `cts`, `route`) | [Placed cells and routed wiring](pnr/runs/v2/6_final.def) |
 | DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and a separate KLayout GDS check (`bash tools/run_synth.sh drc`) | Router: 0 violations. KLayout: run exited before reporting a count; see [DRC status](pnr/README.md#post-route-gds-drc). |
 | LVS | Calibre + encrypted deck | ORFS ASAP7 does not ship the deck required by its `lvs` target | Not run |
 | Simulation (RTL / post-synthesis / post-route) | VCS | Icarus Verilog for RTL; Spike for directed-test comparison | RTL directed suite and CoreMark CRCs passed. VCS was unavailable, and gate-level simulation was not run. |
@@ -126,22 +126,25 @@ SPEF to check setup, hold, skew, and electrical constraints. Final-GDS DRC
 and LVS would be required for physical sign-off; router DRC and GDS merge
 checks cover different stages.
 
-### Inside place-and-route (ORFS stages)
+### From synthesized netlist to final GDS
 
-`bash tools/run_synth.sh` runs the RTL-to-GDS chain on ORFS + ASAP7
-(about 33 minutes in the recorded run). You can also request targets,
-for example `bash tools/run_synth.sh place cts route`; ORFS builds any
-required dependencies.
+Synthesis produces the gate-level netlist that place-and-route consumes.
+Place-and-route begins at `floorplan` and ends at `route`. The separate
+`finish` stage analyzes the routed design and exports the final GDS.
 
 ```
-synth ──► floorplan ──► place ──► cts ──► route ──► finish
-netlist   die + PDN    global    clock   detail    final STA
-          straps       place     tree    route     + power + GDS
+synthesized netlist ──► [ floorplan → place → cts → route ] ──► finish
+                                  place-and-route             STA, power, GDS
 ```
+
+`bash tools/run_synth.sh` runs the full chain from RTL through GDS
+(about 33 minutes in the recorded run).
+`bash tools/run_synth.sh place cts route` requests only those targets;
+ORFS builds any missing dependencies, including synthesis if the netlist
+is absent.
 
 | Stage | What it does | What to check |
 | --- | --- | --- |
-| `synth` | Map RTL to ASAP7 standard cells with Yosys and ABC | Mapped area and inferred cells |
 | `floorplan` | Set die/core dimensions, place pins, and build the power distribution network | `PSM-0040` power-grid connectivity |
 | `place` | Place and legalize standard cells | Placement violations and pre-route slack |
 | `cts` | Insert and balance the clock tree | Clock skew (v2: 17.60 ps setup skew) |
