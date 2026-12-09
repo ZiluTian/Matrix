@@ -59,12 +59,21 @@ module banked_warp_tile (
                            store_issue_o[0] ? bank_mask[0] : 4'b0;
     wire [127:0] store_data = store_issue_o[1] ? bank_wdata[1] : bank_wdata[0];
     wire [31:0] read_word [0:3];
-    assign host_rdata_o = host_read ? read_word[host_bank] : 32'b0;
+    wire [31:0] host_word [0:3];
+    // The host reads its own row directly. A host access is accepted only
+    // when host_ready_o is high, which requires every warp idle and no
+    // start pending, so no warp load is in flight and read_row would equal
+    // host_row for any host read. Reading words[host_row] here keeps the
+    // warp row/address decode off the host_rdata_o output path; the result
+    // is identical to read_word[host_bank] during every host read, and the
+    // output stays combinational.
+    assign host_rdata_o = host_read ? host_word[host_bank] : 32'b0;
 
     genvar bank;
     generate for (bank = 0; bank < 4; bank = bank + 1) begin : banks
         reg [31:0] words [0:7];
         assign read_word[bank] = words[read_row];
+        assign host_word[bank] = words[host_row];
         // Loads sample the old value when the same word is also written
         // at this edge. The write becomes visible on subsequent edges.
         always @(posedge clk) begin

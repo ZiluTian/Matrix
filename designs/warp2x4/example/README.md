@@ -140,13 +140,14 @@ your own trace, open `build/warp2x4-example.vcd` in GTKWave.
 
 ## Where this example lands in silicon
 
-This profile has no archived run yet. `bash tools/run_synth.sh --design
-warp2x4` runs the same ORFS chain on the dual-warp RTL: both datapaths,
-the round-robin arbiter, and the shared scratchpad are synthesized from
-[`rtl.f`](../rtl.f) as one hierarchy, with every lane register and the
-branch state becoming flip-flops. When your run finishes, read
-`wns max` and `setup violation count` in `6_finish.rpt` against the
-2,000 ps target in [constraint.sdc](../constraint.sdc); the
-[report walkthrough](../../vercore/pnr/REPORTS.md) explains what those
-numbers mean. Until an archive exists, any timing number you produce is
-your own measurement, not a recorded result.
+The archived [initial ASAP7 run](../pnr/runs/initial/README.md) takes this
+exact RTL through the full ORFS chain and meets the target: worst setup
+slack **0.00 ps** with **0 setup and 0 hold violations** against the
+2,000 ps [constraint.sdc](../constraint.sdc), and an estimated Fmax of
+543.54 MHz. `bash tools/run_synth.sh --design warp2x4` reproduces it: both
+datapaths, the round-robin arbiter, and the shared scratchpad are
+synthesized from [`rtl.f`](../rtl.f) as one hierarchy, with every lane
+register and the branch state becoming flip-flops. When a run finishes,
+read `wns max` and `setup violation count` in `6_finish.rpt` against the
+target; the [report walkthrough](../../vercore/pnr/REPORTS.md) explains
+what those numbers mean.

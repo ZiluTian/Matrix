@@ -52,3 +52,50 @@ or `halt`/`set_mask` before reconvergence faults that warp. The other
 warp can continue. Earlier stores are not rolled back. This is a
 structured, explicit join protocol; it does not infer reconvergence
 from arbitrary RISC-V control flow.
+
+## Why there is no IPDOM stack or barrier table
+
+Readers comparing this tile to a production SIMT GPU (for example
+NVIDIA hardware) may look for an **immediate post-dominator (IPDOM)
+stack** and a **barrier table**. Neither exists here, and the difference
+is a deliberate design choice, not an omission.
+
+**Reconvergence is an explicit `join`, not a computed dominance.** A real
+GPU compiler computes, for every branch, the immediate post-dominator —
+the first instruction where the divergent paths must reconverge — and
+the hardware tracks per-thread convergence with an IPDOM stack of
+barrier IDs. Warp2x4 does none of that. The programmer names the
+reconvergence point with a `join` instruction, and the hardware only
+remembers **one** pending split per warp. The entire "reconvergence
+table" is five registers in [`warp_core.v`](../../warp4/rtl/warp_core.v):
+
+| Register | Role |
+| --- | --- |
+| `split_q` | Which phase is active: `NO_SPLIT`, `TAKEN_PATH`, or `FALLTHROUGH_PATH`. |
+| `saved_mask_q` | The warp's original active mask, saved at the split. |
+| `deferred_mask_q` | The fallthrough lanes' mask, run after the taken path. |
+| `deferred_pc_q` | The fallthrough PC (`pc_q + 4`), the deferred path's start. |
+| `join_pc_q` | The reconvergence PC the taken path's `join` recorded. |
+
+The taken path's `join` stores its target in `join_pc_q` and switches to
+the deferred PC/mask; the fallthrough path's `join` checks that its
+target **matches** `join_pc_q` (a mismatch faults the warp) and restores
+`saved_mask_q`. "Same reconvergence PC" is verified by comparing two
+saved PC values — there is no dominance computation and no stack to
+push or pop.
+
+**There are no barriers.** Warp2x4 has no `bar.sync`-style named
+barriers, local or global. The two warps are fully decoupled: each owns
+its PC, mask, registers, and split state, and a round-robin arbiter in
+[`dual_warp_tile.v`](dual_warp_tile.v) grants the single execute slot
+between them. The only shared structure is the scratchpad, and concurrent
+access is handled by grant-order visibility (see [Ports](#ports)), not by
+a barrier that threads wait on.
+
+The trade-off: an IPDOM stack *infers* reconvergence from the
+control-flow graph and supports nested divergent regions with per-thread
+barriers; warp2x4's explicit `join` is simpler and easier to verify, but
+supports only one open split per warp and faults on protocol violations
+instead of tracking them. For a teaching tile that demonstrates
+split/join and warp scheduling, the explicit protocol keeps the
+hardware small and the behavior predictable.

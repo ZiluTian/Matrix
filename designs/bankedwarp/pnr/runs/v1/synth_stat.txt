@@ -1,0 +1,85 @@
+
+20. Printing statistics.
+
+=== banked_warp_tile ===
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        | 
+    67937        -    67937        - wires
+    68171        -    68171        - wire bits
+     1678        -     1678        - public wires
+     1912        -     1912        - public wire bits
+       22        -       22        - ports
+      256        -      256        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+    67035  9502.34    67035  9502.34 cells
+     2483  217.213     2483  217.213   AND2x2_ASAP7_75t_R
+        3    0.437        3    0.437   AND2x4_ASAP7_75t_R
+     1196  104.626     1196  104.626   AND3x1_ASAP7_75t_R
+     2169  221.368     2169  221.368   AND4x1_ASAP7_75t_R
+        2    0.233        2    0.233   AND4x2_ASAP7_75t_R
+      248   28.927      248   28.927   AND5x1_ASAP7_75t_R
+        1    0.292        1    0.292   AND5x2_ASAP7_75t_R
+      288   67.185      288   67.185   AO211x2_ASAP7_75t_R
+     3512   307.23     3512   307.23   AO21x1_ASAP7_75t_R
+        5     0.51        5     0.51   AO21x2_ASAP7_75t_R
+      747  108.913      747  108.913   AO221x1_ASAP7_75t_R
+       59   10.323       59   10.323   AO222x2_ASAP7_75t_R
+      222   29.131      222   29.131   AO22x1_ASAP7_75t_R
+        1    0.146        1    0.146   AO22x2_ASAP7_75t_R
+      106   24.728      106   24.728   AO31x2_ASAP7_75t_R
+      454   52.955      454   52.955   AO32x1_ASAP7_75t_R
+      110   16.038      110   16.038   AO33x2_ASAP7_75t_R
+      205   35.867      205   35.867   AOI211x1_ASAP7_75t_R
+     1852  216.017     1852  216.017   AOI21x1_ASAP7_75t_R
+      110   22.453      110   22.453   AOI221x1_ASAP7_75t_R
+      464   67.651      464   67.651   AOI22x1_ASAP7_75t_R
+     6578  479.536     6578  479.536   BUFx2_ASAP7_75t_R
+      324   28.344      324   28.344   BUFx3_ASAP7_75t_R
+        2    0.204        2    0.204   BUFx4_ASAP7_75t_R
+       24    2.799       24    2.799   BUFx4f_ASAP7_75t_R
+        1    0.117        1    0.117   BUFx5_ASAP7_75t_R
+       25    3.645       25    3.645   BUFx6f_ASAP7_75t_R
+     8239  3123.24     8239  3123.24   DFFASRHQNx1_ASAP7_75t_R
+     1024  373.248     1024  373.248   DFFHQx4_ASAP7_75t_R
+       20    4.082       20    4.082   FAx1_ASAP7_75t_R
+      980  128.596      980  128.596   HAxp5_ASAP7_75t_R
+     1948   85.206     1948   85.206   INVx1_ASAP7_75t_R
+       43    2.508       43    2.508   INVx2_ASAP7_75t_R
+       13    0.948       13    0.948   INVx3_ASAP7_75t_R
+        1    0.087        1    0.087   INVx4_ASAP7_75t_R
+     8029  702.377     8029  702.377   NAND2x1_ASAP7_75t_R
+        5    0.729        5    0.729   NAND2x2_ASAP7_75t_R
+      121   19.406      121   19.406   NAND3x1_ASAP7_75t_R
+        3    0.875        3    0.875   NAND3x2_ASAP7_75t_R
+     1346  117.748     1346  117.748   NOR2x1_ASAP7_75t_R
+        2    0.292        2    0.292   NOR2x2_ASAP7_75t_R
+      129   20.689      129   20.689   NOR3x1_ASAP7_75t_R
+        1    0.292        1    0.292   NOR3x2_ASAP7_75t_R
+     1800  209.952     1800  209.952   OA211x2_ASAP7_75t_R
+     9164  935.278     9164  935.278   OA21x2_ASAP7_75t_R
+       30    6.998       30    6.998   OA221x2_ASAP7_75t_R
+      682  119.323      682  119.323   OA222x2_ASAP7_75t_R
+     6547  954.553     6547  954.553   OA22x2_ASAP7_75t_R
+      107   23.401      107   23.401   OA31x2_ASAP7_75t_R
+      170   24.786      170   24.786   OA33x2_ASAP7_75t_R
+      823   95.995      823   95.995   OAI21x1_ASAP7_75t_R
+      620   90.396      620   90.396   OAI22x1_ASAP7_75t_R
+     1217  106.463     1217  106.463   OR2x2_ASAP7_75t_R
+     1326  115.998     1326  115.998   OR3x1_ASAP7_75t_R
+        5     0.51        5     0.51   OR3x2_ASAP7_75t_R
+      544   55.521      544   55.521   OR4x1_ASAP7_75t_R
+      206   24.028      206   24.028   OR5x1_ASAP7_75t_R
+        2    0.262        2    0.262   OR5x2_ASAP7_75t_R
+        1    0.044        1    0.044   TIEHIx1_ASAP7_75t_R
+      459   73.614      459   73.614   XNOR2x2_ASAP7_75t_R
+      237    38.01      237    38.01   XOR2x2_ASAP7_75t_R
+
+   Chip area for module '\banked_warp_tile': 9502.340040
+     of which used for sequential elements: 3496.488120 (36.80%)
+

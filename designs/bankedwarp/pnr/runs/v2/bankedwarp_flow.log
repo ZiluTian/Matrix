@@ -1,0 +1,2904 @@
+make: Entering directory '/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow'
+mkdir -p results/asap7/bankedwarp/base/
+echo 2000 > results/asap7/bankedwarp/base/clock_period.txt
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/synth.sh /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/synth_canonicalize.tcl ./logs/asap7/bankedwarp/base/1_1_yosys_canonicalize.log
+Using ABC speed script.
+Extracting clock period from SDC file: ./results/asap7/bankedwarp/base/clock_period.txt
+Setting clock period to 2000
+1. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+2. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+3. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+4. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+5. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+6. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+7. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+8. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+9. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+10. Executing Liberty frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+11. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/vercore/rtl/regfile.v
+12. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/vercore/rtl/rv32_alu.v
+13. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/warp4/rtl/warp_decode.v
+14. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/warp4/rtl/warp_core.v
+15. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/bankedwarp/rtl/coalesce_line.v
+16. Executing Verilog-2005 frontend: /home/ruby.tian/design_conductor_reprod/designs/bankedwarp/rtl/banked_warp_tile.v
+17. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/yoSys/cells_clkgate_R.v
+18. Executing HIERARCHY pass (managing design hierarchy).
+19. Executing AST frontend in derive mode using pre-parsed AST for module `\banked_warp_tile'.
+19.1. Analyzing design hierarchy..
+19.2. Executing AST frontend in derive mode using pre-parsed AST for module `\warp_core'.
+19.3. Executing AST frontend in derive mode using pre-parsed AST for module `\coalesce_line'.
+19.4. Executing AST frontend in derive mode using pre-parsed AST for module `\warp_core'.
+19.5. Analyzing design hierarchy..
+19.6. Analyzing design hierarchy..
+19.7. Executing AST frontend in derive mode using pre-parsed AST for module `\rv32_alu'.
+19.8. Executing AST frontend in derive mode using pre-parsed AST for module `\regfile'.
+Warning: Replacing memory \mem with list of registers. See /home/ruby.tian/design_conductor_reprod/designs/vercore/rtl/regfile.v:29
+19.9. Executing AST frontend in derive mode using pre-parsed AST for module `\warp_decode'.
+19.10. Analyzing design hierarchy..
+19.11. Analyzing design hierarchy..
+20. Executing OPT_CLEAN pass (remove unused cells and wires).
+Warning: Ignoring module $paramod$42b42640f236e909b154ec94a0c3a29c32f35f63\warp_core because it contains processes (run 'proc' command first).
+Warning: Ignoring module regfile because it contains processes (run 'proc' command first).
+Warning: Ignoring module rv32_alu because it contains processes (run 'proc' command first).
+Warning: Ignoring module banked_warp_tile because it contains processes (run 'proc' command first).
+Warning: Ignoring module coalesce_line because it contains processes (run 'proc' command first).
+Warning: Ignoring module warp_decode because it contains processes (run 'proc' command first).
+Warning: Ignoring module $paramod$15f99a8c1027af6d56b3b232bc827387b752fbc2\warp_core because it contains processes (run 'proc' command first).
+21. Executing RTLIL backend.
+Warnings: 8 unique messages, 8 total
+End of script. Logfile hash: 4d895a4bdc, time: 0.38s, user: 0.35s, system: 0.01s, MEM: 39.94 MB peak
+Yosys 0.71+ (git sha1 f99e90aa6-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_h51a3fdd_1796422385/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]
+Time spent: 77% 12x read_liberty (0 sec), 14% 1x hierarchy (0 sec), ...
+Elapsed time: 0:00.39[h:]min:sec. CPU time: user 0.36 sys 0.01 (96%). Peak memory: 42620KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+1_1_yosys_canonicalize    .rtlil          0             41 f5af4682b434df024496
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/synth.sh /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/synth.tcl ./logs/asap7/bankedwarp/base/1_2_yosys.log
+Using ABC speed script.
+Extracting clock period from SDC file: ./results/asap7/bankedwarp/base/clock_period.txt
+Setting clock period to 2000
+1. Executing RTLIL frontend.
+2. Executing HIERARCHY pass (managing design hierarchy).
+2.1. Analyzing design hierarchy..
+2.2. Analyzing design hierarchy..
+3. Executing SYNTH pass.
+3.1. Executing HIERARCHY pass (managing design hierarchy).
+3.1.1. Analyzing design hierarchy..
+3.1.2. Analyzing design hierarchy..
+3.2. Executing PROC pass (convert processes to netlists).
+3.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+3.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+3.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+3.2.4. Executing PROC_INIT pass (extract init attributes).
+3.2.5. Executing PROC_ARST pass (detect async resets in processes).
+3.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+3.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+3.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+3.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+3.2.12. Executing OPT_EXPR pass (perform const folding).
+3.3. Executing CHECK pass (checking for obvious problems).
+3.4. Executing FLATTEN pass (flatten design).
+3.5. Executing OPT_EXPR pass (perform const folding).
+3.6. Executing CHECK pass (checking for obvious problems).
+3.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.8. Executing OPT pass (performing simple optimizations).
+3.8.1. Executing OPT_EXPR pass (perform const folding).
+3.8.2. Executing OPT_MERGE pass (detect identical cells).
+3.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.8.5. Executing OPT_MERGE pass (detect identical cells).
+3.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+3.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.8.8. Executing OPT_EXPR pass (perform const folding).
+3.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+3.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.8.12. Executing OPT_MERGE pass (detect identical cells).
+3.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+3.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.8.15. Executing OPT_EXPR pass (perform const folding).
+3.8.16. Finished fast OPT passes. (There is nothing left to do.)
+3.9. Executing FSM pass (extract and optimize FSM).
+3.9.1. Executing FSM_DETECT pass (finding FSMs in design).
+3.9.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+3.9.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+3.9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.9.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+3.9.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+3.9.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+3.9.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+3.10. Executing OPT pass (performing simple optimizations).
+3.10.1. Executing OPT_EXPR pass (perform const folding).
+3.10.2. Executing OPT_MERGE pass (detect identical cells).
+3.10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.10.5. Executing OPT_MERGE pass (detect identical cells).
+3.10.6. Executing OPT_DFF pass (perform DFF optimizations).
+3.10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.10.8. Executing OPT_EXPR pass (perform const folding).
+3.10.9. Rerunning OPT passes. (Maybe there is more to do..)
+3.10.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.10.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.10.12. Executing OPT_MERGE pass (detect identical cells).
+3.10.13. Executing OPT_DFF pass (perform DFF optimizations).
+3.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.10.15. Executing OPT_EXPR pass (perform const folding).
+3.10.16. Rerunning OPT passes. (Maybe there is more to do..)
+3.10.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.10.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.10.19. Executing OPT_MERGE pass (detect identical cells).
+3.10.20. Executing OPT_DFF pass (perform DFF optimizations).
+3.10.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.10.22. Executing OPT_EXPR pass (perform const folding).
+3.10.23. Finished fast OPT passes. (There is nothing left to do.)
+3.11. Executing WREDUCE pass (reducing word size of cells).
+3.12. Executing PEEPOPT pass (run peephole optimizers).
+3.13. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.14. Executing ALUMACC pass (create $alu and $macc cells).
+3.15. Executing SHARE pass (SAT-based resource sharing).
+3.16. Executing OPT pass (performing simple optimizations).
+3.16.1. Executing OPT_EXPR pass (perform const folding).
+3.16.2. Executing OPT_MERGE pass (detect identical cells).
+3.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.16.5. Executing OPT_MERGE pass (detect identical cells).
+3.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+3.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.16.8. Executing OPT_EXPR pass (perform const folding).
+3.16.9. Rerunning OPT passes. (Maybe there is more to do..)
+3.16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+3.16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+3.16.12. Executing OPT_MERGE pass (detect identical cells).
+3.16.13. Executing OPT_DFF pass (perform DFF optimizations).
+3.16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.16.15. Executing OPT_EXPR pass (perform const folding).
+3.16.16. Finished fast OPT passes. (There is nothing left to do.)
+3.17. Executing MEMORY pass.
+3.17.1. Executing OPT_MEM pass (optimize memories).
+3.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+3.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+3.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+3.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+3.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+3.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+3.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+3.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+3.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+4. Executing SYNTH pass.
+4.1. Executing OPT pass (performing simple optimizations).
+4.1.1. Executing OPT_EXPR pass (perform const folding).
+4.1.2. Executing OPT_MERGE pass (detect identical cells).
+4.1.3. Executing OPT_DFF pass (perform DFF optimizations).
+4.1.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.1.5. Rerunning OPT passes. (Removed registers in this run.)
+4.1.6. Executing OPT_EXPR pass (perform const folding).
+4.1.7. Executing OPT_MERGE pass (detect identical cells).
+4.1.8. Executing OPT_DFF pass (perform DFF optimizations).
+4.1.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.1.10. Finished fast OPT passes.
+4.2. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+4.3. Executing OPT pass (performing simple optimizations).
+4.3.1. Executing OPT_EXPR pass (perform const folding).
+4.3.2. Executing OPT_MERGE pass (detect identical cells).
+4.3.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+4.3.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+4.3.5. Executing OPT_MERGE pass (detect identical cells).
+4.3.6. Executing OPT_SHARE pass.
+4.3.7. Executing OPT_DFF pass (perform DFF optimizations).
+4.3.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.3.9. Executing OPT_EXPR pass (perform const folding).
+4.3.10. Rerunning OPT passes. (Maybe there is more to do..)
+4.3.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+4.3.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+4.3.13. Executing OPT_MERGE pass (detect identical cells).
+4.3.14. Executing OPT_SHARE pass.
+4.3.15. Executing OPT_DFF pass (perform DFF optimizations).
+4.3.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.3.17. Executing OPT_EXPR pass (perform const folding).
+4.3.18. Rerunning OPT passes. (Maybe there is more to do..)
+4.3.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+4.3.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+4.3.21. Executing OPT_MERGE pass (detect identical cells).
+4.3.22. Executing OPT_SHARE pass.
+4.3.23. Executing OPT_DFF pass (perform DFF optimizations).
+4.3.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.3.25. Executing OPT_EXPR pass (perform const folding).
+4.3.26. Finished fast OPT passes. (There is nothing left to do.)
+4.4. Executing TECHMAP pass (map to technology primitives).
+4.4.1. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/yosys/bin/../share/yosys/techmap.v
+4.4.2. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/common/lcu_kogge_stone.v
+4.4.3. Continuing TECHMAP pass.
+4.4.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+4.4.20. Executing OPT_EXPR pass (perform const folding).
+4.5. Executing OPT pass (performing simple optimizations).
+4.5.1. Executing OPT_EXPR pass (perform const folding).
+4.5.2. Executing OPT_MERGE pass (detect identical cells).
+4.5.3. Executing OPT_DFF pass (perform DFF optimizations).
+4.5.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+4.5.5. Finished fast OPT passes.
+4.6. Executing HIERARCHY pass (managing design hierarchy).
+4.6.1. Analyzing design hierarchy..
+4.6.2. Analyzing design hierarchy..
+4.7. Printing statistics.
+4.8. Executing CHECK pass (checking for obvious problems).
+5. Executing OPT pass (performing simple optimizations).
+5.1. Executing OPT_EXPR pass (perform const folding).
+5.2. Executing OPT_MERGE pass (detect identical cells).
+5.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+5.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+5.5. Executing OPT_MERGE pass (detect identical cells).
+5.6. Executing OPT_DFF pass (perform DFF optimizations).
+5.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+5.8. Executing OPT_EXPR pass (perform const folding).
+5.9. Rerunning OPT passes. (Maybe there is more to do..)
+5.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+5.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+5.12. Executing OPT_MERGE pass (detect identical cells).
+5.13. Executing OPT_DFF pass (perform DFF optimizations).
+5.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+5.15. Executing OPT_EXPR pass (perform const folding).
+5.16. Finished fast OPT passes. (There is nothing left to do.)
+6. Executing EXTRACT_FA pass (find and extract full/half adders).
+7. Executing TECHMAP pass (map to technology primitives).
+7.1. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/yoSys/cells_adders_R.v
+7.2. Continuing TECHMAP pass.
+8. Executing TECHMAP pass (map to technology primitives).
+8.1. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/yosys/bin/../share/yosys/techmap.v
+8.2. Continuing TECHMAP pass.
+9. Executing OPT pass (performing simple optimizations).
+9.1. Executing OPT_EXPR pass (perform const folding).
+9.2. Executing OPT_MERGE pass (detect identical cells).
+9.3. Executing OPT_DFF pass (perform DFF optimizations).
+9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+9.5. Finished fast OPT passes.
+10. Executing TECHMAP pass (map to technology primitives).
+10.1. Executing Verilog-2005 frontend: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/yoSys/cells_latch_R.v
+10.2. Continuing TECHMAP pass.
+11. Executing DFFLIBMAP pass (mapping DFF/DLATCH cells to sequential cells from liberty file).
+11.1. Executing DFFLEGALIZE pass (convert FFs and LATCHes to types supported by the target).
+12. Executing OPT pass (performing simple optimizations).
+12.1. Executing OPT_EXPR pass (perform const folding).
+12.2. Executing OPT_MERGE pass (detect identical cells).
+12.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+12.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+12.5. Executing OPT_MERGE pass (detect identical cells).
+12.6. Executing OPT_DFF pass (perform DFF optimizations).
+12.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+12.8. Executing OPT_EXPR pass (perform const folding).
+12.9. Rerunning OPT passes. (Maybe there is more to do..)
+12.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+12.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+12.12. Executing OPT_MERGE pass (detect identical cells).
+12.13. Executing OPT_DFF pass (perform DFF optimizations).
+12.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+12.15. Executing OPT_EXPR pass (perform const folding).
+12.16. Finished fast OPT passes. (There is nothing left to do.)
+13. Executing SETUNDEF pass (replace undef values with defined constants).
+abc -script /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/abc_speed.script -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib -dont_use *x1p*_ASAP7* -dont_use *xp*_ASAP7* -dont_use SDF* -dont_use ICG* -constr ./objects/asap7/bankedwarp/base/abc.constr -D 2000
+14. Executing ABC pass (technology mapping using ABC).
+14.1. Summary of detected clock domains:
+14.2. Extracting gate netlist of module `\banked_warp_tile' to `<abc-temp-dir>/input.blif'..
+14.2.1. Executed ABC.
+14.2.2. Re-integrating ABC results.
+Took 489 seconds: abc -script /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/abc_speed.script -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz -liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib -dont_use *x1p*_ASAP7* -dont_use *xp*_ASAP7* -dont_use SDF* -dont_use ICG* -constr ./objects/asap7/bankedwarp/base/abc.constr -D 2000
+15. Executing SPLITNETS pass (splitting up multi-bit signals).
+16. Executing OPT_CLEAN pass (remove unused cells and wires).
+17. Executing HILOMAP pass (mapping to constant drivers).
+18. Executing INSBUF pass (insert buffer cells for connected wires).
+19. Executing CHECK pass (checking for obvious problems).
+20. Printing statistics.
+21. Executing CHECK pass (checking for obvious problems).
+22. Executing Verilog backend.
+22.1. Executing BMUXMAP pass.
+22.2. Executing DEMUXMAP pass.
+exec cp /home/ruby.tian/design_conductor_reprod/designs/bankedwarp/constraint.sdc ./results/asap7/bankedwarp/base/1_synth.sdc
+End of script. Logfile hash: 878ffc401d, time: 567.48s, user: 82.61s, system: 0.56s, MEM: 459.91 MB peak
+Yosys 0.71+ (git sha1 f99e90aa6-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_h51a3fdd_1796422385/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]
+Time spent: 85% 1x abc (488 sec), 11% 1x extract_fa (66 sec), ...
+Elapsed time: 9:27.59[h:]min:sec. CPU time: user 569.89 sys 0.79 (100%). Peak memory: 470952KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+1_2_yosys                 .v            567            459 e68f57b6af02de5d6c94
+cp /home/ruby.tian/design_conductor_reprod/designs/bankedwarp/constraint.sdc ./results/asap7/bankedwarp/base/1_2_yosys.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 1_synth synth_odb
+Running synth_odb.tcl, stage 1_synth
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+[INFO ODB-0227] LEF file: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef, created 30 layers, 9 vias
+[INFO ODB-0227] LEF file: /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef, created 212 library cells
+link_design banked_warp_tile
+read_sdc ./results/asap7/bankedwarp/base/1_2_yosys.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+eliminate_dead_logic
+Removed 0 unused instances and 0 unused nets.
+write_db ./results/asap7/bankedwarp/base/1_synth.odb
+write_sdc -no_timestamp ./results/asap7/bankedwarp/base/1_synth.sdc
+Elapsed time: 0:01.99[h:]min:sec. CPU time: user 1.89 sys 0.10 (100%). Peak memory: 377156KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+1_synth                   .odb            1            368 dda35de1893d058af82b
+1_synth                   .sdc                             969a029fe7319731070a
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 2_1_floorplan floorplan
+Running floorplan.tcl, stage 2_1_floorplan
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/1_synth.odb
+read_sdc ./results/asap7/bankedwarp/base/1_synth.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+
+==========================================================================
+Floorplan check_setup
+--------------------------------------------------------------------------
+number instances in verilog is 69597
+[INFO IFP-0107] Defining die area using utilization: 45.00% and aspect ratio: 1.
+[WARNING IFP-0028] Core area lower left (4.000, 4.000) snapped to (4.050, 4.050).
+[INFO IFP-0001] Added 543 rows of 2719 site asap7sc7p5t.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 154.882 154.882 ) um
+[INFO IFP-0101] Core BBox: (  4.050  4.050 ) ( 150.876 150.660 ) um
+[INFO IFP-0102] Core area:                        21526.160 um^2
+[INFO IFP-0103] Total instances area:              9708.574 um^2
+[INFO IFP-0104] Effective utilization:                0.451
+[INFO IFP-0105] Number of instances:                  69597
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/openRoad/make_tracks.tcl
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/fastroute.tcl
+Repair tie lo fanout...
+Repair tie hi fanout...
+[INFO RSZ-0042] Inserted 8239 tie TIEHIx1_ASAP7_75t_R instances.
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -setup -skip_last_gasp -sequence unbuffer,sizeup,swap,vt_swap -verbose
+[WARNING EST-0027] no estimated parasitics. Using wire load models.
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove 
+[INFO RSZ-0098] No setup violations found
+Default units for flow
+ time 1ps
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+   Layer   | Unit Resistance | Unit Capacitance 
+           |       (kohm/um) |          (fF/um)
+------------------------------------------------
+        M1 |        7.04e-02 |         1.00e-10
+        M2 |        2.97e-02 |         1.85e-01
+        M3 |        3.13e-02 |         1.54e-01
+        M4 |        1.80e-02 |         1.89e-01
+        M5 |        1.90e-02 |         1.72e-01
+        M6 |        1.19e-02 |         1.76e-01
+        M7 |        1.25e-02 |         1.47e-01
+        M8 |        0.00e+00 |         0.00e+00
+        M9 |        0.00e+00 |         0.00e+00
+       Pad |        0.00e+00 |         0.00e+00
+------------------------------------------------
+
+   Layer   | Via Resistance 
+           |         (kohm) 
+----------------------------
+        V1 |       1.72e-02 
+        V2 |       1.72e-02 
+        V3 |       1.72e-02 
+        V4 |       1.18e-02 
+        V5 |       1.18e-02 
+        V6 |       8.20e-03 
+        V7 |       8.20e-03 
+        V8 |       6.30e-03 
+        V9 |       0.00e+00 
+----------------------------
+Report metrics stage 2, floorplan final...
+
+==========================================================================
+floorplan final report_design_area
+--------------------------------------------------------------------------
+Design area 10069 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/2_1_floorplan.odb
+write_sdc -no_timestamp ./results/asap7/bankedwarp/base/2_1_floorplan.sdc
+Elapsed time: 0:21.04[h:]min:sec. CPU time: user 23.89 sys 22.31 (219%). Peak memory: 534940KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+2_1_floorplan             .odb           21            522 e9381c46d689ded93003
+2_1_floorplan             .sdc                             969a029fe7319731070a
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 2_2_floorplan_macro macro_place
+Running macro_place.tcl, stage 2_2_floorplan_macro
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/2_1_floorplan.odb
+read_sdc ./results/asap7/bankedwarp/base/2_1_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+No macros found: Skipping macro_placement
+Design area 10069 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/2_2_floorplan_macro.odb
+Elapsed time: 0:01.13[h:]min:sec. CPU time: user 1.05 sys 0.08 (100%). Peak memory: 316420KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+2_2_floorplan_macro       .odb            1            309 e9381c46d689ded93003
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 2_3_floorplan_tapcell tapcell
+Running tapcell.tcl, stage 2_3_floorplan_tapcell
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/2_2_floorplan_macro.odb
+read_sdc ./results/asap7/bankedwarp/base/2_1_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+Tap and End Cap cell insertion
+  TAP Cell          : TAPCELL_ASAP7_75t_R
+  ENDCAP Cell       : TAPCELL_ASAP7_75t_R
+  Halo Around Macro : 2 2
+  TAP Cell Distance : 25
+[INFO TAP-0004] Inserted 1086 endcaps.
+[INFO TAP-0005] Inserted 1362 tapcells.
+Design area 10140 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/2_3_floorplan_tapcell.odb
+Elapsed time: 0:01.04[h:]min:sec. CPU time: user 0.96 sys 0.08 (100%). Peak memory: 273348KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+2_3_floorplan_tapcell     .odb            1            266 ed55c102fd7552965603
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 2_4_floorplan_pdn pdn
+Running pdn.tcl, stage 2_4_floorplan_pdn
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/2_3_floorplan_tapcell.odb
+read_sdc ./results/asap7/bankedwarp/base/2_1_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+[INFO PDN-0001] Inserting grid: top
+Design area 10140 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/2_4_floorplan_pdn.odb
+Elapsed time: 0:01.56[h:]min:sec. CPU time: user 1.47 sys 0.09 (100%). Peak memory: 326648KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+2_4_floorplan_pdn         .odb            1            318 de9a3246ea4fd8d8e538
+cp ./results/asap7/bankedwarp/base/2_4_floorplan_pdn.odb ./results/asap7/bankedwarp/base/2_floorplan.odb
+cp ./results/asap7/bankedwarp/base/2_1_floorplan.sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 3_1_place_gp_skip_io global_place_skip_io
+Running global_place_skip_io.tcl, stage 3_1_place_gp_skip_io
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/2_floorplan.odb
+read_sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+global_placement -skip_io -density 0.55 -pad_left 0 -pad_right 0
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  4.050  4.050 ) ( 150.876 150.660 ) um
+[INFO GPL-0036] Movable instances area:      10068.904 um^2
+[INFO GPL-0037] Total instances area:        10140.288 um^2
+[INFO GPL-0035] Pin density area adjust:      1246.597 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             80283
+[INFO GPL-0007] Movable instances:               77835
+[INFO GPL-0008] Fixed instances:                  2448
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                  78971
+[INFO GPL-0011] Number of pins:                 280382
+[INFO GPL-0012] Die BBox:  (  0.000  0.000 ) ( 154.882 154.882 ) um
+[INFO GPL-0013] Core BBox: (  4.050  4.050 ) ( 150.876 150.660 ) um
+[INFO GPL-0016] Core area:                   21526.160 um^2
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 21526.160 um^2
+[INFO GPL-0017] Fixed instances area:           71.384 um^2
+[INFO GPL-0018] Movable instances area:      11315.501 um^2
+[INFO GPL-0019] Utilization:                    52.741 %
+[INFO GPL-0020] Standard cells area:         11315.501 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 77835	Region center = 0
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.5500
+[INFO GPL-0024] Movable insts average area:      0.145 um^2
+[INFO GPL-0025] Ideal bin area:                  0.264 um^2
+[INFO GPL-0026] Ideal bin count:                 81438
+[INFO GPL-0027] Total bin area:              21526.160 um^2
+[INFO GPL-0028] Bin count (X, Y):         256 ,    256
+[INFO GPL-0029] Bin size (W * H):       0.574 *  0.573 um
+[INFO GPL-0030] Number of bins:                  65536
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9961 |  6.058709e+04 |   +0.00% |  1.88e-14 |      
+       10 |   0.9965 |  1.881349e+04 |  -68.95% |  3.06e-14 |      
+       20 |   0.9965 |  1.831430e+04 |   -2.65% |  4.99e-14 |      
+       30 |   0.9965 |  1.824804e+04 |   -0.36% |  8.12e-14 |      
+       40 |   0.9965 |  1.822512e+04 |   -0.13% |  1.32e-13 |      
+       50 |   0.9965 |  1.821519e+04 |   -0.05% |  2.16e-13 |      
+       60 |   0.9965 |  1.821636e+04 |   +0.01% |  3.51e-13 |      
+       70 |   0.9965 |  1.823869e+04 |   +0.12% |  5.72e-13 |      
+       80 |   0.9964 |  1.832227e+04 |   +0.46% |  9.32e-13 |      
+       90 |   0.9964 |  1.862335e+04 |   +1.64% |  1.52e-12 |      
+      100 |   0.9963 |  1.950449e+04 |   +4.73% |  2.47e-12 |      
+      110 |   0.9961 |  2.098214e+04 |   +7.58% |  4.03e-12 |      
+      120 |   0.9957 |  2.310512e+04 |  +10.12% |  6.56e-12 |      
+      130 |   0.9954 |  2.608815e+04 |  +12.91% |  1.07e-11 |      
+      140 |   0.9947 |  3.184581e+04 |  +22.07% |  1.74e-11 |      
+      150 |   0.9933 |  4.265585e+04 |  +33.94% |  2.83e-11 |      
+      160 |   0.9915 |  5.355812e+04 |  +25.56% |  4.60e-11 |      
+      170 |   0.9893 |  6.397967e+04 |  +19.46% |  7.49e-11 |      
+      180 |   0.9859 |  7.765676e+04 |  +21.38% |  1.22e-10 |      
+      190 |   0.9812 |  9.451201e+04 |  +21.70% |  1.98e-10 |      
+      200 |   0.9745 |  1.145147e+05 |  +21.16% |  3.22e-10 |      
+      210 |   0.9641 |  1.388439e+05 |  +21.25% |  5.23e-10 |      
+      220 |   0.9491 |  1.670933e+05 |  +20.35% |  8.49e-10 |      
+      230 |   0.9320 |  1.985756e+05 |  +18.84% |  1.38e-09 |      
+      240 |   0.9102 |  2.326059e+05 |  +17.14% |  2.24e-09 |      
+      250 |   0.8880 |  2.675554e+05 |  +15.03% |  3.63e-09 |      
+      260 |   0.8607 |  3.019219e+05 |  +12.84% |  5.89e-09 |      
+      270 |   0.8295 |  3.375999e+05 |  +11.82% |  9.56e-09 |      
+      280 |   0.7921 |  3.814430e+05 |  +12.99% |  1.55e-08 |      
+      290 |   0.7474 |  4.266800e+05 |  +11.86% |  2.51e-08 |      
+      300 |   0.6976 |  4.623965e+05 |   +8.37% |  4.07e-08 |      
+      310 |   0.6468 |  5.069394e+05 |   +9.63% |  6.60e-08 |      
+      320 |   0.5945 |  5.372171e+05 |   +5.97% |  1.07e-07 |      
+      330 |   0.5429 |  5.666917e+05 |   +5.49% |  1.74e-07 |      
+      340 |   0.4970 |  5.762424e+05 |   +1.69% |  2.83e-07 |      
+      350 |   0.4475 |  5.934085e+05 |   +2.98% |  4.60e-07 |      
+      360 |   0.3979 |  6.003421e+05 |   +1.17% |  7.49e-07 |      
+      370 |   0.3498 |  6.063545e+05 |   +1.00% |  1.22e-06 |      
+      380 |   0.3133 |  6.094832e+05 |   +0.52% |  1.81e-06 |      
+      390 |   0.2787 |  6.120934e+05 |   +0.43% |  2.67e-06 |      
+      400 |   0.2461 |  6.137860e+05 |   +0.28% |  3.94e-06 |      
+      410 |   0.2159 |  6.150661e+05 |   +0.21% |  5.80e-06 |      
+      420 |   0.1877 |  6.158876e+05 |   +0.13% |  8.54e-06 |      
+      430 |   0.1634 |  6.164512e+05 |   +0.09% |  1.26e-05 |      
+      440 |   0.1415 |  6.168959e+05 |   +0.07% |  1.85e-05 |      
+      450 |   0.1227 |  6.172969e+05 |   +0.07% |  2.73e-05 |      
+      460 |   0.1064 |  6.176998e+05 |   +0.07% |  4.02e-05 |      
+      465 |   0.0997 |  6.179274e+05 |          |  5.07e-05 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 465
+[INFO GPL-1002] Placed Cell Area            11315.5008
+[INFO GPL-1003] Available Free Area         21454.7762
+[INFO GPL-1004] Minimum Feasible Density        0.5300 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5860
+[INFO GPL-1008]     - For 80% usage of free space: 0.6593
+[INFO GPL-1014] Final placement area: 11315.50 (+0.00%)
+Took 35 seconds: global_placement -skip_io -density 0.55 -pad_left 0 -pad_right 0
+Design area 10140 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/3_1_place_gp_skip_io.odb
+Elapsed time: 0:36.37[h:]min:sec. CPU time: user 1409.91 sys 0.97 (3878%). Peak memory: 426296KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+3_1_place_gp_skip_io      .odb           36            416 3b4e0bc567cc5980154c
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 3_2_place_iop io_placement
+Running io_placement.tcl, stage 3_2_place_iop
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/3_1_place_gp_skip_io.odb
+read_sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+place_pins -hor_layers M4 -ver_layers M5
+Found 0 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 6392
+[INFO PPL-0002] Number of I/O             256
+[INFO PPL-0003] Number of I/O w/sink      256
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 6209.09 um.
+Design area 10140 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/3_2_place_iop.odb
+Elapsed time: 0:01.13[h:]min:sec. CPU time: user 1.05 sys 0.09 (100%). Peak memory: 325284KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+3_2_place_iop             .odb            1            317 52ded7b64809977de556
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 3_3_place_gp global_place
+Running global_place.tcl, stage 3_3_place_gp
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/3_2_place_iop.odb
+read_sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+[INFO RSZ-0026] Removed 7244 buffers.
+Perform port buffering...
+[INFO RSZ-0027] Inserted 135 BUFx2_ASAP7_75t_R input buffers.
+[INFO RSZ-0028] Inserted 120 BUFx2_ASAP7_75t_R output buffers.
+global_placement -density 0.55 -pad_left 0 -pad_right 0 -routability_driven -timing_driven -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  4.050  4.050 ) ( 150.876 150.660 ) um
+[INFO GPL-0036] Movable instances area:       9541.065 um^2
+[INFO GPL-0037] Total instances area:         9612.448 um^2
+[INFO GPL-0035] Pin density area adjust:      1235.333 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             73294
+[INFO GPL-0007] Movable instances:               70846
+[INFO GPL-0008] Fixed instances:                  2448
+[INFO GPL-0009] Dummy instances:                     0
+[INFO GPL-0010] Number of nets:                  71982
+[INFO GPL-0011] Number of pins:                 266660
+[INFO GPL-0012] Die BBox:  (  0.000  0.000 ) ( 154.882 154.882 ) um
+[INFO GPL-0013] Core BBox: (  4.050  4.050 ) ( 150.876 150.660 ) um
+[INFO GPL-0016] Core area:                   21526.160 um^2
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 21526.160 um^2
+[INFO GPL-0017] Fixed instances area:           71.384 um^2
+[INFO GPL-0018] Movable instances area:      10776.398 um^2
+[INFO GPL-0019] Utilization:                    50.228 %
+[INFO GPL-0020] Standard cells area:         10776.398 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 70846	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.00862991 HPWL: 413323598
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00267848 HPWL: 108602689
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00133988 HPWL: 106261459
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00319661 HPWL: 106116340
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00463795 HPWL: 104962260
+[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00103229 HPWL: 105214480
+[InitialPlace]  Iter: 7 conjugate gradient residual: 0.01191390 HPWL: 104028818
+[InitialPlace]  Iter: 8 conjugate gradient residual: 0.00126564 HPWL: 104319057
+[InitialPlace]  Iter: 9 conjugate gradient residual: 0.00064129 HPWL: 103604043
+[InitialPlace]  Iter: 10 conjugate gradient residual: 0.00067273 HPWL: 103767951
+[InitialPlace]  Iter: 11 conjugate gradient residual: 0.00094835 HPWL: 103333230
+[InitialPlace]  Iter: 12 conjugate gradient residual: 0.00072562 HPWL: 103466964
+[InitialPlace]  Iter: 13 conjugate gradient residual: 0.00079479 HPWL: 103062728
+[InitialPlace]  Iter: 14 conjugate gradient residual: 0.00070398 HPWL: 103262206
+[InitialPlace]  Iter: 15 conjugate gradient residual: 0.00035519 HPWL: 102887267
+[InitialPlace]  Iter: 16 conjugate gradient residual: 0.00049336 HPWL: 102960169
+[InitialPlace]  Iter: 17 conjugate gradient residual: 0.00027133 HPWL: 102647462
+[InitialPlace]  Iter: 18 conjugate gradient residual: 0.00024473 HPWL: 102811058
+[InitialPlace]  Iter: 19 conjugate gradient residual: 0.00024465 HPWL: 102563320
+[InitialPlace]  Iter: 20 conjugate gradient residual: 0.00020165 HPWL: 102668229
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.5500
+[INFO GPL-0024] Movable insts average area:      0.152 um^2
+[INFO GPL-0025] Ideal bin area:                  0.277 um^2
+[INFO GPL-0026] Ideal bin count:                 77834
+[INFO GPL-0027] Total bin area:              21526.160 um^2
+[INFO GPL-0028] Bin count (X, Y):         256 ,    256
+[INFO GPL-0029] Bin size (W * H):       0.574 *  0.573 um
+[INFO GPL-0030] Number of bins:                  65536
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9911 |  6.803418e+04 |   +0.00% |  2.36e-14 |      
+       10 |   0.9872 |  4.322345e+04 |  -36.47% |  3.84e-14 |      
+       20 |   0.9844 |  4.486867e+04 |   +3.81% |  6.25e-14 |      
+       30 |   0.9834 |  4.587516e+04 |   +2.24% |  1.02e-13 |      
+       40 |   0.9837 |  4.583874e+04 |   -0.08% |  1.66e-13 |      
+       50 |   0.9833 |  4.651863e+04 |   +1.48% |  2.70e-13 |      
+       60 |   0.9830 |  4.750860e+04 |   +2.13% |  4.40e-13 |      
+       70 |   0.9826 |  4.818964e+04 |   +1.43% |  7.17e-13 |      
+       80 |   0.9826 |  4.867420e+04 |   +1.01% |  1.17e-12 |      
+       90 |   0.9827 |  4.919421e+04 |   +1.07% |  1.90e-12 |      
+      100 |   0.9827 |  4.981002e+04 |   +1.25% |  3.10e-12 |      
+      110 |   0.9826 |  5.064987e+04 |   +1.69% |  5.05e-12 |      
+      120 |   0.9823 |  5.201063e+04 |   +2.69% |  8.22e-12 |      
+      130 |   0.9815 |  5.413214e+04 |   +4.08% |  1.34e-11 |      
+      140 |   0.9806 |  5.700506e+04 |   +5.31% |  2.18e-11 |      
+      150 |   0.9791 |  6.066717e+04 |   +6.42% |  3.55e-11 |      
+      160 |   0.9771 |  6.530353e+04 |   +7.64% |  5.78e-11 |      
+      170 |   0.9737 |  7.150937e+04 |   +9.50% |  9.40e-11 |      
+      180 |   0.9680 |  8.051109e+04 |  +12.59% |  1.53e-10 |      
+      190 |   0.9567 |  9.916479e+04 |  +23.17% |  2.49e-10 |      
+      200 |   0.9442 |  1.172623e+05 |  +18.25% |  4.04e-10 |      
+      210 |   0.9267 |  1.399880e+05 |  +19.38% |  6.57e-10 |      
+      220 |   0.9036 |  1.692654e+05 |  +20.91% |  1.07e-09 |      
+      230 |   0.8767 |  1.994613e+05 |  +17.84% |  1.73e-09 |      
+      240 |   0.8481 |  2.219836e+05 |  +11.29% |  2.82e-09 |      
+      250 |   0.8165 |  2.316333e+05 |   +4.35% |  4.58e-09 |      
+      260 |   0.7838 |  2.297350e+05 |   -0.82% |  7.46e-09 |      
+      270 |   0.7478 |  2.350278e+05 |   +2.30% |  1.21e-08 |      
+      280 |   0.7074 |  2.722654e+05 |  +15.84% |  1.97e-08 |      
+      290 |   0.6682 |  3.006648e+05 |  +10.43% |  3.20e-08 |      
+      300 |   0.6410 |  2.793254e+05 |   -7.10% |  5.21e-08 |      
+[INFO GPL-0100] Timing-driven iteration 1/2, virtual: false.
+[INFO GPL-0101]    Iter: 304, overflow: 0.631, keep resizer changes at: 1, HPWL: 276672207
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     71982
+    final |     +5.8% |     381 |    1833 |           683 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 608 slew violations.
+[INFO RSZ-0036] Found 319 capacitance violations.
+[INFO RSZ-0037] Found 52 long wires.
+[INFO RSZ-0039] Resized 381 instances.
+[INFO RSZ-0038] Inserted 1833 buffers in 683 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     63607
+     6300 |     +0.0% |       0 |        0 |     57307
+    12600 |     +0.0% |       0 |        2 |     51007
+    18900 |     +0.0% |       0 |       16 |     44707
+    25200 |     -0.9% |     620 |      924 |     38407
+    31500 |     -1.0% |     688 |      952 |     32107
+    37800 |     -1.0% |     707 |      984 |     25807
+    44100 |     -1.2% |     844 |     1214 |     19507
+    50400 |     -1.2% |     880 |     1298 |     13207
+    56700 |     -2.6% |    1598 |     2178 |      6907
+    63000 |     -2.8% |    1732 |     2269 |       607
+    final |     -3.0% |    1833 |     2429 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack 3.9177905e-10
+[INFO GPL-0107] Timing-driven: repair_design delta area: 237.905 um^2 (+2.21%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: 2429 (+3.43%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 4262, deleted: 1833
+[INFO GPL-0110] Timing-driven: new target density: 0.5610887
+[INFO GPL-0038] Routability snapshot saved at iter = 307
+      306 |   0.5972 |  3.508346e+05 |          |           |      
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      310 |   0.5859 |  3.464642e+05 |  +24.04% |  8.42e-08 |      
+      320 |   0.5632 |  3.363599e+05 |   -2.92% |  1.37e-07 |      
+      330 |   0.5153 |  3.352199e+05 |   -0.34% |  2.23e-07 |      
+      340 |   0.4679 |  3.564331e+05 |   +6.33% |  3.63e-07 |      
+      350 |   0.4191 |  3.560242e+05 |   -0.11% |  5.91e-07 |      
+      360 |   0.3739 |  3.546872e+05 |   -0.38% |  9.62e-07 |      
+      370 |   0.3274 |  3.617233e+05 |   +1.98% |  1.49e-06 |      
+      380 |   0.2994 |  3.582776e+05 |   -0.95% |  2.19e-06 |      
+[INFO GPL-0040] Routability iteration: 1
+[WARNING GRT-0281] Net clk has a large fanout of 9264 terminals.
+[INFO GPL-0041] Total routing overflow: 0.0000
+[INFO GPL-0042] Number of overflowed tiles: 0 (0.00%)
+[INFO GPL-0043] Average top 0.5% routing congestion: 0.8427
+[INFO GPL-0044] Average top 1.0% routing congestion: 0.8080
+[INFO GPL-0045] Average top 2.0% routing congestion: 0.7724
+[INFO GPL-0046] Average top 5.0% routing congestion: 0.7225
+[INFO GPL-0047] Routability iteration weighted routing congestion: 0.8253
+[INFO GPL-0050] Weighted routing congestion is lower than target routing congestion(1.0100), end routability optimization.
+[INFO GPL-0090] Routability finished. Target routing congestion achieved succesfully.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      390 |   0.2676 |  3.577457e+05 |   -0.15% |  3.23e-06 |      
+      400 |   0.2390 |  3.572024e+05 |   -0.15% |  4.76e-06 |      
+      410 |   0.2111 |  3.568945e+05 |   -0.09% |  7.01e-06 |      
+[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false.
+[INFO GPL-0101]    Iter: 418, overflow: 0.192, keep resizer changes at: 1, HPWL: 356709377
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     74411
+    final |     +0.1% |       0 |      31 |            30 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0036] Found 11 capacitance violations.
+[INFO RSZ-0037] Found 19 long wires.
+[INFO RSZ-0038] Inserted 31 buffers in 30 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     63607
+     6300 |     +0.0% |       0 |        0 |     57307
+    12600 |     +0.0% |       2 |        6 |     51007
+    18900 |     +0.0% |      16 |       37 |     44707
+    25200 |     -0.1% |     934 |      874 |     38407
+    31500 |     -0.1% |     962 |      907 |     32107
+    37800 |     -0.1% |     994 |      964 |     25807
+    44100 |     +0.0% |    1243 |     1321 |     19507
+    50400 |     +0.0% |    1327 |     1412 |     13207
+    56700 |     +0.1% |    2208 |     2324 |      6907
+    63000 |     +0.1% |    2299 |     2413 |       607
+    final |     +0.1% |    2460 |     2645 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack 4.3584947e-10
+[INFO GPL-0107] Timing-driven: repair_design delta area: 17.438 um^2 (+0.16%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: 216 (+0.29%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 2676, deleted: 2460
+[INFO GPL-0110] Timing-driven: new target density: 0.56190145
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      420 |   0.1870 |  3.774748e+05 |   +5.77% |  1.03e-05 |      
+      430 |   0.1669 |  3.754487e+05 |   -0.54% |  1.52e-05 |      
+      440 |   0.1454 |  3.728302e+05 |   -0.70% |  2.24e-05 |      
+      450 |   0.1260 |  3.705819e+05 |   -0.60% |  3.30e-05 |      
+      460 |   0.1090 |  3.689697e+05 |   -0.44% |  4.85e-05 |      
+      467 |   0.0994 |  3.683148e+05 |          |  6.62e-05 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 467
+[INFO GPL-1017] Routability mode iteration count: 73
+[INFO GPL-1005] Routability final weighted congestion: 0.7982
+[INFO GPL-1002] Placed Cell Area            11031.7406
+[INFO GPL-1003] Available Free Area         21454.7762
+[INFO GPL-1004] Minimum Feasible Density        0.5100 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5713
+[INFO GPL-1008]     - For 80% usage of free space: 0.6427
+[INFO GPL-1011] Original area (um^2): 10776.40
+[INFO GPL-1012] Total routability artificial inflation: 0.00 (+0.00%)
+[INFO GPL-1013] Total timing-driven delta area: 255.34 (+2.37%)
+[INFO GPL-1014] Final placement area: 11031.74 (+2.37%)
+Took 166 seconds: global_placement -density 0.55 -pad_left 0 -pad_right 0 -routability_driven -timing_driven -force_center_initial_place -min_phi_coef 0.95 -max_phi_coef 1.05
+estimate_parasitics -placement
+Report metrics stage 3, global place...
+
+==========================================================================
+global place report_design_area
+--------------------------------------------------------------------------
+Design area 9877 um^2 46% utilization.
+write_db ./results/asap7/bankedwarp/base/3_3_place_gp.odb
+Elapsed time: 3:11.05[h:]min:sec. CPU time: user 4647.66 sys 319.81 (2600%). Peak memory: 1241712KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+3_3_place_gp              .odb          191           1212 b253d53fbe51c5ad2ec2
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 3_4_place_resized resize
+Running resize.tcl, stage 3_4_place_resized
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/3_3_place_gp.odb
+read_sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+estimate_parasitics -placement
+Perform buffer insertion and gate resizing...
+repair_design -verbose
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     74627
+     1000 |     +0.0% |       0 |       0 |             0 |     73627
+     2000 |     +0.0% |       0 |       0 |             0 |     72627
+     3000 |     +0.0% |       0 |       0 |             0 |     71627
+     4000 |     +0.0% |       0 |       0 |             0 |     70627
+     5000 |     +0.0% |       0 |       0 |             0 |     69627
+     6000 |     +0.0% |       0 |       0 |             0 |     68627
+     7000 |     +0.0% |       0 |       0 |             0 |     67627
+     8000 |     +0.0% |       0 |       0 |             0 |     66627
+     9000 |     +0.0% |       0 |       0 |             0 |     65627
+    10000 |     +0.0% |       0 |       0 |             0 |     64627
+    11000 |     +0.0% |       0 |       0 |             0 |     63627
+    12000 |     +0.0% |       0 |       0 |             0 |     62627
+    13000 |     +0.0% |       0 |       0 |             0 |     61627
+    14000 |     +0.0% |       0 |       0 |             0 |     60627
+    15000 |     +0.0% |       0 |       0 |             0 |     59627
+    16000 |     +0.0% |       0 |       0 |             0 |     58627
+    17000 |     +0.0% |       0 |       0 |             0 |     57627
+    18000 |     +0.0% |       0 |       0 |             0 |     56627
+    19000 |     +0.0% |       0 |       0 |             0 |     55627
+    20000 |     +0.0% |       0 |       0 |             0 |     54627
+    21000 |     +0.0% |       0 |       0 |             0 |     53627
+    22000 |     +0.0% |       0 |       0 |             0 |     52627
+    23000 |     +0.0% |       0 |       0 |             0 |     51627
+    24000 |     +0.0% |       0 |       0 |             0 |     50627
+    25000 |     +0.0% |       0 |       0 |             0 |     49627
+    26000 |     +0.0% |       0 |       0 |             0 |     48627
+    27000 |     +0.0% |       0 |       0 |             0 |     47627
+    28000 |     +0.0% |       0 |       0 |             0 |     46627
+    29000 |     +0.0% |       0 |       0 |             0 |     45627
+    30000 |     +0.0% |       0 |       0 |             0 |     44627
+    31000 |     +0.0% |       0 |       0 |             0 |     43627
+    32000 |     +0.0% |       0 |       0 |             0 |     42627
+    33000 |     +0.0% |       0 |       0 |             0 |     41627
+    34000 |     +0.0% |       0 |       0 |             0 |     40627
+    35000 |     +0.0% |       0 |       0 |             0 |     39627
+    36000 |     +0.0% |       0 |       0 |             0 |     38627
+    37000 |     +0.0% |       0 |       0 |             0 |     37627
+    38000 |     +0.0% |       0 |       0 |             0 |     36627
+    39000 |     +0.0% |       0 |       0 |             0 |     35627
+    40000 |     +0.0% |       0 |       0 |             0 |     34627
+    41000 |     +0.0% |       0 |       0 |             0 |     33627
+    42000 |     +0.0% |       0 |       0 |             0 |     32627
+    43000 |     +0.0% |       0 |       0 |             0 |     31627
+    44000 |     +0.0% |       0 |       0 |             0 |     30627
+    45000 |     +0.0% |       0 |       0 |             0 |     29627
+    46000 |     +0.0% |       0 |       0 |             0 |     28627
+    47000 |     +0.0% |       0 |       0 |             0 |     27627
+    48000 |     +0.0% |       0 |       0 |             0 |     26627
+    49000 |     +0.0% |       0 |       0 |             0 |     25627
+    50000 |     +0.0% |       0 |       0 |             0 |     24627
+    51000 |     +0.0% |       0 |       0 |             0 |     23627
+    52000 |     +0.0% |       0 |       0 |             0 |     22627
+    53000 |     +0.0% |       0 |       0 |             0 |     21627
+    54000 |     +0.0% |       0 |       0 |             0 |     20627
+    55000 |     +0.0% |       0 |       0 |             0 |     19627
+    56000 |     +0.0% |       0 |       0 |             0 |     18627
+    57000 |     +0.0% |       0 |       0 |             0 |     17627
+    58000 |     +0.0% |       0 |       0 |             0 |     16627
+    59000 |     +0.0% |       0 |       0 |             0 |     15627
+    60000 |     +0.0% |       0 |       0 |             0 |     14627
+    61000 |     +0.0% |       0 |       0 |             0 |     13627
+    62000 |     +0.0% |       0 |       0 |             0 |     12627
+    63000 |     +0.0% |       0 |       0 |             0 |     11627
+    64000 |     +0.0% |       0 |       0 |             0 |     10627
+    65000 |     +0.0% |       0 |       0 |             0 |      9627
+    66000 |     +0.0% |       0 |       0 |             0 |      8627
+    67000 |     +0.0% |       0 |       0 |             0 |      7627
+    68000 |     +0.0% |       0 |       0 |             0 |      6627
+    69000 |     +0.0% |       0 |       0 |             0 |      5627
+    70000 |     +0.0% |       0 |       0 |             0 |      4627
+    71000 |     +0.0% |       0 |       0 |             0 |      3627
+    72000 |     +0.0% |       0 |       0 |             0 |      2627
+    73000 |     +0.0% |       0 |       0 |             0 |      1627
+    74000 |     +0.0% |       0 |       0 |             0 |       627
+    final |     +0.0% |       0 |       0 |             0 |         0
+---------------------------------------------------------------------
+Took 6 seconds: repair_design -verbose
+Floating nets: 
+Report metrics stage 3, resizer...
+
+==========================================================================
+resizer report_design_area
+--------------------------------------------------------------------------
+Design area 9877 um^2 46% utilization.
+Instance count before 75939, after 75939
+Pin count before 271694, after 271694
+write_db ./results/asap7/bankedwarp/base/3_4_place_resized.odb
+Elapsed time: 0:37.06[h:]min:sec. CPU time: user 49.19 sys 42.98 (248%). Peak memory: 711448KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+3_4_place_resized         .odb           37            694 b253d53fbe51c5ad2ec2
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 3_5_place_dp detail_place
+Running detail_place.tcl, stage 3_5_place_dp
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/3_4_place_resized.odb
+read_sdc ./results/asap7/bankedwarp/base/2_floorplan.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+detailed_placement
+[INFO DPL-0006] Core area: 21526.16 um^2, Instances area: 9877.48 um^2, Utilization: 45.9%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                   73491
+Diamond Move Success:          73491 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+Placement Analysis
+---------------------------------
+total displacement      14105.3 u
+average displacement        0.2 u
+max displacement            0.8 u
+original HPWL          369557.5 u
+legalized HPWL         381699.4 u
+delta HPWL                    3 %
+
+improve_placement -max_displacement "5 1"
+Detailed placement improvement.
+[INFO DPL-0401] Setting random seed to 1.
+[INFO DPL-0402] Setting maximum displacement 5 1 to 1350 270 units.
+[INFO DPL-0320] Collected 2704 fixed cells.
+[INFO DPL-0318] Collected 73491 single height cells.
+[INFO DPL-0321] Collected 0 wide cells.
+[INFO DPL-0322] Image (4050, 4050) - (150876, 150660)
+[INFO DPL-0310] Assigned 73491 cells into segments.  Movement in X-direction is 0.000000, movement in Y-direction is 0.000000.
+[INFO DPL-0313] Found 0 cells in wrong regions.
+[INFO DPL-0315] Found 0 row alignment problems.
+[INFO DPL-0314] Found 0 site alignment problems.
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+[INFO DPL-0312] Found 0 edge spacing violations and 0 padding violations.
+[INFO DPL-0303] Running algorithm for independent set matching.
+[INFO DPL-0300] Set matching objective is wirelength.
+[INFO DPL-0301] Pass   1 of matching; objective is 3.809761e+08.
+[INFO DPL-0302] End of matching; objective is 3.809560e+08, improvement is 0.01 percent.
+[INFO DPL-0303] Running algorithm for global swaps.
+[INFO DPL-0306] Pass   1 of global swaps; hpwl is 3.787772e+08.
+[INFO DPL-0307] End of global swaps; objective is 3.787772e+08, improvement is 0.57 percent.
+[INFO DPL-0303] Running algorithm for vertical swaps.
+[INFO DPL-0308] Pass   1 of vertical swaps; hpwl is 3.781206e+08.
+[INFO DPL-0309] End of vertical swaps; objective is 3.781206e+08, improvement is 0.17 percent.
+[INFO DPL-0303] Running algorithm for reordering.
+[INFO DPL-0304] Pass   1 of reordering; objective is 3.779105e+08.
+[INFO DPL-0305] End of reordering; objective is 3.779105e+08, improvement is 0.06 percent.
+[INFO DPL-0303] Running algorithm for random improvement.
+[INFO DPL-0324] Random improver is using random generator.
+[INFO DPL-0325] Random improver is using hpwl objective.
+[INFO DPL-0326] Random improver cost string is (a).
+[INFO DPL-0332] End of pass, Generator random called 1469820 times.
+[INFO DPL-0335] Generator random, Cumulative attempts 1469820, swaps 142366, moves 498681 since last reset.
+[INFO DPL-0333] End of pass, Objective hpwl, Initial cost 3.775872e+08, Scratch cost 3.757929e+08, Incremental cost 3.757929e+08, Mismatch? N
+[INFO DPL-0338] End of pass, Total cost is 3.757929e+08.
+[INFO DPL-0327] Pass   1 of random improver; improvement in cost is 0.48 percent.
+[INFO DPL-0328] End of random improver; improvement is 0.475197 percent.
+[INFO DPL-0380] Cell flipping.
+[INFO DPL-0382] Changed 0 cell orientations for row compatibility.
+[INFO DPL-0383] Performed 20908 cell flips.
+[INFO DPL-0384] End of flipping; objective is 3.718126e+08, improvement is 1.14 percent.
+[INFO DPL-0313] Found 0 cells in wrong regions.
+[INFO DPL-0315] Found 0 row alignment problems.
+[INFO DPL-0314] Found 0 site alignment problems.
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+[INFO DPL-0312] Found 0 edge spacing violations and 0 padding violations.
+Detailed Improvement Results
+------------------------------------------
+Original HPWL           381699.4 u (  193508.7,   188190.6)
+Final HPWL              371817.2 u (  187125.3,   184691.9)
+Delta HPWL                  -2.6 % (      -3.3,       -1.9)
+
+Took 12 seconds: improve_placement -max_displacement "5 1"
+optimize_mirroring
+[INFO DPL-0020] Mirrored 13838 instances
+[INFO DPL-0021] HPWL before          371817.2 u
+[INFO DPL-0022] HPWL after           371291.2 u
+[INFO DPL-0023] HPWL delta               -0.1 %
+[INFO FLW-0012] Placement violations .
+estimate_parasitics -placement
+Report metrics stage 3, detailed place...
+
+==========================================================================
+detailed place report_design_area
+--------------------------------------------------------------------------
+Design area 9877 um^2 46% utilization.
+write_db ./results/asap7/bankedwarp/base/3_5_place_dp.odb
+Elapsed time: 0:46.80[h:]min:sec. CPU time: user 58.34 sys 46.87 (224%). Peak memory: 844312KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+3_5_place_dp              .odb           46            824 27eeaece4f5795faba3b
+cp ./results/asap7/bankedwarp/base/3_5_place_dp.odb ./results/asap7/bankedwarp/base/3_place.odb
+cp ./results/asap7/bankedwarp/base/2_floorplan.sdc ./results/asap7/bankedwarp/base/3_place.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 4_1_cts cts
+Running cts.tcl, stage 4_1_cts
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/3_place.odb
+read_sdc ./results/asap7/bankedwarp/base/3_place.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+clock_tree_synthesis -sink_clustering_enable -repair_clock_nets
+[INFO CTS-0050] Root buffer is BUFx24_ASAP7_75t_R.
+[INFO CTS-0051] Sink buffer is BUFx24_ASAP7_75t_R.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUFx24_ASAP7_75t_R
+[INFO CTS-0049] Characterization buffer is BUFx24_ASAP7_75t_R.
+[INFO CTS-0007] Net "clk" found for clock "core_clock".
+[INFO CTS-0010]  Clock net "clk" has 9263 sinks.
+[INFO CTS-0008] TritonCTS found 1 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0201] 0 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 9263.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 25 and max clustering diameter of 69.
+[INFO CTS-0019]  Total number of sinks after clustering: 470.
+[INFO CTS-0024]  Normalized sink region: [(4.01439, 4.22529), (111.025, 110.297)].
+[INFO CTS-0025]     Width:  107.0105.
+[INFO CTS-0026]     Height: 106.0714.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 235
+    Sub-region size: 53.5052 X 106.0714
+[INFO CTS-0034]     Segment length (rounded): 26.
+ Level 2
+    Direction: Vertical
+    Sinks per sub-region: 118
+    Sub-region size: 53.5052 X 53.0357
+[INFO CTS-0034]     Segment length (rounded): 26.
+ Level 3
+    Direction: Horizontal
+    Sinks per sub-region: 59
+    Sub-region size: 26.7526 X 53.0357
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 4
+    Direction: Vertical
+    Sinks per sub-region: 30
+    Sub-region size: 26.7526 X 26.5178
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 5
+    Direction: Horizontal
+    Sinks per sub-region: 15
+    Sub-region size: 13.3763 X 26.5178
+[INFO CTS-0034]     Segment length (rounded): 6.
+ Level 6
+    Direction: Vertical
+    Sinks per sub-region: 8
+    Sub-region size: 13.3763 X 13.2589
+[INFO CTS-0034]     Segment length (rounded): 6.
+[INFO CTS-0032]  Stop criterion found. Max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 470.
+[INFO CTS-0018]     Created 557 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 6.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 6.
+[INFO CTS-0015]     Created 557 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 3:3, 4:5, 5:10, 6:5, 7:7, 8:17, 9:9, 10:8, 11:4, 12:2, 13:2, 14:2, 15:5, 16:13, 17:29, 18:56, 19:97, 20:86, 21:84, 22:46, 23:29, 24:9, 25:6..
+[INFO CTS-0017]     Max level of the clock tree: 6.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 9686
+[INFO CTS-0100]  Leaf buffers 470
+[INFO CTS-0101]  Average sink wire length 276.60 um
+[INFO CTS-0102]  Path depth 5 - 6
+[INFO CTS-0207]  Dummy loads inserted 423
+[INFO RSZ-0047] Found 1 long wires.
+[INFO RSZ-0048] Inserted 1 buffers in 1 nets.
+estimate_parasitics -placement
+detailed_placement
+[INFO DPL-0006] Core area: 21526.16 um^2, Instances area: 10191.11 um^2, Utilization: 47.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                   74472
+Diamond Move Success:          74472 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+Placement Analysis
+---------------------------------
+total displacement        940.5 u
+average displacement        0.0 u
+max displacement            1.0 u
+original HPWL          379957.0 u
+legalized HPWL         386236.9 u
+delta HPWL                    2 %
+
+estimate_parasitics -placement
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -verbose
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0046] Found 234 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% | -61.271 | -3625.042 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+       10 |       0 |      27 |            0 |    +0.0% | -60.008 | -3303.335 | warps[0].u_warp.instr_q[26]$_DFFE_PN0P_/D
+       20 |       0 |      56 |            0 |    +0.0% | -51.665 | -2436.075 | warps[0].u_warp.instr_q[4]$_DFFE_PN0P_/D
+       30 |       0 |      86 |            0 |    +0.1% | -36.231 | -1980.542 | warps[1].u_warp.instr_q[13]$_DFFE_PN0P_/D
+       40 |       0 |     116 |            0 |    +0.1% | -34.804 | -1626.214 | warps[1].u_warp.instr_q[28]$_DFFE_PN0P_/D
+       50 |       0 |     146 |            0 |    +0.1% | -29.357 | -1298.191 | warps[1].u_warp.instr_q[10]$_DFFE_PN0P_/D
+       60 |       0 |     174 |            0 |    +0.1% | -25.469 | -1038.750 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+       70 |       0 |     180 |            0 |    +0.1% | -25.469 | -979.079 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+       80 |       0 |     181 |            0 |    +0.1% | -25.469 | -966.574 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+       90 |       0 |     182 |            0 |    +0.1% | -25.469 | -889.893 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      100 |       0 |     183 |            0 |    +0.1% | -25.469 | -828.758 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      110 |       0 |     185 |            0 |    +0.1% | -25.469 | -734.500 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      120 |       0 |     186 |            0 |    +0.1% | -25.469 | -678.097 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      130 |       0 |     186 |            0 |    +0.1% | -25.469 | -678.097 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      140 |       0 |     188 |            0 |    +0.1% | -25.469 | -623.356 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      150 |       0 |     192 |            0 |    +0.1% | -25.469 | -559.528 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      160 |       0 |     194 |            0 |    +0.1% | -25.469 | -540.829 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      170 |       0 |     196 |            0 |    +0.1% | -25.469 | -521.876 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      180 |       0 |     197 |            0 |    +0.1% | -25.469 | -517.889 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      190 |       0 |     198 |            0 |    +0.1% | -25.469 | -500.479 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      200 |       0 |     200 |            0 |    +0.1% | -25.469 | -487.967 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      210 |       0 |     201 |            0 |    +0.1% | -25.469 | -486.069 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      220 |       0 |     201 |            0 |    +0.1% | -25.469 | -486.069 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      230 |       0 |     201 |            0 |    +0.1% | -25.469 | -486.069 | warps[0].u_warp.instr_q[7]$_DFFE_PN0P_/D
+      240 |       0 |     216 |            0 |    +0.2% | -24.866 | -359.787 | warps[0].u_warp.instr_q[26]$_DFFE_PN0P_/D
+      250 |       0 |     244 |            0 |    +0.2% | -16.826 | -125.500 | warps[0].u_warp.instr_q[14]$_DFFE_PN0P_/D
+      260 |       0 |     260 |            0 |    +0.2% |  -0.560 |  -0.560 | warps[0].u_warp.instr_q[15]$_DFFE_PN0P_/D
+    final |       0 |     261 |            0 |    +0.2% |   0.235 |   0.000 | banks[2].words[3][20]$_DFFE_PP_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0032] Inserted 261 hold buffers.
+Took 5 seconds: repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -verbose
+detailed_placement
+[INFO DPL-0006] Core area: 21526.16 um^2, Instances area: 10210.14 um^2, Utilization: 47.4%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                   74733
+Diamond Move Success:          74733 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+Placement Analysis
+---------------------------------
+total displacement        220.3 u
+average displacement        0.0 u
+max displacement            2.5 u
+original HPWL          386336.6 u
+legalized HPWL         386500.2 u
+delta HPWL                    0 %
+
+Report metrics stage 4, cts final...
+
+==========================================================================
+cts final report_design_area
+--------------------------------------------------------------------------
+Design area 10210 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/4_1_cts.odb
+write_sdc -no_timestamp ./results/asap7/bankedwarp/base/4_cts.sdc
+Elapsed time: 0:55.36[h:]min:sec. CPU time: user 666.28 sys 78.38 (1345%). Peak memory: 1162652KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+4_1_cts                   .odb           55           1135 538f0470ce7a7793f094
+cp ./results/asap7/bankedwarp/base/4_1_cts.odb ./results/asap7/bankedwarp/base/4_cts.odb
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 5_1_grt global_route
+Running global_route.tcl, stage 5_1_grt
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/4_cts.odb
+read_sdc ./results/asap7/bankedwarp/base/4_cts.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+pin_access
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     212
+Number of vias:       14
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+[WARNING DRT-0120] Large net net13382 has 113 pins which may impact routing performance. Consider optimization.
+
+Design:                   banked_warp_tile
+Die area:                 ( 0 0 ) ( 154882 154882 )
+Number of track patterns: 32
+Number of DEF vias:       0
+Number of components:     77181
+Number of terminals:      258
+Number of snets:          2
+Number of nets:           75446
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 296.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 1348036.
+[INFO DRT-0033] V1 shape region query size = 2400911.
+[INFO DRT-0033] M2 shape region query size = 85396.
+[INFO DRT-0033] V2 shape region query size = 45696.
+[INFO DRT-0033] M3 shape region query size = 45696.
+[INFO DRT-0033] V3 shape region query size = 30464.
+[INFO DRT-0033] M4 shape region query size = 30601.
+[INFO DRT-0033] V4 shape region query size = 30464.
+[INFO DRT-0033] M5 shape region query size = 16947.
+[INFO DRT-0033] V5 shape region query size = 3080.
+[INFO DRT-0033] M6 shape region query size = 1650.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1741 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0081]   Complete 296 unique inst patterns.
+[INFO DRT-0082]   Complete 10000 groups.
+[INFO DRT-0082]   Complete 20000 groups.
+[INFO DRT-0082]   Complete 30000 groups.
+[INFO DRT-0082]   Complete 40000 groups.
+[INFO DRT-0082]   Complete 50000 groups.
+[INFO DRT-0084]   Complete 54003 groups.
+#scanned instances     = 77181
+#unique  instances     = 296
+#stdCellGenAp          = 8674
+#stdCellValidPlanarAp  = 86
+#stdCellValidViaAp     = 6994
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 265516
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:11:18, elapsed time = 00:00:15, memory = 607.94 (MB), peak = 631.47 (MB)
+Took 17 seconds: pin_access
+global_route -congestion_report_file ./reports/asap7/bankedwarp/base/congestion.rpt -congestion_iterations 30 -congestion_report_iter_step 5 -verbose -resistance_aware
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M7
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0390  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M5      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M6      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M7      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0003] Macros: 0
+[INFO GRT-0004] Blockages: 52506
+[INFO GRT-0019] Found 559 clock nets.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 113
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal     850146        611555          28.06%
+M3         Vertical      1116480        829933          25.67%
+M4         Horizontal     855246        635059          25.75%
+M5         Vertical       826742        613107          25.84%
+M6         Horizontal     578870        390769          32.49%
+M7         Vertical       653400        440370          32.60%
+---------------------------------------------------------------
+
+[INFO GRT-0197] Via related to pin nodes: 542211
+[INFO GRT-0198] Via related Steiner nodes: 25304
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 738393
+[INFO GRT-0112] Final usage 3D: 3133559
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Overflow
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2              611555        299906           49.04%             0 /  0 /  0
+M3              829933        383167           46.17%             0 /  0 /  0
+M4              635059        154251           24.29%             0 /  0 /  0
+M5              613107         54767            8.93%             0 /  0 /  0
+M6              390769         17607            4.51%             0 /  0 /  0
+M7              440370          8682            1.97%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total          3520793        918380           26.08%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 674992 um
+[INFO GRT-0014] Routed nets: 74960
+[INFO GRT-0303] Global routing runtime = 00:00:43
+Took 43 seconds: global_route -congestion_report_file ./reports/asap7/bankedwarp/base/congestion.rpt -congestion_iterations 30 -congestion_report_iter_step 5 -verbose -resistance_aware
+estimate_parasitics -global_routing
+Perform buffer insertion and gate resizing...
+repair_design -verbose
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     75869
+     1000 |     +0.0% |       0 |       0 |             0 |     74869
+     2000 |     +0.0% |       0 |       0 |             0 |     73869
+     3000 |     +0.0% |       0 |       0 |             0 |     72869
+     4000 |     +0.0% |       0 |       0 |             0 |     71869
+     5000 |     +0.0% |       0 |       0 |             0 |     70869
+     6000 |     +0.0% |       0 |       0 |             0 |     69869
+     7000 |     +0.0% |       0 |       0 |             0 |     68869
+     8000 |     +0.0% |       0 |       0 |             0 |     67869
+     9000 |     +0.0% |       0 |       0 |             0 |     66869
+    10000 |     +0.0% |       0 |       0 |             0 |     65869
+    11000 |     +0.0% |       0 |       0 |             0 |     64869
+    12000 |     +0.0% |       0 |       0 |             0 |     63869
+    13000 |     +0.0% |       0 |       0 |             0 |     62869
+    14000 |     +0.0% |       0 |       0 |             0 |     61869
+    15000 |     +0.0% |       0 |       0 |             0 |     60869
+    16000 |     +0.0% |       0 |       0 |             0 |     59869
+    17000 |     +0.0% |       0 |       0 |             0 |     58869
+    18000 |     +0.0% |       0 |       0 |             0 |     57869
+    19000 |     +0.0% |       0 |       0 |             0 |     56869
+    20000 |     +0.0% |       0 |       0 |             0 |     55869
+    21000 |     +0.0% |       0 |       1 |             1 |     54869
+    22000 |     +0.0% |       0 |       1 |             1 |     53869
+    23000 |     +0.0% |       0 |       1 |             1 |     52869
+    24000 |     +0.0% |       0 |       1 |             1 |     51869
+    25000 |     +0.0% |       0 |       1 |             1 |     50869
+[WARNING RSZ-0104] Net _068563_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068560_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068559_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068557_ only has one pin. Check if it is intended to be dangling.
+    26000 |     +0.0% |       0 |       1 |             1 |     49869
+[WARNING RSZ-0104] Net _068734_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068731_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068730_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068728_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068394_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068393_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068392_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068391_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068389_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068378_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068377_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068372_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068564_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068562_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068561_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068558_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068758_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068757_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068756_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068755_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068754_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068752_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068735_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068733_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068732_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068729_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068721_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068718_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068717_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068715_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068451_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068450_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068447_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068446_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068445_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068444_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068396_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068395_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068390_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068376_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068375_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068374_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068373_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068371_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068340_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068337_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068336_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068334_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068759_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068753_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068722_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068720_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068719_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068716_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068449_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068448_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068341_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068339_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068338_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068335_ only has one pin. Check if it is intended to be dangling.
+    27000 |     +0.0% |       0 |       1 |             1 |     48869
+    28000 |     +0.0% |       0 |       1 |             1 |     47869
+    29000 |     +0.0% |       0 |       1 |             1 |     46869
+[WARNING RSZ-0104] Net _068556_ only has one pin. Check if it is intended to be dangling.
+    30000 |     +0.0% |       0 |       1 |             1 |     45869
+[WARNING RSZ-0104] Net _068775_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068742_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068725_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068695_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068681_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068675_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068638_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068626_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068622_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068616_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068614_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068602_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068598_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068594_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068592_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068590_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068574_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068555_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068459_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068456_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068432_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068430_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068428_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068385_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068366_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068365_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068364_ only has one pin. Check if it is intended to be dangling.
+    31000 |     +0.0% |       0 |       1 |             1 |     44869
+[WARNING RSZ-0104] Net _068818_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068816_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068814_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068810_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068800_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068795_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068777_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068774_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068771_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068770_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068765_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068761_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068749_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068746_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068745_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068744_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068741_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068740_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068727_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068724_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068714_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068709_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068699_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068697_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068694_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068693_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068691_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068689_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068680_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068671_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068667_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068665_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068663_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068655_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068649_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068643_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068640_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068636_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068635_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068632_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068630_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068625_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068624_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068621_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068620_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068618_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068615_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068613_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068606_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068604_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068601_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068597_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068593_ only has one pin. Check if it is intended to be dangling.
+    32000 |     +0.0% |       0 |       1 |             1 |     43869
+[WARNING RSZ-0104] Net _068591_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068589_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068588_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068586_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068580_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068578_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068573_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068572_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068566_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068544_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068540_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068510_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068508_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068500_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068498_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068492_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068480_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068474_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068472_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068461_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068455_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068440_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068438_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068434_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068433_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068431_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068429_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068427_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068423_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068422_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068420_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068417_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068416_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068412_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068402_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068401_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068386_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068384_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068380_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068379_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068361_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068359_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068356_ only has one pin. Check if it is intended to be dangling.
+    33000 |     +0.0% |       0 |       1 |             1 |     42869
+    34000 |     +0.0% |       0 |       1 |             1 |     41869
+[WARNING RSZ-0104] Net _068819_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068817_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068815_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068813_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068812_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068811_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068809_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068808_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068807_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068804_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068799_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068792_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068791_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068788_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068787_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068786_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068785_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068784_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068781_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068779_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068778_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068776_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068767_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068764_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068763_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068760_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068751_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068748_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068747_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068743_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068739_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068738_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068737_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068736_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068726_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068723_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068713_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068711_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068710_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068708_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068707_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068703_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068702_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068700_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068698_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068696_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068692_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068690_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068688_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068687_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068685_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068684_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068683_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068679_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068677_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068676_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068674_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068673_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068672_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068670_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068669_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068668_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068666_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068664_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068662_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068661_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068659_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068658_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068657_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068654_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068653_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068652_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068651_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068650_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068648_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068647_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068646_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068639_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068637_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068634_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068631_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068629_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068628_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068623_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068619_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068617_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068605_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068603_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068600_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068587_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068585_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068584_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068583_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068582_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068581_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068579_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068577_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068576_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068575_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068571_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068568_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068565_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068554_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068550_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068548_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068547_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068546_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068543_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068539_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068538_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068536_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068532_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068528_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068524_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068522_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068514_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068506_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068499_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068497_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068496_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068495_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068494_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068493_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068491_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068490_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068489_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068488_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068487_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068486_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068485_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068484_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068483_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068479_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068478_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068476_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068473_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068471_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068468_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068462_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068460_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068457_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068454_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068452_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068443_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068439_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068437_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068435_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068426_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068425_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068424_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068421_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068419_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068418_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068414_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068413_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068411_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068410_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068409_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068408_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068407_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068406_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068405_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068404_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068403_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068400_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068399_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068388_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068387_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068383_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068382_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068381_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068363_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068360_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068358_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068357_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068355_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068354_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068353_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068350_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068349_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068348_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068347_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068346_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068344_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068343_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068342_ only has one pin. Check if it is intended to be dangling.
+    35000 |     +0.0% |       0 |       1 |             1 |     40869
+    36000 |     +0.0% |       0 |       1 |             1 |     39869
+[WARNING RSZ-0104] Net _068803_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068802_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068801_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068798_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068794_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068790_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068789_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068783_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068780_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068773_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068769_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068768_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068766_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068750_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068712_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068706_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068705_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068701_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068686_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068682_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068678_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068660_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068656_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068645_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068644_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068642_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068641_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068633_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068627_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068612_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068611_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068610_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068609_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068608_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068607_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068599_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068596_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068570_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068569_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068567_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068553_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068552_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068551_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068549_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068545_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068542_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068537_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068535_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068534_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068533_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068531_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068530_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068527_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068526_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068523_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068521_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068520_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068518_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068516_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068513_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068512_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068511_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068509_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068507_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068505_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068504_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068503_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068502_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068482_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068481_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068477_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068475_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068470_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068469_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068467_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068458_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068453_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068442_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068441_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068436_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068415_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068362_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068352_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068351_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068345_ only has one pin. Check if it is intended to be dangling.
+    37000 |     +0.0% |       0 |       1 |             1 |     38869
+    38000 |     +0.0% |       0 |       1 |             1 |     37869
+[WARNING RSZ-0104] Net _068793_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068782_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068772_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068762_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068704_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068595_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068541_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068529_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068525_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068519_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068517_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068515_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068501_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068398_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068397_ only has one pin. Check if it is intended to be dangling.
+    39000 |     +0.0% |       0 |       1 |             1 |     36869
+    40000 |     +0.0% |       0 |       1 |             1 |     35869
+    41000 |     +0.0% |       0 |       1 |             1 |     34869
+    42000 |     +0.0% |       0 |       1 |             1 |     33869
+    43000 |     +0.0% |       0 |       1 |             1 |     32869
+    44000 |     +0.0% |       0 |       1 |             1 |     31869
+    45000 |     +0.0% |       0 |       1 |             1 |     30869
+    46000 |     +0.0% |       0 |       1 |             1 |     29869
+    47000 |     +0.0% |       0 |       1 |             1 |     28869
+    48000 |     +0.0% |       0 |       1 |             1 |     27869
+    49000 |     +0.0% |       0 |       1 |             1 |     26869
+    50000 |     +0.0% |       0 |       1 |             1 |     25869
+    51000 |     +0.0% |       0 |       1 |             1 |     24869
+    52000 |     +0.0% |       0 |       1 |             1 |     23869
+    53000 |     +0.0% |       0 |       1 |             1 |     22869
+    54000 |     +0.0% |       0 |       1 |             1 |     21869
+[WARNING RSZ-0104] Net _068806_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068805_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068797_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068796_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068466_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068465_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068464_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068463_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068370_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068369_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068368_ only has one pin. Check if it is intended to be dangling.
+[WARNING RSZ-0104] Net _068367_ only has one pin. Check if it is intended to be dangling.
+    55000 |     +0.0% |       0 |       1 |             1 |     20869
+    56000 |     +0.0% |       0 |       1 |             1 |     19869
+    57000 |     +0.0% |       0 |       1 |             1 |     18869
+    58000 |     +0.0% |       0 |       1 |             1 |     17869
+    59000 |     +0.0% |       0 |       1 |             1 |     16869
+    60000 |     +0.0% |       0 |       1 |             1 |     15869
+    61000 |     +0.0% |       0 |       1 |             1 |     14869
+    62000 |     +0.0% |       0 |       1 |             1 |     13869
+    63000 |     +0.0% |       0 |       1 |             1 |     12869
+    64000 |     +0.0% |       0 |       1 |             1 |     11869
+    65000 |     +0.0% |       0 |       1 |             1 |     10869
+    66000 |     +0.0% |       0 |       1 |             1 |      9869
+    67000 |     +0.0% |       0 |       1 |             1 |      8869
+    68000 |     +0.0% |       0 |       1 |             1 |      7869
+    69000 |     +0.0% |       0 |       1 |             1 |      6869
+    70000 |     +0.0% |       0 |       1 |             1 |      5869
+    71000 |     +0.0% |       0 |       1 |             1 |      4869
+    72000 |     +0.0% |       0 |       1 |             1 |      3869
+    73000 |     +0.0% |       0 |       1 |             1 |      2869
+    74000 |     +0.0% |       0 |       1 |             1 |      1869
+    75000 |     +0.0% |       0 |       1 |             1 |       869
+    final |     +0.0% |       0 |       1 |             1 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0036] Found 1 capacitance violations.
+[INFO RSZ-0038] Inserted 1 buffers in 1 nets.
+Took 15 seconds: repair_design -verbose
+global_route -start_incremental
+detailed_placement
+[INFO DPL-0006] Core area: 21526.16 um^2, Instances area: 10210.40 um^2, Utilization: 47.4%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                   74734
+Diamond Move Success:          74734 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+Placement Analysis
+---------------------------------
+total displacement          0.3 u
+average displacement        0.0 u
+max displacement            0.2 u
+original HPWL          386503.7 u
+legalized HPWL         386503.7 u
+delta HPWL                    0 %
+
+global_route -end_incremental -resistance_aware -congestion_report_file ./reports/asap7/bankedwarp/base/congestion_post_repair_design.rpt
+Repair setup and hold violations...
+estimate_parasitics -global_routing
+repair_timing -setup_margin 0 -hold_margin 0 -repair_tns 100 -verbose
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0033] No hold violations found.
+global_route -start_incremental
+detailed_placement
+[INFO DPL-0006] Core area: 21526.16 um^2, Instances area: 10210.40 um^2, Utilization: 47.4%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                   74734
+Diamond Move Success:          74734 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+Placement Analysis
+---------------------------------
+total displacement          0.0 u
+average displacement        0.0 u
+max displacement            0.0 u
+original HPWL          386503.7 u
+legalized HPWL         386503.7 u
+delta HPWL                    0 %
+
+global_route -end_incremental -resistance_aware -congestion_report_file ./reports/asap7/bankedwarp/base/congestion_post_repair_timing.rpt
+global_route -start_incremental
+global_route -end_incremental -resistance_aware -congestion_report_file ./reports/asap7/bankedwarp/base/congestion_post_recover_power.rpt
+Repair antennas...
+[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+Estimate parasitics...
+estimate_parasitics -global_routing
+Report metrics stage 5, global route...
+
+==========================================================================
+global route report_design_area
+--------------------------------------------------------------------------
+Design area 10210 um^2 47% utilization.
+[INFO FLW-0007] clock core_clock period 2000.000000
+[INFO FLW-0008] Clock core_clock period 1638.435
+[INFO FLW-0009] Clock core_clock slack 275.331
+[INFO FLW-0011] Path endpoint path count 18531
+write_db ./results/asap7/bankedwarp/base/5_1_grt.odb
+write_sdc -no_timestamp ./results/asap7/bankedwarp/base/5_1_grt.sdc
+Elapsed time: 2:16.03[h:]min:sec. CPU time: user 1902.94 sys 193.11 (1540%). Peak memory: 2301800KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+5_1_grt                   .odb          136           2247 94bde5a3cf708ee52b31
+5_1_grt                   .sdc                             8143e1334ca0d3158a2d
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 5_2_route detail_route
+Running detail_route.tcl, stage 5_2_route
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/5_1_grt.odb
+read_sdc ./results/asap7/bankedwarp/base/5_1_grt.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+detailed_route -output_drc ./reports/asap7/bankedwarp/base/5_route_drc.rpt -output_maze ./results/asap7/bankedwarp/base/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     212
+Number of vias:       14
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+[WARNING DRT-0120] Large net net13382 has 113 pins which may impact routing performance. Consider optimization.
+
+Design:                   banked_warp_tile
+Die area:                 ( 0 0 ) ( 154882 154882 )
+Number of track patterns: 32
+Number of DEF vias:       0
+Number of components:     77182
+Number of terminals:      258
+Number of snets:          2
+Number of nets:           75447
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 297.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 1348047.
+[INFO DRT-0033] V1 shape region query size = 2400911.
+[INFO DRT-0033] M2 shape region query size = 85396.
+[INFO DRT-0033] V2 shape region query size = 45696.
+[INFO DRT-0033] M3 shape region query size = 45696.
+[INFO DRT-0033] V3 shape region query size = 30464.
+[INFO DRT-0033] M4 shape region query size = 30601.
+[INFO DRT-0033] V4 shape region query size = 30464.
+[INFO DRT-0033] M5 shape region query size = 16947.
+[INFO DRT-0033] V5 shape region query size = 3080.
+[INFO DRT-0033] M6 shape region query size = 1650.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0078]   Complete 1745 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0081]   Complete 297 unique inst patterns.
+[INFO DRT-0082]   Complete 10000 groups.
+[INFO DRT-0082]   Complete 20000 groups.
+[INFO DRT-0082]   Complete 30000 groups.
+[INFO DRT-0082]   Complete 40000 groups.
+[INFO DRT-0082]   Complete 50000 groups.
+[INFO DRT-0084]   Complete 54001 groups.
+#scanned instances     = 77182
+#unique  instances     = 297
+#stdCellGenAp          = 8720
+#stdCellValidPlanarAp  = 86
+#stdCellValidViaAp     = 7040
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 265518
+#instTermValidViaApCnt = 0
+#macroGenAp            = 0
+#macroValidPlanarAp    = 0
+#macroValidViaAp       = 0
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:11:22, elapsed time = 00:00:15, memory = 1035.64 (MB), peak = 1062.51 (MB)
+[INFO DRT-0156] guideIn read 100000 guides.
+[INFO DRT-0156] guideIn read 200000 guides.
+[INFO DRT-0156] guideIn read 300000 guides.
+[INFO DRT-0156] guideIn read 400000 guides.
+[INFO DRT-0156] guideIn read 500000 guides.
+[INFO DRT-0156] guideIn read 600000 guides.
+[INFO DRT-0156] guideIn read 700000 guides.
+[INFO DRT-0156] guideIn read 800000 guides.
+
+[INFO DRT-0157] Number of guides:     804661
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 271 STEP 570 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 271 STEP 570 ;
+[INFO DRT-0026]   Complete 100000 origin guides.
+[INFO DRT-0026]   Complete 200000 origin guides.
+[INFO DRT-0026]   Complete 300000 origin guides.
+[INFO DRT-0026]   Complete 400000 origin guides.
+[INFO DRT-0026]   Complete 500000 origin guides.
+[INFO DRT-0026]   Complete 600000 origin guides.
+[INFO DRT-0026]   Complete 700000 origin guides.
+[INFO DRT-0026]   Complete 800000 origin guides.
+[INFO DRT-0028]   Complete Active.
+[INFO DRT-0028]   Complete V0.
+[INFO DRT-0028]   Complete M1.
+[INFO DRT-0028]   Complete V1.
+[INFO DRT-0028]   Complete M2.
+[INFO DRT-0028]   Complete V2.
+[INFO DRT-0028]   Complete M3.
+[INFO DRT-0028]   Complete V3.
+[INFO DRT-0028]   Complete M4.
+[INFO DRT-0028]   Complete V4.
+[INFO DRT-0028]   Complete M5.
+[INFO DRT-0028]   Complete V5.
+[INFO DRT-0028]   Complete M6.
+[INFO DRT-0028]   Complete V6.
+[INFO DRT-0028]   Complete M7.
+[INFO DRT-0028]   Complete V7.
+[INFO DRT-0028]   Complete M8.
+[INFO DRT-0028]   Complete V8.
+[INFO DRT-0028]   Complete M9.
+[INFO DRT-0028]   Complete V9.
+[INFO DRT-0028]   Complete Pad.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete Active (guide).
+[INFO DRT-0035]   Complete V0 (guide).
+[INFO DRT-0035]   Complete M1 (guide).
+[INFO DRT-0035]   Complete V1 (guide).
+[INFO DRT-0035]   Complete M2 (guide).
+[INFO DRT-0035]   Complete V2 (guide).
+[INFO DRT-0035]   Complete M3 (guide).
+[INFO DRT-0035]   Complete V3 (guide).
+[INFO DRT-0035]   Complete M4 (guide).
+[INFO DRT-0035]   Complete V4 (guide).
+[INFO DRT-0035]   Complete M5 (guide).
+[INFO DRT-0035]   Complete V5 (guide).
+[INFO DRT-0035]   Complete M6 (guide).
+[INFO DRT-0035]   Complete V6 (guide).
+[INFO DRT-0035]   Complete M7 (guide).
+[INFO DRT-0035]   Complete V7 (guide).
+[INFO DRT-0035]   Complete M8 (guide).
+[INFO DRT-0035]   Complete V8 (guide).
+[INFO DRT-0035]   Complete M9 (guide).
+[INFO DRT-0035]   Complete V9 (guide).
+[INFO DRT-0035]   Complete Pad (guide).
+[INFO DRT-0036] Active guide region query size = 0.
+[INFO DRT-0036] V0 guide region query size = 0.
+[INFO DRT-0036] M1 guide region query size = 229268.
+[INFO DRT-0036] V1 guide region query size = 0.
+[INFO DRT-0036] M2 guide region query size = 229328.
+[INFO DRT-0036] V2 guide region query size = 0.
+[INFO DRT-0036] M3 guide region query size = 135148.
+[INFO DRT-0036] V3 guide region query size = 0.
+[INFO DRT-0036] M4 guide region query size = 25142.
+[INFO DRT-0036] V4 guide region query size = 0.
+[INFO DRT-0036] M5 guide region query size = 11810.
+[INFO DRT-0036] V5 guide region query size = 0.
+[INFO DRT-0036] M6 guide region query size = 6739.
+[INFO DRT-0036] V6 guide region query size = 0.
+[INFO DRT-0036] M7 guide region query size = 2605.
+[INFO DRT-0036] V7 guide region query size = 0.
+[INFO DRT-0036] M8 guide region query size = 0.
+[INFO DRT-0036] V8 guide region query size = 0.
+[INFO DRT-0036] M9 guide region query size = 0.
+[INFO DRT-0036] V9 guide region query size = 0.
+[INFO DRT-0036] Pad guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:00, memory = 1299.64 (MB), peak = 1281.09 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 378831 vertical wires in 6 frboxes and 261209 horizontal wires in 6 frboxes.
+[INFO DRT-0186] Done with 45168 vertical wires in 6 frboxes and 72761 horizontal wires in 6 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:30, elapsed time = 00:00:07, memory = 2728.97 (MB), peak = 2769.88 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 2792.62 (MB), peak = 2774.84 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:08, memory = 19048.75 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:17, memory = 24941.44 (MB).
+    Completing 30% with 5639 violations.
+    elapsed time = 00:00:29, memory = 26854.50 (MB).
+    Completing 40% with 5639 violations.
+    elapsed time = 00:00:40, memory = 27392.09 (MB).
+    Completing 50% with 5639 violations.
+    elapsed time = 00:00:48, memory = 21895.67 (MB).
+    Completing 60% with 11636 violations.
+    elapsed time = 00:01:09, memory = 30320.70 (MB).
+    Completing 70% with 11636 violations.
+    elapsed time = 00:01:21, memory = 32869.68 (MB).
+    Completing 80% with 16642 violations.
+    elapsed time = 00:01:41, memory = 35980.39 (MB).
+    Completing 90% with 16642 violations.
+    elapsed time = 00:01:55, memory = 36175.92 (MB).
+    Completing 100% with 21418 violations.
+    elapsed time = 00:02:12, memory = 24187.36 (MB).
+[INFO DRT-0199]   Number of violations = 28192.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     M6     V6     M7
+CutSpcTbl            0      0      0      0    219      0     71      0     25      0     23      0
+EOL                  0   1997      0    383      0    155      0      4      0      1      0      0
+Metal Spacing      684    650      0   1359      0     94      0     27      0     54      0      1
+Recheck              2   2852      0   2163      0    987      0    491      0    240      0     39
+Short                3   2349     46    527     19    152     21     63     18    123      4      0
+eolKeepOut           0  10365      0   1293      0    661      0     21      0      6      0      0
+[INFO DRT-0267] cpu time = 01:16:08, elapsed time = 00:02:14, memory = 24128.56 (MB), peak = 37564.09 (MB)
+Total wire length = 547807 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 145265 um.
+Total wire length on LAYER M3 = 233590 um.
+Total wire length on LAYER M4 = 124654 um.
+Total wire length on LAYER M5 = 32363 um.
+Total wire length on LAYER M6 = 8260 um.
+Total wire length on LAYER M7 = 3671 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 995113.
+Up-via summary (total 995113):
+
+-----------------
+ Active         0
+     M1    256766
+     M2    561711
+     M3    141281
+     M4     26101
+     M5      6288
+     M6      2966
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       995113
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 28192 violations.
+    elapsed time = 00:00:08, memory = 39199.64 (MB).
+    Completing 20% with 28192 violations.
+    elapsed time = 00:00:19, memory = 39058.57 (MB).
+    Completing 30% with 21295 violations.
+    elapsed time = 00:00:33, memory = 39742.98 (MB).
+    Completing 40% with 21295 violations.
+    elapsed time = 00:00:43, memory = 40469.75 (MB).
+    Completing 50% with 21295 violations.
+    elapsed time = 00:00:52, memory = 29762.30 (MB).
+    Completing 60% with 15580 violations.
+    elapsed time = 00:01:10, memory = 40120.01 (MB).
+    Completing 70% with 15580 violations.
+    elapsed time = 00:01:20, memory = 40690.89 (MB).
+    Completing 80% with 9087 violations.
+    elapsed time = 00:01:37, memory = 40025.55 (MB).
+    Completing 90% with 9087 violations.
+    elapsed time = 00:01:49, memory = 41335.84 (MB).
+    Completing 100% with 3975 violations.
+    elapsed time = 00:02:07, memory = 26171.10 (MB).
+[INFO DRT-0199]   Number of violations = 4124.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     V5     M6     V6     M7
+Corner Spacing       0      1      0      0      0      0      0      0      0      0      0
+CutSpcTbl            0      0      0      0     67      0     17      2      0     11      0
+EOL                  0    392      0     65      0     38      0      0      0      0      0
+Metal Spacing      343     73      0    578      0     23      0      0      1      0      1
+Recheck              0     67      0     72      0     10      0      0      0      0      0
+Short                1    191      3    156      0     34      0      0      0      0      0
+eolKeepOut           0   1608      0    211      0    159      0      0      0      0      0
+[INFO DRT-0267] cpu time = 01:24:34, elapsed time = 00:02:09, memory = 26008.31 (MB), peak = 41815.47 (MB)
+Total wire length = 544553 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 142322 um.
+Total wire length on LAYER M3 = 232911 um.
+Total wire length on LAYER M4 = 126216 um.
+Total wire length on LAYER M5 = 31956 um.
+Total wire length on LAYER M6 = 7901 um.
+Total wire length on LAYER M7 = 3244 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 949631.
+Up-via summary (total 949631):
+
+-----------------
+ Active         0
+     M1    256703
+     M2    529976
+     M3    132984
+     M4     23008
+     M5      4962
+     M6      1998
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       949631
+
+
+[INFO DRT-0195] Start 2nd optimization iteration.
+    Completing 10% with 4124 violations.
+    elapsed time = 00:00:06, memory = 40925.77 (MB).
+    Completing 20% with 4124 violations.
+    elapsed time = 00:00:16, memory = 41062.78 (MB).
+    Completing 30% with 3923 violations.
+    elapsed time = 00:00:26, memory = 25872.42 (MB).
+    Completing 40% with 3923 violations.
+    elapsed time = 00:00:38, memory = 41682.68 (MB).
+    Completing 50% with 3923 violations.
+    elapsed time = 00:00:47, memory = 25830.86 (MB).
+    Completing 60% with 3553 violations.
+    elapsed time = 00:01:01, memory = 40443.30 (MB).
+    Completing 70% with 3553 violations.
+    elapsed time = 00:01:11, memory = 40510.04 (MB).
+    Completing 80% with 3216 violations.
+    elapsed time = 00:01:25, memory = 40670.92 (MB).
+    Completing 90% with 3216 violations.
+    elapsed time = 00:01:34, memory = 41205.95 (MB).
+    Completing 100% with 2983 violations.
+    elapsed time = 00:01:50, memory = 25816.72 (MB).
+[INFO DRT-0199]   Number of violations = 3051.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V6
+CutSpcTbl            0      0      0      0     43      0     14      0      6
+EOL                  0    306      0     41      0     18      0      0      0
+Metal Spacing      282     51      0    413      0     12      0      0      0
+Recheck              0     38      0     30      0      3      0      0      0
+Short                1    152      3    125      0     13      1      2      0
+eolKeepOut           0   1260      0    141      0     90      0      6      0
+[INFO DRT-0267] cpu time = 01:02:44, elapsed time = 00:01:52, memory = 25682.11 (MB), peak = 42187.21 (MB)
+Total wire length = 543660 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 142734 um.
+Total wire length on LAYER M3 = 232970 um.
+Total wire length on LAYER M4 = 125148 um.
+Total wire length on LAYER M5 = 31769 um.
+Total wire length on LAYER M6 = 7935 um.
+Total wire length on LAYER M7 = 3101 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938296.
+Up-via summary (total 938296):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    522604
+     M3    129927
+     M4     22614
+     M5      4686
+     M6      1763
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938296
+
+
+[INFO DRT-0195] Start 3rd optimization iteration.
+    Completing 10% with 3051 violations.
+    elapsed time = 00:00:02, memory = 39022.71 (MB).
+    Completing 20% with 3051 violations.
+    elapsed time = 00:00:07, memory = 40719.63 (MB).
+    Completing 30% with 2290 violations.
+    elapsed time = 00:00:16, memory = 25613.22 (MB).
+    Completing 40% with 2290 violations.
+    elapsed time = 00:00:20, memory = 41328.31 (MB).
+    Completing 50% with 2290 violations.
+    elapsed time = 00:00:24, memory = 30156.53 (MB).
+    Completing 60% with 1503 violations.
+    elapsed time = 00:00:35, memory = 40555.94 (MB).
+    Completing 70% with 1503 violations.
+    elapsed time = 00:00:38, memory = 40272.38 (MB).
+    Completing 80% with 763 violations.
+    elapsed time = 00:00:47, memory = 25561.30 (MB).
+    Completing 90% with 763 violations.
+    elapsed time = 00:00:50, memory = 41180.10 (MB).
+    Completing 100% with 76 violations.
+    elapsed time = 00:00:59, memory = 25561.30 (MB).
+[INFO DRT-0199]   Number of violations = 76.
+Viol/Layer          M1     M2     M3     M4
+EOL                  0      4      1      1
+Metal Spacing        6      7      9      0
+Short                0      7      4      1
+eolKeepOut           0     30      3      3
+[INFO DRT-0267] cpu time = 00:26:22, elapsed time = 00:01:00, memory = 25300.04 (MB), peak = 42187.21 (MB)
+Total wire length = 543757 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140838 um.
+Total wire length on LAYER M3 = 232399 um.
+Total wire length on LAYER M4 = 126991 um.
+Total wire length on LAYER M5 = 32442 um.
+Total wire length on LAYER M6 = 8045 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938286.
+Up-via summary (total 938286):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519197
+     M3    132526
+     M4     23398
+     M5      4768
+     M6      1695
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938286
+
+
+[INFO DRT-0195] Start 4th guides tiles iteration.
+    Completing 10% with 76 violations.
+    elapsed time = 00:00:00, memory = 28655.94 (MB).
+    Completing 20% with 76 violations.
+    elapsed time = 00:00:00, memory = 27894.77 (MB).
+    Completing 30% with 76 violations.
+    elapsed time = 00:00:01, memory = 26874.55 (MB).
+    Completing 40% with 76 violations.
+    elapsed time = 00:00:01, memory = 25666.95 (MB).
+    Completing 50% with 36 violations.
+    elapsed time = 00:00:02, memory = 25300.04 (MB).
+    Completing 60% with 36 violations.
+    elapsed time = 00:00:03, memory = 25575.02 (MB).
+    Completing 70% with 31 violations.
+    elapsed time = 00:00:03, memory = 25300.04 (MB).
+    Completing 80% with 28 violations.
+    elapsed time = 00:00:04, memory = 25300.04 (MB).
+    Completing 90% with 26 violations.
+    elapsed time = 00:00:06, memory = 25300.04 (MB).
+    Completing 100% with 19 violations.
+    elapsed time = 00:00:08, memory = 25300.04 (MB).
+[INFO DRT-0199]   Number of violations = 19.
+Viol/Layer          M1     M2     M3
+EOL                  0      1      1
+Metal Spacing        5      0      3
+eolKeepOut           0      6      3
+[INFO DRT-0267] cpu time = 00:00:36, elapsed time = 00:00:08, memory = 25300.04 (MB), peak = 42187.21 (MB)
+Total wire length = 543760 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140823 um.
+Total wire length on LAYER M3 = 232378 um.
+Total wire length on LAYER M4 = 127004 um.
+Total wire length on LAYER M5 = 32462 um.
+Total wire length on LAYER M6 = 8050 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938335.
+Up-via summary (total 938335):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519176
+     M3    132570
+     M4     23418
+     M5      4774
+     M6      1695
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938335
+
+
+[INFO DRT-0195] Start 5th guides tiles iteration.
+    Completing 10% with 19 violations.
+    elapsed time = 00:00:00, memory = 25592.45 (MB).
+    Completing 30% with 19 violations.
+    elapsed time = 00:00:00, memory = 25454.30 (MB).
+    Completing 50% with 19 violations.
+    elapsed time = 00:00:00, memory = 25300.04 (MB).
+    Completing 60% with 16 violations.
+    elapsed time = 00:00:01, memory = 25442.36 (MB).
+    Completing 80% with 16 violations.
+    elapsed time = 00:00:01, memory = 25300.04 (MB).
+    Completing 100% with 11 violations.
+    elapsed time = 00:00:01, memory = 25300.04 (MB).
+[INFO DRT-0199]   Number of violations = 11.
+Viol/Layer          M1     M2     M3
+EOL                  0      1      0
+Metal Spacing        5      0      2
+eolKeepOut           0      3      0
+[INFO DRT-0267] cpu time = 00:00:06, elapsed time = 00:00:01, memory = 25300.10 (MB), peak = 42187.21 (MB)
+Total wire length = 543760 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140823 um.
+Total wire length on LAYER M3 = 232378 um.
+Total wire length on LAYER M4 = 127004 um.
+Total wire length on LAYER M5 = 32462 um.
+Total wire length on LAYER M6 = 8050 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938334.
+Up-via summary (total 938334):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519178
+     M3    132571
+     M4     23416
+     M5      4772
+     M6      1695
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938334
+
+
+[INFO DRT-0195] Start 6th guides tiles iteration.
+    Completing 30% with 11 violations.
+    elapsed time = 00:00:00, memory = 25454.36 (MB).
+    Completing 60% with 11 violations.
+    elapsed time = 00:00:00, memory = 25300.10 (MB).
+    Completing 100% with 11 violations.
+    elapsed time = 00:00:01, memory = 25300.10 (MB).
+[INFO DRT-0199]   Number of violations = 11.
+Viol/Layer          M1     M2     M3
+EOL                  0      1      0
+Metal Spacing        5      0      2
+eolKeepOut           0      3      0
+[INFO DRT-0267] cpu time = 00:00:04, elapsed time = 00:00:01, memory = 25300.10 (MB), peak = 42187.21 (MB)
+Total wire length = 543760 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140823 um.
+Total wire length on LAYER M3 = 232378 um.
+Total wire length on LAYER M4 = 127004 um.
+Total wire length on LAYER M5 = 32462 um.
+Total wire length on LAYER M6 = 8050 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938334.
+Up-via summary (total 938334):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519178
+     M3    132571
+     M4     23416
+     M5      4772
+     M6      1695
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938334
+
+
+[INFO DRT-0195] Start 7th stubborn tiles iteration.
+    Completing 10% with 11 violations.
+    elapsed time = 00:00:04, memory = 40150.08 (MB).
+    Completing 20% with 11 violations.
+    elapsed time = 00:00:06, memory = 39881.20 (MB).
+    Completing 30% with 11 violations.
+    elapsed time = 00:00:06, memory = 39700.45 (MB).
+    Completing 40% with 11 violations.
+    elapsed time = 00:00:08, memory = 39556.16 (MB).
+    Completing 50% with 11 violations.
+    elapsed time = 00:00:09, memory = 39008.64 (MB).
+    Completing 60% with 11 violations.
+    elapsed time = 00:00:11, memory = 39796.55 (MB).
+    Completing 70% with 11 violations.
+    elapsed time = 00:00:12, memory = 40742.77 (MB).
+    Completing 80% with 11 violations.
+    elapsed time = 00:00:13, memory = 32892.55 (MB).
+    Completing 90% with 4 violations.
+    elapsed time = 00:00:23, memory = 34614.11 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:25, memory = 25906.64 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:12:45, elapsed time = 00:00:25, memory = 25906.64 (MB), peak = 42187.21 (MB)
+Total wire length = 543760 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140812 um.
+Total wire length on LAYER M3 = 232380 um.
+Total wire length on LAYER M4 = 127021 um.
+Total wire length on LAYER M5 = 32459 um.
+Total wire length on LAYER M6 = 8045 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938310.
+Up-via summary (total 938310):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519164
+     M3    132579
+     M4     23409
+     M5      4764
+     M6      1692
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938310
+
+
+[INFO DRT-0198] Complete detail routing.
+Total wire length = 543760 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 140812 um.
+Total wire length on LAYER M3 = 232380 um.
+Total wire length on LAYER M4 = 127021 um.
+Total wire length on LAYER M5 = 32459 um.
+Total wire length on LAYER M6 = 8045 um.
+Total wire length on LAYER M7 = 3040 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 938310.
+Up-via summary (total 938310):
+
+-----------------
+ Active         0
+     M1    256702
+     M2    519164
+     M3    132579
+     M4     23409
+     M5      4764
+     M6      1692
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       938310
+
+
+[INFO DRT-0267] cpu time = 04:23:23, elapsed time = 00:07:56, memory = 25906.64 (MB), peak = 42187.21 (MB)
+
+[INFO DRT-0180] Post processing.
+Took 503 seconds: detailed_route -output_drc ./reports/asap7/bankedwarp/base/5_route_drc.rpt -output_maze ./results/asap7/bankedwarp/base/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+[WARNING GRT-0246] No diode with LEF class CORE ANTENNACELL found.
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+Design area 10210 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/5_2_route.odb
+Elapsed time: 8:35.79[h:]min:sec. CPU time: user 16368.88 sys 349.68 (3241%). Peak memory: 43199704KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+5_2_route                 .odb          515          42187 719a760633bf0adb58b2
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 5_3_fillcell fillcell
+Running fillcell.tcl, stage 5_3_fillcell
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/5_2_route.odb
+read_sdc ./results/asap7/bankedwarp/base/5_1_grt.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+filler_placement "FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R"
+[INFO DPL-0001] Placed 109907 filler instances.
+Design area 10210 um^2 47% utilization.
+write_db ./results/asap7/bankedwarp/base/5_3_fillcell.odb
+Elapsed time: 0:02.60[h:]min:sec. CPU time: user 2.40 sys 0.20 (100%). Peak memory: 593588KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+5_3_fillcell              .odb            2            579 561f025b084c1bdf0158
+cp ./results/asap7/bankedwarp/base/5_3_fillcell.odb ./results/asap7/bankedwarp/base/5_route.odb
+cp ./results/asap7/bankedwarp/base/5_1_grt.sdc ./results/asap7/bankedwarp/base/5_route.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 6_1_fill density_fill
+Running density_fill.tcl, stage 6_1_fill
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/5_route.odb
+read_sdc ./results/asap7/bankedwarp/base/5_route.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+exec cp ./results/asap7/bankedwarp/base/5_route.odb ./results/asap7/bankedwarp/base/6_1_fill.odb
+Elapsed time: 0:01.61[h:]min:sec. CPU time: user 1.42 sys 0.19 (100%). Peak memory: 430852KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+6_1_fill                  .odb            1            420 561f025b084c1bdf0158
+cp ./results/asap7/bankedwarp/base/5_route.sdc ./results/asap7/bankedwarp/base/6_1_fill.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/flow.sh 6_report final_report
+Running final_report.tcl, stage 6_report
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/liberty_suppressions.tcl
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz
+read_liberty /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_db ./results/asap7/bankedwarp/base/6_1_fill.odb
+read_sdc ./results/asap7/bankedwarp/base/6_1_fill.sdc
+source /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/setRC.tcl
+write_db ./results/asap7/bankedwarp/base/6_final.odb
+Deleted 0 routing obstructions
+[INFO RCX-0431] Defined process_corner X with ext_model_index 0
+[INFO RCX-0029] Defined extraction corner X
+[INFO RCX-0435] Reading extraction model file /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/rcx_patterns.rules ...
+[INFO RCX-0436] RC segment generation banked_warp_tile (max_merge_res 50.0) ...
+[INFO RCX-0040] Final 776550 rc segments
+[INFO RCX-0439] Coupling Cap extraction banked_warp_tile ...
+[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
+[INFO RCX-0442] 11% of 805274 wires extracted
+[INFO RCX-0442] 27% of 805274 wires extracted
+[INFO RCX-0442] 41% of 805274 wires extracted
+[INFO RCX-0442] 54% of 805274 wires extracted
+[INFO RCX-0442] 60% of 805274 wires extracted
+[INFO RCX-0442] 72% of 805274 wires extracted
+[INFO RCX-0442] 86% of 805274 wires extracted
+[INFO RCX-0442] 100% of 805274 wires extracted
+[INFO RCX-0045] Extract 75447 nets, 851493 rsegs, 851493 caps, 1315435 ccs
+[INFO RCX-0443] 75447 nets finished
+[INFO PSM-0040] All shapes on net VDD are connected.
+########## IR report #################
+Net              : VDD
+Corner           : default
+Total power      : 5.17e-02 W
+Supply voltage   : 7.70e-01 V
+Worstcase voltage: 7.63e-01 V
+Average voltage  : 7.70e-01 V
+Average IR drop  : 4.58e-04 V
+Worstcase IR drop: 6.97e-03 V
+Percentage drop  : 0.91 %
+######################################
+[INFO PSM-0040] All shapes on net VSS are connected.
+########## IR report #################
+Net              : VSS
+Corner           : default
+Total power      : 5.17e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 6.37e-03 V
+Average voltage  : 4.53e-04 V
+Average IR drop  : 4.53e-04 V
+Worstcase IR drop: 6.37e-03 V
+Percentage drop  : 0.83 %
+######################################
+Cell type report:                       Count       Area
+  Fill cell                            109907   11315.76
+  Tap cell                               2448      71.38
+  Tie cell                               8239     360.37
+  Clock buffer                            805     289.65
+  Timing Repair Buffer                   3162     286.83
+  Inverter                               2190      97.26
+  Clock inverter                          176      23.98
+  Sequential cell                        9263    3496.49
+  Multi-Input combinational cell        50899    5584.43
+  Total                                187089   21526.16
+Report metrics stage 6, finish...
+
+==========================================================================
+finish report_design_area
+--------------------------------------------------------------------------
+Design area 10210 um^2 47% utilization.
+[WARNING GUI-0066] Heat map "IR Drop" has not been populated with data.
+[WARNING GUI-0066] Heat map "Routing Congestion" has not been populated with data.
+Elapsed time: 1:46.91[h:]min:sec. CPU time: user 708.46 sys 67.84 (726%). Peak memory: 2629376KB.
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+6_report                                106           2567                  N/A
+cp ./results/asap7/bankedwarp/base/5_route.sdc ./results/asap7/bankedwarp/base/6_final.sdc
+/home/ruby.tian/.local/share/rtl-toolchain/runtime/bin/python3 /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/run_command.py --log /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/logs/asap7/bankedwarp/base/6_1_merge.log --tee -- \
+        /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/scripts/klayout.sh -zz -rd design_name=banked_warp_tile \
+        -rd in_def=./results/asap7/bankedwarp/base/6_final.def \
+        -rd in_files="/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/gds/asap7sc7p5t_28_R_220121a.gds  " \
+        -rd seal_file="" \
+        -rd out_file=./results/asap7/bankedwarp/base/6_1_merged.gds \
+        -rd tech_file=./objects/asap7/bankedwarp/base/klayout.lyt \
+        -rd layer_map= \
+        -r /home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/util/def2stream.py
+KLayout 0.30.14
+Warning: DEF UNITS does not match reader DBU (DEF UNITS is 1000 and corresponds to a DBU of 0.001, but reader DBU is set to 0.00025) (line=5, cell=, file=6_final.def)
+[INFO] Reporting cells prior to loading DEF ...
+	/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow/platforms/asap7/gds/asap7sc7p5t_28_R_220121a.gds
+[INFO] GDS_ALLOW_EMPTY=fakeram.*
+[INFO] All LEF cells have matching GDS/OAS cells
+[INFO] No orphan cells in the final layout
+Elapsed time: 0:03.70[h:]min:sec. CPU time: user 3.52 sys 0.17 (99%). Peak memory: 540524KB.
+cp results/asap7/bankedwarp/base/6_1_merged.gds results/asap7/bankedwarp/base/6_final.gds
+./logs/asap7/bankedwarp/base
+Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)
+1_1_yosys_canonicalize    .rtlil          0             41 f5af4682b434df024496
+1_2_yosys                 .v            567            459 e68f57b6af02de5d6c94
+1_2_yosys                 .sdc                             d373677d3618305272d7
+1_synth                   .odb            1            368 dda35de1893d058af82b
+1_synth                   .sdc                             969a029fe7319731070a
+2_1_floorplan             .odb           21            522 e9381c46d689ded93003
+2_1_floorplan             .sdc                             969a029fe7319731070a
+2_2_floorplan_macro       .odb            1            309 e9381c46d689ded93003
+2_3_floorplan_tapcell     .odb            1            266 ed55c102fd7552965603
+2_4_floorplan_pdn         .odb            1            318 de9a3246ea4fd8d8e538
+3_1_place_gp_skip_io      .odb           36            416 3b4e0bc567cc5980154c
+3_2_place_iop             .odb            1            317 52ded7b64809977de556
+3_3_place_gp              .odb          191           1212 b253d53fbe51c5ad2ec2
+3_4_place_resized         .odb           37            694 b253d53fbe51c5ad2ec2
+3_5_place_dp              .odb           46            824 27eeaece4f5795faba3b
+4_1_cts                   .odb           55           1135 538f0470ce7a7793f094
+5_1_grt                   .odb          136           2247 94bde5a3cf708ee52b31
+5_1_grt                   .sdc                             8143e1334ca0d3158a2d
+5_2_route                 .odb          515          42187 719a760633bf0adb58b2
+5_3_fillcell              .odb            2            579 561f025b084c1bdf0158
+6_1_fill                  .odb            1            420 561f025b084c1bdf0158
+6_1_fill                  .sdc                             8143e1334ca0d3158a2d
+6_1_merge                                 3            527                  N/A
+6_report                                106           2567                  N/A
+Total                                  1721          42187                     
+make: Leaving directory '/home/ruby.tian/.local/share/rtl-toolchain/ORFS/flow'

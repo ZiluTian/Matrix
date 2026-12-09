@@ -92,4 +92,8 @@ This uses the existing warp instruction encodings; no new instructions
 are needed. The memory banks are on the tile and use local byte
 addresses. There is no external memory controller, cache, or coherence
 protocol in this profile. See the [ASAP7 flow](pnr/README.md) for the
-synthesis and layout commands.
+synthesis and layout commands. The [archived P&R runs](pnr/runs/README.md)
+record the full story: the initial run missed the 2,000 ps target on the
+host-readback output (17 setup violations), and after a function-preserving
+RTL fix the re-run meets it with 0 violations, worst slack +223.23 ps, and
+an estimated Fmax of 562.82 MHz.
