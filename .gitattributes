@@ -21,6 +21,8 @@ designs/rng/pnr/runs/initial/1_2_yosys.v filter=lfs diff=lfs merge=lfs -text
 designs/rng/pnr/runs/initial/6_final.v filter=lfs diff=lfs merge=lfs -text
 designs/rng/pnr/runs/initial/final_placement.webp.png filter=lfs diff=lfs merge=lfs -text
 designs/rng/pnr/runs/initial/6_drc.lyrdb filter=lfs diff=lfs merge=lfs -text
+designs/tpu/pnr/runs/initial/1_2_yosys.v filter=lfs diff=lfs merge=lfs -text
+designs/tpu/pnr/runs/initial/6_final.v filter=lfs diff=lfs merge=lfs -text
 *.sh text eol=lf
 designs/**/*.f text eol=lf
 designs/**/*.top text eol=lf

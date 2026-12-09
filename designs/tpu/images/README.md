@@ -19,19 +19,21 @@ The figure shows logical connections in
 
 ## Physical floorplan
 
-![TPU physical placement before routing, showing measured areas for identifiable MAC rows and input skew registers](physical_floorplan.png)
+![TPU physical placement after routing, showing measured areas for identifiable MAC rows and input skew registers](physical_floorplan.png)
 
-This image was rendered from the TPU's `3_place.odb` after detailed
-placement. The outer frame is the die; the cells are inside the core.
+This image was rendered from the TPU's `6_final.odb` after routing.
+The outer frame is the die; the cells are inside the core.
 The 4 × 4 grid above describes data flow, while the placer can put
 each cell's logic wherever it fits. No individual array-cell
 placement regions were assigned.
 
 To reproduce it from the repository root in WSL, run
-`bash tools/run_synth.sh --design tpu place`, then follow the
+`bash tools/run_synth.sh --design tpu`, then follow the
 [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
-with `profile=tpu`, `stage=3_place`, and `label=pre-route`.
+with `profile=tpu`, `stage=6_final`, and `label=post-route`.
 The MAC-row areas count the cells with those retained RTL names;
 the gray group includes anonymous mapped arithmetic. The
-[uncolored placement](physical_placement.png) shows the same
-database. Use `git lfs pull` to retrieve the archived PNGs.
+[uncolored pre-route placement](physical_placement.png) shows the
+earlier `3_place.odb` stage. The
+[run archive](../pnr/runs/initial/README.md) contains the final layout
+and timing reports. Use `git lfs pull` to retrieve the PNGs.

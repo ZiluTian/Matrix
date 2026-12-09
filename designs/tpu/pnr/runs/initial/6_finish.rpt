@@ -1,0 +1,596 @@
+
+==========================================================================
+finish report_tns
+--------------------------------------------------------------------------
+tns max 0.00
+
+==========================================================================
+finish report_wns
+--------------------------------------------------------------------------
+wns max 0.00
+
+==========================================================================
+finish report_worst_slack
+--------------------------------------------------------------------------
+worst slack max 928.87
+
+==========================================================================
+finish report_clock_min_period
+--------------------------------------------------------------------------
+core_clock period_min = 1071.13 fmax = 933.59
+
+==========================================================================
+finish report_clock_skew
+--------------------------------------------------------------------------
+Clock core_clock
+  83.26 source latency beats_left[3]$_SDFFE_PP0P_/CLK ^
+ -70.06 target latency rows[2].columns[1].u_mac.sum_o[20]$_SDFFE_PP0P_/CLK ^
+  -1.05 CRPR
+--------------
+  12.15 setup skew
+
+
+==========================================================================
+finish report_checks -path_delay min
+--------------------------------------------------------------------------
+Startpoint: rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock source latency
+     1    7.38    0.00    0.00    0.00 ^ clk (in)
+                                         clk (net)
+                  8.61    2.72    2.72 ^ clkbuf_0_clk/A (BUFx16f_ASAP7_75t_R)
+     4   15.78   13.03   15.96   18.67 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+                                         clknet_0_clk (net)
+                 14.93    2.59   21.26 ^ clkbuf_2_2_0_clk/A (BUFx24_ASAP7_75t_R)
+    13   34.39   21.81   23.10   44.37 ^ clkbuf_2_2_0_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_2_2_0_clk (net)
+                 24.51    3.98   48.34 ^ clkbuf_leaf_34_clk/A (BUFx24_ASAP7_75t_R)
+    18   11.25   10.66   23.02   71.36 ^ clkbuf_leaf_34_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_leaf_34_clk (net)
+                 10.90    0.69   72.05 ^ rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+     3    2.07    6.84   48.56  120.61 v rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/Q (DFFHQx4_ASAP7_75t_R)
+                                         rows[2].columns[1].u_mac.sum_o[31] (net)
+                  6.86    0.08  120.70 v _17000_/B (OAI21x1_ASAP7_75t_R)
+     1    0.96    5.67    5.22  125.91 ^ _17000_/Y (OAI21x1_ASAP7_75t_R)
+                                         _11918_ (net)
+                  5.67    0.08  126.00 ^ _17023_/A1 (AOI21x1_ASAP7_75t_R)
+     1    0.66    7.68    6.33  132.32 v _17023_/Y (AOI21x1_ASAP7_75t_R)
+                                         _07546_ (net)
+                  7.68    0.06  132.38 v rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                                132.38   data arrival time
+
+                          0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock source latency
+     1    8.04    0.00    0.00    0.00 ^ clk (in)
+                                         clk (net)
+                  9.81    3.09    3.09 ^ clkbuf_0_clk/A (BUFx16f_ASAP7_75t_R)
+     4   18.19   14.52   16.62   19.72 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+                                         clknet_0_clk (net)
+                 16.87    3.03   22.74 ^ clkbuf_2_2_0_clk/A (BUFx24_ASAP7_75t_R)
+    13   42.20   25.61   24.49   47.24 ^ clkbuf_2_2_0_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_2_2_0_clk (net)
+                 29.05    4.85   52.09 ^ clkbuf_leaf_34_clk/A (BUFx24_ASAP7_75t_R)
+    18   13.46   11.80   24.48   76.57 ^ clkbuf_leaf_34_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_leaf_34_clk (net)
+                 12.08    0.82   77.39 ^ rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                         -5.33   72.05   clock reconvergence pessimism
+                          9.37   81.42   library hold time
+                                 81.42   data required time
+-----------------------------------------------------------------------------
+                                 81.42   data required time
+                               -132.38   data arrival time
+-----------------------------------------------------------------------------
+                                 50.96   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -path_delay max
+--------------------------------------------------------------------------
+Startpoint: reset (input port clocked by core_clock)
+Endpoint: rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (propagated)
+                        200.00  200.00 ^ input external delay
+     1    1.23    0.00    0.00  200.00 ^ reset (in)
+                                         reset (net)
+                  0.47    0.15  200.15 ^ input74/A (BUFx2_ASAP7_75t_R)
+     4    2.91   11.87   13.70  213.85 ^ input74/Y (BUFx2_ASAP7_75t_R)
+                                         net74 (net)
+                 11.88    0.21  214.05 ^ _12678_/A (INVx1_ASAP7_75t_R)
+    12    7.72   42.00   22.77  236.83 v _12678_/Y (INVx1_ASAP7_75t_R)
+                                         _11448_ (net)
+                 42.04    0.71  237.54 v _16011_/A (AND3x1_ASAP7_75t_R)
+     1    0.93    7.95   18.30  255.84 v _16011_/Y (AND3x1_ASAP7_75t_R)
+                                         net83 (net)
+                  7.96    0.13  255.97 v place224/A (BUFx3_ASAP7_75t_R)
+    67   51.68  105.06   20.35  276.32 v place224/Y (BUFx3_ASAP7_75t_R)
+                                         net224 (net)
+                182.53   53.46  329.79 v _13116_/B (NAND2x1_ASAP7_75t_R)
+     9   11.14  109.60   83.50  413.29 ^ _13116_/Y (NAND2x1_ASAP7_75t_R)
+                                         _07667_ (net)
+                109.60    0.28  413.56 ^ _13117_/A (INVx1_ASAP7_75t_R)
+     1    2.08   30.62   21.70  435.27 v _13117_/Y (INVx1_ASAP7_75t_R)
+                                         b_edge[0][7] (net)
+                 30.62    0.12  435.39 v _22731_/A (FAx1_ASAP7_75t_R)
+     1    0.81   25.55   33.69  469.07 v _22731_/SN (FAx1_ASAP7_75t_R)
+                                         _03905_ (net)
+                 25.55    0.08  469.15 v _18150_/A (INVx1_ASAP7_75t_R)
+     1    2.12   19.08   14.87  484.02 ^ _18150_/Y (INVx1_ASAP7_75t_R)
+                                         _00586_ (net)
+                 19.08    0.14  484.17 ^ _22091_/A (FAx1_ASAP7_75t_R)
+     1    0.72   20.56   30.29  514.46 v _22091_/SN (FAx1_ASAP7_75t_R)
+                                         _00589_ (net)
+                 20.56    0.06  514.52 v _18093_/A (INVx1_ASAP7_75t_R)
+     1    2.11   17.79   13.72  528.24 ^ _18093_/Y (INVx1_ASAP7_75t_R)
+                                         _00591_ (net)
+                 17.79    0.15  528.39 ^ _22748_/A (FAx1_ASAP7_75t_R)
+     1    0.71   20.27   29.88  558.27 v _22748_/SN (FAx1_ASAP7_75t_R)
+                                         _03990_ (net)
+                 20.27    0.05  558.33 v _19190_/A (INVx1_ASAP7_75t_R)
+     1    2.26   18.43   14.12  572.45 ^ _19190_/Y (INVx1_ASAP7_75t_R)
+                                         _03172_ (net)
+                 18.43    0.13  572.58 ^ _22570_/B (FAx1_ASAP7_75t_R)
+     1    0.71   20.15   29.71  602.29 v _22570_/SN (FAx1_ASAP7_75t_R)
+                                         _03175_ (net)
+                 20.15    0.06  602.34 v _21664_/A (INVx1_ASAP7_75t_R)
+     1    1.10   12.12   10.20  612.55 ^ _21664_/Y (INVx1_ASAP7_75t_R)
+                                         _03177_ (net)
+                 12.12    0.08  612.63 ^ _23685_/A (HAxp5_ASAP7_75t_R)
+     3    2.48   45.20   40.28  652.90 v _23685_/SN (HAxp5_ASAP7_75t_R)
+                                         _06469_ (net)
+                 45.21    0.14  653.05 v _12808_/A2 (OA21x2_ASAP7_75t_R)
+     1    0.68    7.38   25.50  678.55 v _12808_/Y (OA21x2_ASAP7_75t_R)
+                                         _12511_ (net)
+                  7.38    0.03  678.57 v _12809_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.95   10.23   18.36  696.93 v _12809_/Y (OA21x2_ASAP7_75t_R)
+                                         _12512_ (net)
+                 10.24    0.15  697.09 v _12810_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.48    8.95   18.39  715.48 v _12810_/Y (OA21x2_ASAP7_75t_R)
+                                         _12513_ (net)
+                  8.96    0.13  715.61 v _12812_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.88   10.36   18.63  734.23 v _12812_/Y (OA21x2_ASAP7_75t_R)
+                                         _12515_ (net)
+                 10.39    0.30  734.53 v _12818_/A1 (OA31x2_ASAP7_75t_R)
+     1    1.25    9.05   17.85  752.38 v _12818_/Y (OA31x2_ASAP7_75t_R)
+                                         _12520_ (net)
+                  9.06    0.12  752.51 v _12825_/A (XNOR2x2_ASAP7_75t_R)
+     3    3.18   13.48   22.90  775.41 v _12825_/Y (XNOR2x2_ASAP7_75t_R)
+                                         _12526_ (net)
+                 13.54    0.49  775.89 v _14500_/A (INVx1_ASAP7_75t_R)
+    16   20.24  129.14   57.45  833.34 ^ _14500_/Y (INVx1_ASAP7_75t_R)
+                                         rows[0].columns[0].u_mac.product[15] (net)
+                129.32    2.89  836.22 ^ _23362_/A (HAxp5_ASAP7_75t_R)
+     6    4.34   86.00   94.09  930.32 v _23362_/SN (HAxp5_ASAP7_75t_R)
+                                         _05748_ (net)
+                 86.00    0.34  930.66 v _12834_/B (OR2x2_ASAP7_75t_R)
+     3    2.43   12.77   34.18  964.84 v _12834_/Y (OR2x2_ASAP7_75t_R)
+                                         _12535_ (net)
+                 12.77    0.07  964.92 v _12836_/C (OR3x1_ASAP7_75t_R)
+     6    4.49   29.75   31.64  996.55 v _12836_/Y (OR3x1_ASAP7_75t_R)
+                                         _12536_ (net)
+                 29.83    0.84  997.39 v _14706_/D (OR4x1_ASAP7_75t_R)
+     3    2.56   21.43   35.41 1032.80 v _14706_/Y (OR4x1_ASAP7_75t_R)
+                                         _08742_ (net)
+                 21.43    0.20 1033.00 v _14710_/A2 (OA211x2_ASAP7_75t_R)
+     2    1.32   11.10   26.77 1059.77 v _14710_/Y (OA211x2_ASAP7_75t_R)
+                                         _08746_ (net)
+                 11.10    0.08 1059.85 v _14718_/B1 (OA31x2_ASAP7_75t_R)
+     1    0.92    8.18   20.06 1079.91 v _14718_/Y (OA31x2_ASAP7_75t_R)
+                                         _08752_ (net)
+                  8.18    0.10 1080.01 v _14719_/A2 (OA21x2_ASAP7_75t_R)
+     1    1.32    9.61   17.52 1097.54 v _14719_/Y (OA21x2_ASAP7_75t_R)
+                                         _08753_ (net)
+                  9.62    0.17 1097.71 v _14720_/B (XOR2x2_ASAP7_75t_R)
+     1    0.61    7.50   23.75 1121.46 ^ _14720_/Y (XOR2x2_ASAP7_75t_R)
+                                         _08754_ (net)
+                  7.50    0.05 1121.51 ^ _14722_/A2 (OA211x2_ASAP7_75t_R)
+     1    0.65   10.68   17.92 1139.43 ^ _14722_/Y (OA211x2_ASAP7_75t_R)
+                                         _07309_ (net)
+                 10.68    0.05 1139.48 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                               1139.48   data arrival time
+
+                       2000.00 2000.00   clock core_clock (rise edge)
+                          0.00 2000.00   clock source latency
+     1    7.38    0.00    0.00 2000.00 ^ clk (in)
+                                         clk (net)
+                  8.61    2.72 2002.72 ^ clkbuf_0_clk/A (BUFx16f_ASAP7_75t_R)
+     4   15.78   13.03   15.96 2018.67 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+                                         clknet_0_clk (net)
+                 15.15    2.73 2021.40 ^ clkbuf_2_3_0_clk/A (BUFx24_ASAP7_75t_R)
+    13   35.48   22.49   23.07 2044.48 ^ clkbuf_2_3_0_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_2_3_0_clk (net)
+                 27.01    5.20 2049.68 ^ clkbuf_leaf_22_clk/A (BUFx24_ASAP7_75t_R)
+    15   12.03   10.97   23.82 2073.50 ^ clkbuf_leaf_22_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_leaf_22_clk (net)
+                 11.42    0.86 2074.36 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                          0.00 2074.36   clock reconvergence pessimism
+                         -6.01 2068.35   library setup time
+                               2068.35   data required time
+-----------------------------------------------------------------------------
+                               2068.35   data required time
+                               -1139.48   data arrival time
+-----------------------------------------------------------------------------
+                                928.87   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -unconstrained
+--------------------------------------------------------------------------
+Startpoint: reset (input port clocked by core_clock)
+Endpoint: rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (propagated)
+                        200.00  200.00 ^ input external delay
+     1    1.23    0.00    0.00  200.00 ^ reset (in)
+                                         reset (net)
+                  0.47    0.15  200.15 ^ input74/A (BUFx2_ASAP7_75t_R)
+     4    2.91   11.87   13.70  213.85 ^ input74/Y (BUFx2_ASAP7_75t_R)
+                                         net74 (net)
+                 11.88    0.21  214.05 ^ _12678_/A (INVx1_ASAP7_75t_R)
+    12    7.72   42.00   22.77  236.83 v _12678_/Y (INVx1_ASAP7_75t_R)
+                                         _11448_ (net)
+                 42.04    0.71  237.54 v _16011_/A (AND3x1_ASAP7_75t_R)
+     1    0.93    7.95   18.30  255.84 v _16011_/Y (AND3x1_ASAP7_75t_R)
+                                         net83 (net)
+                  7.96    0.13  255.97 v place224/A (BUFx3_ASAP7_75t_R)
+    67   51.68  105.06   20.35  276.32 v place224/Y (BUFx3_ASAP7_75t_R)
+                                         net224 (net)
+                182.53   53.46  329.79 v _13116_/B (NAND2x1_ASAP7_75t_R)
+     9   11.14  109.60   83.50  413.29 ^ _13116_/Y (NAND2x1_ASAP7_75t_R)
+                                         _07667_ (net)
+                109.60    0.28  413.56 ^ _13117_/A (INVx1_ASAP7_75t_R)
+     1    2.08   30.62   21.70  435.27 v _13117_/Y (INVx1_ASAP7_75t_R)
+                                         b_edge[0][7] (net)
+                 30.62    0.12  435.39 v _22731_/A (FAx1_ASAP7_75t_R)
+     1    0.81   25.55   33.69  469.07 v _22731_/SN (FAx1_ASAP7_75t_R)
+                                         _03905_ (net)
+                 25.55    0.08  469.15 v _18150_/A (INVx1_ASAP7_75t_R)
+     1    2.12   19.08   14.87  484.02 ^ _18150_/Y (INVx1_ASAP7_75t_R)
+                                         _00586_ (net)
+                 19.08    0.14  484.17 ^ _22091_/A (FAx1_ASAP7_75t_R)
+     1    0.72   20.56   30.29  514.46 v _22091_/SN (FAx1_ASAP7_75t_R)
+                                         _00589_ (net)
+                 20.56    0.06  514.52 v _18093_/A (INVx1_ASAP7_75t_R)
+     1    2.11   17.79   13.72  528.24 ^ _18093_/Y (INVx1_ASAP7_75t_R)
+                                         _00591_ (net)
+                 17.79    0.15  528.39 ^ _22748_/A (FAx1_ASAP7_75t_R)
+     1    0.71   20.27   29.88  558.27 v _22748_/SN (FAx1_ASAP7_75t_R)
+                                         _03990_ (net)
+                 20.27    0.05  558.33 v _19190_/A (INVx1_ASAP7_75t_R)
+     1    2.26   18.43   14.12  572.45 ^ _19190_/Y (INVx1_ASAP7_75t_R)
+                                         _03172_ (net)
+                 18.43    0.13  572.58 ^ _22570_/B (FAx1_ASAP7_75t_R)
+     1    0.71   20.15   29.71  602.29 v _22570_/SN (FAx1_ASAP7_75t_R)
+                                         _03175_ (net)
+                 20.15    0.06  602.34 v _21664_/A (INVx1_ASAP7_75t_R)
+     1    1.10   12.12   10.20  612.55 ^ _21664_/Y (INVx1_ASAP7_75t_R)
+                                         _03177_ (net)
+                 12.12    0.08  612.63 ^ _23685_/A (HAxp5_ASAP7_75t_R)
+     3    2.48   45.20   40.28  652.90 v _23685_/SN (HAxp5_ASAP7_75t_R)
+                                         _06469_ (net)
+                 45.21    0.14  653.05 v _12808_/A2 (OA21x2_ASAP7_75t_R)
+     1    0.68    7.38   25.50  678.55 v _12808_/Y (OA21x2_ASAP7_75t_R)
+                                         _12511_ (net)
+                  7.38    0.03  678.57 v _12809_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.95   10.23   18.36  696.93 v _12809_/Y (OA21x2_ASAP7_75t_R)
+                                         _12512_ (net)
+                 10.24    0.15  697.09 v _12810_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.48    8.95   18.39  715.48 v _12810_/Y (OA21x2_ASAP7_75t_R)
+                                         _12513_ (net)
+                  8.96    0.13  715.61 v _12812_/A2 (OA21x2_ASAP7_75t_R)
+     2    1.88   10.36   18.63  734.23 v _12812_/Y (OA21x2_ASAP7_75t_R)
+                                         _12515_ (net)
+                 10.39    0.30  734.53 v _12818_/A1 (OA31x2_ASAP7_75t_R)
+     1    1.25    9.05   17.85  752.38 v _12818_/Y (OA31x2_ASAP7_75t_R)
+                                         _12520_ (net)
+                  9.06    0.12  752.51 v _12825_/A (XNOR2x2_ASAP7_75t_R)
+     3    3.18   13.48   22.90  775.41 v _12825_/Y (XNOR2x2_ASAP7_75t_R)
+                                         _12526_ (net)
+                 13.54    0.49  775.89 v _14500_/A (INVx1_ASAP7_75t_R)
+    16   20.24  129.14   57.45  833.34 ^ _14500_/Y (INVx1_ASAP7_75t_R)
+                                         rows[0].columns[0].u_mac.product[15] (net)
+                129.32    2.89  836.22 ^ _23362_/A (HAxp5_ASAP7_75t_R)
+     6    4.34   86.00   94.09  930.32 v _23362_/SN (HAxp5_ASAP7_75t_R)
+                                         _05748_ (net)
+                 86.00    0.34  930.66 v _12834_/B (OR2x2_ASAP7_75t_R)
+     3    2.43   12.77   34.18  964.84 v _12834_/Y (OR2x2_ASAP7_75t_R)
+                                         _12535_ (net)
+                 12.77    0.07  964.92 v _12836_/C (OR3x1_ASAP7_75t_R)
+     6    4.49   29.75   31.64  996.55 v _12836_/Y (OR3x1_ASAP7_75t_R)
+                                         _12536_ (net)
+                 29.83    0.84  997.39 v _14706_/D (OR4x1_ASAP7_75t_R)
+     3    2.56   21.43   35.41 1032.80 v _14706_/Y (OR4x1_ASAP7_75t_R)
+                                         _08742_ (net)
+                 21.43    0.20 1033.00 v _14710_/A2 (OA211x2_ASAP7_75t_R)
+     2    1.32   11.10   26.77 1059.77 v _14710_/Y (OA211x2_ASAP7_75t_R)
+                                         _08746_ (net)
+                 11.10    0.08 1059.85 v _14718_/B1 (OA31x2_ASAP7_75t_R)
+     1    0.92    8.18   20.06 1079.91 v _14718_/Y (OA31x2_ASAP7_75t_R)
+                                         _08752_ (net)
+                  8.18    0.10 1080.01 v _14719_/A2 (OA21x2_ASAP7_75t_R)
+     1    1.32    9.61   17.52 1097.54 v _14719_/Y (OA21x2_ASAP7_75t_R)
+                                         _08753_ (net)
+                  9.62    0.17 1097.71 v _14720_/B (XOR2x2_ASAP7_75t_R)
+     1    0.61    7.50   23.75 1121.46 ^ _14720_/Y (XOR2x2_ASAP7_75t_R)
+                                         _08754_ (net)
+                  7.50    0.05 1121.51 ^ _14722_/A2 (OA211x2_ASAP7_75t_R)
+     1    0.65   10.68   17.92 1139.43 ^ _14722_/Y (OA211x2_ASAP7_75t_R)
+                                         _07309_ (net)
+                 10.68    0.05 1139.48 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                               1139.48   data arrival time
+
+                       2000.00 2000.00   clock core_clock (rise edge)
+                          0.00 2000.00   clock source latency
+     1    7.38    0.00    0.00 2000.00 ^ clk (in)
+                                         clk (net)
+                  8.61    2.72 2002.72 ^ clkbuf_0_clk/A (BUFx16f_ASAP7_75t_R)
+     4   15.78   13.03   15.96 2018.67 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+                                         clknet_0_clk (net)
+                 15.15    2.73 2021.40 ^ clkbuf_2_3_0_clk/A (BUFx24_ASAP7_75t_R)
+    13   35.48   22.49   23.07 2044.48 ^ clkbuf_2_3_0_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_2_3_0_clk (net)
+                 27.01    5.20 2049.68 ^ clkbuf_leaf_22_clk/A (BUFx24_ASAP7_75t_R)
+    15   12.03   10.97   23.82 2073.50 ^ clkbuf_leaf_22_clk/Y (BUFx24_ASAP7_75t_R)
+                                         clknet_leaf_22_clk (net)
+                 11.42    0.86 2074.36 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                          0.00 2074.36   clock reconvergence pessimism
+                         -6.01 2068.35   library setup time
+                               2068.35   data required time
+-----------------------------------------------------------------------------
+                               2068.35   data required time
+                               -1139.48   data arrival time
+-----------------------------------------------------------------------------
+                                928.87   slack (MET)
+
+
+
+==========================================================================
+finish report_check_types -max_slew -max_cap -max_fanout -violators
+--------------------------------------------------------------------------
+
+==========================================================================
+finish max_slew_check_slack
+--------------------------------------------------------------------------
+97.39216613769531
+
+==========================================================================
+finish max_slew_check_limit
+--------------------------------------------------------------------------
+320.0
+
+==========================================================================
+finish max_slew_check_slack_limit
+--------------------------------------------------------------------------
+0.3044
+
+==========================================================================
+finish max_fanout_check_slack
+--------------------------------------------------------------------------
+1.0000000150474662e+30
+
+==========================================================================
+finish max_fanout_check_limit
+--------------------------------------------------------------------------
+1.0000000150474662e+30
+
+==========================================================================
+finish max_capacitance_check_slack
+--------------------------------------------------------------------------
+15.546015739440918
+
+==========================================================================
+finish max_capacitance_check_limit
+--------------------------------------------------------------------------
+23.040000915527344
+
+==========================================================================
+finish max_capacitance_check_slack_limit
+--------------------------------------------------------------------------
+0.6747
+
+==========================================================================
+finish max_slew_violation_count
+--------------------------------------------------------------------------
+max slew violation count 0
+
+==========================================================================
+finish max_fanout_violation_count
+--------------------------------------------------------------------------
+max fanout violation count 0
+
+==========================================================================
+finish max_cap_violation_count
+--------------------------------------------------------------------------
+max cap violation count 0
+
+==========================================================================
+finish setup_violation_count
+--------------------------------------------------------------------------
+setup violation count 0
+
+==========================================================================
+finish hold_violation_count
+--------------------------------------------------------------------------
+hold violation count 0
+
+==========================================================================
+finish report_checks -path_delay max reg to reg
+--------------------------------------------------------------------------
+Startpoint: beats_left[5]$_SDFFE_PP0P_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ clk (in)
+  19.72   19.72 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+  27.59   47.31 ^ clkbuf_2_3_0_clk/Y (BUFx24_ASAP7_75t_R)
+  31.18   78.49 ^ clkbuf_leaf_23_clk/Y (BUFx24_ASAP7_75t_R)
+   4.75   83.24 ^ beats_left[5]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+  50.93  134.17 v beats_left[5]$_SDFFE_PP0P_/Q (DFFHQx4_ASAP7_75t_R)
+  41.81  175.98 v _13789_/Y (OR5x1_ASAP7_75t_R)
+  30.66  206.64 v _14900_/Y (OR3x1_ASAP7_75t_R)
+  16.52  223.16 v _16011_/Y (AND3x1_ASAP7_75t_R)
+  20.48  243.64 v place224/Y (BUFx3_ASAP7_75t_R)
+ 136.96  380.60 ^ _13116_/Y (NAND2x1_ASAP7_75t_R)
+  21.98  402.58 v _13117_/Y (INVx1_ASAP7_75t_R)
+  33.81  436.39 v _22731_/SN (FAx1_ASAP7_75t_R)
+  14.95  451.34 ^ _18150_/Y (INVx1_ASAP7_75t_R)
+  30.44  481.78 v _22091_/SN (FAx1_ASAP7_75t_R)
+  13.78  495.55 ^ _18093_/Y (INVx1_ASAP7_75t_R)
+  30.04  525.59 v _22748_/SN (FAx1_ASAP7_75t_R)
+  14.17  539.76 ^ _19190_/Y (INVx1_ASAP7_75t_R)
+  29.84  569.60 v _22570_/SN (FAx1_ASAP7_75t_R)
+  10.26  579.86 ^ _21664_/Y (INVx1_ASAP7_75t_R)
+  40.36  620.22 v _23685_/SN (HAxp5_ASAP7_75t_R)
+  25.64  645.86 v _12808_/Y (OA21x2_ASAP7_75t_R)
+  18.39  664.25 v _12809_/Y (OA21x2_ASAP7_75t_R)
+  18.55  682.80 v _12810_/Y (OA21x2_ASAP7_75t_R)
+  18.75  701.55 v _12812_/Y (OA21x2_ASAP7_75t_R)
+  18.15  719.70 v _12818_/Y (OA31x2_ASAP7_75t_R)
+  23.02  742.72 v _12825_/Y (XNOR2x2_ASAP7_75t_R)
+  57.93  800.66 ^ _14500_/Y (INVx1_ASAP7_75t_R)
+  96.98  897.64 v _23362_/SN (HAxp5_ASAP7_75t_R)
+  34.52  932.16 v _12834_/Y (OR2x2_ASAP7_75t_R)
+  31.71  963.87 v _12836_/Y (OR3x1_ASAP7_75t_R)
+  36.25 1000.11 v _14706_/Y (OR4x1_ASAP7_75t_R)
+  26.97 1027.09 v _14710_/Y (OA211x2_ASAP7_75t_R)
+  20.14 1047.23 v _14718_/Y (OA31x2_ASAP7_75t_R)
+  17.62 1064.85 v _14719_/Y (OA21x2_ASAP7_75t_R)
+  23.93 1088.78 ^ _14720_/Y (XOR2x2_ASAP7_75t_R)
+  17.97 1106.75 ^ _14722_/Y (OA211x2_ASAP7_75t_R)
+   0.05 1106.79 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+        1106.79   data arrival time
+
+2000.00 2000.00   clock core_clock (rise edge)
+   0.00 2000.00   clock source latency
+   0.00 2000.00 ^ clk (in)
+  18.67 2018.67 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+  25.80 2044.48 ^ clkbuf_2_3_0_clk/Y (BUFx24_ASAP7_75t_R)
+  29.02 2073.50 ^ clkbuf_leaf_22_clk/Y (BUFx24_ASAP7_75t_R)
+   0.86 2074.36 ^ rows[0].columns[0].u_mac.sum_o[29]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+   2.83 2077.19   clock reconvergence pessimism
+  -6.01 2071.18   library setup time
+        2071.18   data required time
+---------------------------------------------------------
+        2071.18   data required time
+        -1106.79   data arrival time
+---------------------------------------------------------
+         964.39   slack (MET)
+
+
+
+==========================================================================
+finish report_checks -path_delay min reg to reg
+--------------------------------------------------------------------------
+Startpoint: rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ clk (in)
+  18.67   18.67 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+  25.69   44.37 ^ clkbuf_2_2_0_clk/Y (BUFx24_ASAP7_75t_R)
+  27.00   71.36 ^ clkbuf_leaf_34_clk/Y (BUFx24_ASAP7_75t_R)
+   0.69   72.05 ^ rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+  48.56  120.61 v rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/Q (DFFHQx4_ASAP7_75t_R)
+   5.30  125.91 ^ _17000_/Y (OAI21x1_ASAP7_75t_R)
+   6.41  132.32 v _17023_/Y (AOI21x1_ASAP7_75t_R)
+   0.06  132.38 v rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+         132.38   data arrival time
+
+   0.00    0.00   clock core_clock (rise edge)
+   0.00    0.00   clock source latency
+   0.00    0.00 ^ clk (in)
+  19.72   19.72 ^ clkbuf_0_clk/Y (BUFx16f_ASAP7_75t_R)
+  27.52   47.24 ^ clkbuf_2_2_0_clk/Y (BUFx24_ASAP7_75t_R)
+  29.33   76.57 ^ clkbuf_leaf_34_clk/Y (BUFx24_ASAP7_75t_R)
+   0.82   77.39 ^ rows[2].columns[1].u_mac.sum_o[31]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+  -5.33   72.05   clock reconvergence pessimism
+   9.37   81.42   library hold time
+          81.42   data required time
+---------------------------------------------------------
+          81.42   data required time
+        -132.38   data arrival time
+---------------------------------------------------------
+          50.96   slack (MET)
+
+
+
+==========================================================================
+finish critical path target clock latency max path
+--------------------------------------------------------------------------
+74.3590
+
+==========================================================================
+finish critical path target clock latency min path
+--------------------------------------------------------------------------
+83.2572
+
+==========================================================================
+finish critical path source clock latency min path
+--------------------------------------------------------------------------
+0.0000
+
+==========================================================================
+finish critical path delay
+--------------------------------------------------------------------------
+1139.4779
+
+==========================================================================
+finish critical path slack
+--------------------------------------------------------------------------
+928.8702
+
+==========================================================================
+finish slack div critical path delay
+--------------------------------------------------------------------------
+81.517176
+
+==========================================================================
+finish report_power
+--------------------------------------------------------------------------
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             6.77e-04   2.52e-05   2.37e-07   7.02e-04  43.2%
+Combinational          1.26e-04   1.39e-04   9.58e-07   2.66e-04  16.3%
+Clock                  4.01e-04   2.58e-04   2.90e-08   6.59e-04  40.5%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  1.20e-03   4.22e-04   1.22e-06   1.63e-03 100.0%
+                          74.0%      25.9%       0.1%

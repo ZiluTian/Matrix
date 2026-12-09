@@ -1,0 +1,62 @@
+
+20. Printing statistics.
+
+=== tpu_tile ===
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        |
+    13758        -    13758        - wires
+    13861        -    13861        - wire bits
+     1081        -     1081        - public wires
+     1184        -     1184        - public wire bits
+       13        -       13        - ports
+      116        -      116        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+    11954 1.41E+03    11954 1.41E+03 cells
+     1628  142.417     1628  142.417   AND2x2_ASAP7_75t_R
+      232   20.295      232   20.295   AND3x1_ASAP7_75t_R
+       23    2.347       23    2.347   AND4x1_ASAP7_75t_R
+        6      0.7        6      0.7   AND5x1_ASAP7_75t_R
+        9      2.1        9      2.1   AO211x2_ASAP7_75t_R
+      522   45.665      522   45.665   AO21x1_ASAP7_75t_R
+       57    8.311       57    8.311   AO221x1_ASAP7_75t_R
+      119   15.615      119   15.615   AO22x1_ASAP7_75t_R
+       11    2.566       11    2.566   AO31x2_ASAP7_75t_R
+      162   18.896      162   18.896   AO32x1_ASAP7_75t_R
+        3    0.525        3    0.525   AOI211x1_ASAP7_75t_R
+       21    2.449       21    2.449   AOI21x1_ASAP7_75t_R
+        4    0.816        4    0.816   AOI221x1_ASAP7_75t_R
+        3    0.437        3    0.437   AOI22x1_ASAP7_75t_R
+      613   44.688      613   44.688   BUFx2_ASAP7_75t_R
+        1    0.087        1    0.087   BUFx3_ASAP7_75t_R
+        1    0.117        1    0.117   BUFx4f_ASAP7_75t_R
+      814  296.703      814  296.703   DFFHQx4_ASAP7_75t_R
+      864   176.36      864   176.36   FAx1_ASAP7_75t_R
+      963  126.365      963  126.365   HAxp5_ASAP7_75t_R
+     2396  104.801     2396  104.801   INVx1_ASAP7_75t_R
+      164   14.347      164   14.347   NAND2x1_ASAP7_75t_R
+        1    0.146        1    0.146   NAND2x2_ASAP7_75t_R
+        5    0.802        5    0.802   NAND3x1_ASAP7_75t_R
+       40    3.499       40    3.499   NOR2x1_ASAP7_75t_R
+        8    1.283        8    1.283   NOR3x1_ASAP7_75t_R
+      504   58.787      504   58.787   OA211x2_ASAP7_75t_R
+     1200  122.472     1200  122.472   OA21x2_ASAP7_75t_R
+        5    1.166        5    1.166   OA221x2_ASAP7_75t_R
+        2     0.35        2     0.35   OA222x2_ASAP7_75t_R
+        9    1.312        9    1.312   OA22x2_ASAP7_75t_R
+       35    7.655       35    7.655   OA31x2_ASAP7_75t_R
+       52    6.065       52    6.065   OAI21x1_ASAP7_75t_R
+      432   37.791      432   37.791   OR2x2_ASAP7_75t_R
+      199   17.409      199   17.409   OR3x1_ASAP7_75t_R
+      140   14.288      140   14.288   OR4x1_ASAP7_75t_R
+       32    3.732       32    3.732   OR5x1_ASAP7_75t_R
+      216   34.642      216   34.642   XNOR2x2_ASAP7_75t_R
+      458   73.454      458   73.454   XOR2x2_ASAP7_75t_R
+
+   Chip area for module '\tpu_tile': 1411.460640
+     of which used for sequential elements: 296.703000 (21.02%)

@@ -1,5 +1,8 @@
 # TPU physical design
 
+The [initial run archive](runs/initial/README.md) contains the routed
+layout and measured timing.
+
 [`config.mk`](../config.mk) selects `tpu_tile` as the ASAP7 top. Its
 multiply-accumulate cells and input delay registers map to standard
 cells. [`constraint.sdc`](../constraint.sdc) sets a 2,000 ps clock
