@@ -109,7 +109,7 @@ against the original floating-point training model.
 [`corpus.py`](corpus.py) defines six animal/sound pairs and 12
 sentence patterns. The **72 training sentences** include statements,
 questions, and clauses such as `When it is quiet, the owl can hoot.`
-[`train_toy_model.py`](train_toy_model.py) learns to predict the next
+[`train_pico_llm.py`](train_pico_llm.py) learns to predict the next
 token from each prefix, up to the eight-token context limit. That
 produces **558 training targets**. The trainer uses a fixed
 initialization seed, NumPy, and 600 optimizer steps. The checkpoint
@@ -135,7 +135,7 @@ To try a fresh training run with NumPy installed:
 
 ```bash
 mkdir -p build
-python3 designs/tpu/example/train_toy_model.py --output build/tpu-model.json
+python3 designs/tpu/example/train_pico_llm.py --output build/tpu-model.json
 python3 designs/tpu/example/run_pico_llm.py --model build/tpu-model.json --evaluate
 ```
 
