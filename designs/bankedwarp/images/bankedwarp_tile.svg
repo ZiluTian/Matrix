@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 590" role="img" aria-labelledby="title desc">
+  <title id="title">BankedWarp logical floorplan</title>
+  <desc id="desc">Two four-lane warps have separate instruction ports and coalescers. Three round-robin arbiters each grant at most one warp per clock for compute, loads, and stores. Separate read and write paths connect the granted requests to four shared scratchpad banks.</desc>
+  <rect x="10" y="10" width="1000" height="570" rx="18" fill="#f8fafc" stroke="#94a3b8"/>
+
+  <g fill="#e2e8f0">
+    <rect x="138" y="56" width="254" height="31" rx="7"/>
+    <rect x="628" y="56" width="254" height="31" rx="7"/>
+  </g>
+  <g fill="#fff" stroke="#2563eb">
+    <rect x="45" y="104" width="440" height="100" rx="9"/>
+    <rect x="535" y="104" width="440" height="100" rx="9"/>
+  </g>
+  <g fill="#dcfce7" stroke="#15803d">
+    <rect x="70" y="219" width="390" height="51" rx="8"/>
+    <rect x="560" y="219" width="390" height="51" rx="8"/>
+  </g>
+  <rect x="104" y="295" width="812" height="88" rx="9" fill="#faf5ff" stroke="#7e22ce"/>
+  <rect x="123" y="327" width="232" height="43" rx="7" fill="#ede9fe"/>
+  <rect x="394" y="327" width="232" height="43" rx="7" fill="#dbeafe"/>
+  <rect x="665" y="327" width="232" height="43" rx="7" fill="#fef3c7"/>
+
+  <rect x="104" y="432" width="812" height="109" rx="9" fill="#fff" stroke="#64748b"/>
+  <g fill="#f1f5f9" stroke="#94a3b8">
+    <rect x="122" y="474" width="180" height="47" rx="7"/>
+    <rect x="321" y="474" width="180" height="47" rx="7"/>
+    <rect x="520" y="474" width="180" height="47" rx="7"/>
+    <rect x="719" y="474" width="180" height="47" rx="7"/>
+  </g>
+
+  <g fill="none" stroke="#475569" stroke-width="1.7">
+    <path d="M265 88 V102 M755 88 V102"/>
+    <path d="M265 205 V217 M755 205 V217"/>
+    <path d="M265 271 V293 M755 271 V293"/>
+    <path d="M510 543 V553"/>
+  </g>
+  <g fill="none" stroke="#7e22ce" stroke-width="1.6" stroke-dasharray="4 4">
+    <path d="M45 153 H28 V347 H103"/>
+    <path d="M975 153 H992 V347 H917"/>
+  </g>
+  <g fill="none" stroke-width="2.4">
+    <path d="M497 427 V386" stroke="#2563eb"/>
+    <path d="M753 387 V427" stroke="#b45309"/>
+  </g>
+  <path d="M491 392 L497 384 L503 392 Z" fill="#2563eb"/>
+  <path d="M747 421 L753 429 L759 421 Z" fill="#b45309"/>
+
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+    <text x="510" y="40" font-size="22" font-weight="700">BankedWarp · logical floorplan</text>
+    <g font-size="14">
+      <text x="265" y="77">Instruction port 0</text>
+      <text x="755" y="77">Instruction port 1</text>
+    </g>
+    <g font-size="17" font-weight="700">
+      <text x="265" y="130">Warp 0</text>
+      <text x="755" y="130">Warp 1</text>
+    </g>
+    <g font-size="14">
+      <text x="265" y="153">PC, active mask, saved branch state</text>
+      <text x="755" y="153">PC, active mask, saved branch state</text>
+      <text x="265" y="178">Four lanes · each has its own ALU and registers</text>
+      <text x="755" y="178">Four lanes · each has its own ALU and registers</text>
+      <text x="265" y="240" font-weight="700">Coalescer 0</text>
+      <text x="755" y="240" font-weight="700">Coalescer 1</text>
+      <text x="265" y="259">Group pending lanes in one 16-byte line</text>
+      <text x="755" y="259">Group pending lanes in one 16-byte line</text>
+    </g>
+    <text x="510" y="287" font-size="12" fill="#7e22ce">Dashed paths: compute requests bypass the coalescers</text>
+    <text x="510" y="317" font-size="15" font-weight="700">Independent round-robin grants</text>
+    <g font-size="14" font-weight="700">
+      <text x="239" y="346">Compute</text>
+      <text x="510" y="346">Load</text>
+      <text x="781" y="346">Store</text>
+    </g>
+    <g font-size="12">
+      <text x="239" y="362">Grant to one ready warp</text>
+      <text x="510" y="362">Select one read batch</text>
+      <text x="781" y="362">Select one write batch</text>
+      <text x="422" y="412">Read data</text>
+      <text x="835" y="412">Write data</text>
+      <text x="510" y="447" font-size="15" font-weight="700">128-byte shared scratchpad</text>
+      <text x="510" y="464">Separate read and write rows · one word per bank per direction per edge</text>
+      <text x="212" y="494" font-size="14" font-weight="700">Bank 0</text>
+      <text x="411" y="494" font-size="14" font-weight="700">Bank 1</text>
+      <text x="610" y="494" font-size="14" font-weight="700">Bank 2</text>
+      <text x="809" y="494" font-size="14" font-weight="700">Bank 3</text>
+      <text x="212" y="512">8 × 32-bit words</text>
+      <text x="411" y="512">8 × 32-bit words</text>
+      <text x="610" y="512">8 × 32-bit words</text>
+      <text x="809" y="512">8 × 32-bit words</text>
+      <text x="510" y="569">Host preload and readback when both warps are idle</text>
+    </g>
+  </g>
+</svg>

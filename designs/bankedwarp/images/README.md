@@ -1,5 +1,29 @@
 # BankedWarp figures
 
+## Logical floorplan
+
+![BankedWarp logical floorplan](bankedwarp_tile.svg)
+
+Read the diagram from top to bottom:
+
+1. Each instruction port feeds its own four-lane warp. The warp keeps
+   its own PC, active mask, and branch state.
+2. Each coalescer groups that warp's pending addresses by 16-byte line.
+   A line with four distinct word addresses can use all four banks.
+3. The independent compute, load, and store arbiters choose at most
+   one warp for each kind of work. A warp requests only one kind at a
+   time. The load grant selects the read row and the store grant
+   selects the write row, allowing different warps to read and write
+   the shared scratchpad on the same edge.
+
+[`bankedwarp_tile.svg`](bankedwarp_tile.svg) is the editable drawing.
+The boxes show RTL organization; their sizes and positions are
+illustrative. Match them to
+[`banked_warp_tile.v`](../rtl/banked_warp_tile.v) and
+[`coalesce_line.v`](../rtl/coalesce_line.v).
+
+## Memory waveform
+
 ![BankedWarp memory waveform: concurrent load and store, split-line coalescing, and four same-bank batches](bankedwarp_memory.svg)
 
 [`bankedwarp_memory.vcd`](bankedwarp_memory.vcd) records the bank

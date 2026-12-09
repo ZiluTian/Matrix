@@ -10,14 +10,9 @@ Four consecutive 32-bit words go to four different banks. A
 **coalescer** groups active lanes that address the same aligned
 16-byte line so those banks can serve the lanes on the same clock edge.
 
-```text
-warp 0: four lane addresses → group pending lanes by line ─┐
-warp 1: four lane addresses → group pending lanes by line ─┤
-                                                           ↓
-                                         one load batch + one store batch
-                                                           ↓
-                                       bank 0 │ bank 1 │ bank 2 │ bank 3
-```
+![BankedWarp logical floorplan: two warps with separate coalescers, three grant paths, and four shared banks](images/bankedwarp_tile.svg)
+
+See [how to read the logical floorplan](images/README.md#logical-floorplan).
 
 | Four lane addresses (bytes) | What the tile does |
 | --- | --- |
@@ -32,7 +27,7 @@ banks on the same clock edge. When both access the same word on that
 edge, the load sees the old word. Two loads or two stores share their
 respective port and alternate when both request it.
 
-The [memory waveform](images/README.md) shows the actual grants, bank
+The [memory waveform](images/README.md#memory-waveform) shows the actual grants, bank
 masks, and replay cycles from the testbench.
 
 ## Run the worked test
