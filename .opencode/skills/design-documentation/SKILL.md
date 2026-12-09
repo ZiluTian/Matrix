@@ -46,3 +46,21 @@ proportional to the design; a small design still needs a complete example.
    and its linked worked example, not just for the design named in the
    most recent correction. Report the specific gaps fixed and what was
    actually run.
+
+## Audit what belongs in the design folders
+
+For a whole-design review, inventory the actual tracked files (for
+example, `git ls-files -- designs/`) as well as the README links.
+Read loose documents at each design root and document-like files
+elsewhere. A file can be obsolete even when every link to it works.
+Treat session handoffs, temporary status notes, stale roadmaps, and
+duplicate guides as candidates for removal, regardless of their names
+or whether they appear in a file map.
+
+Before removing or moving a file, check for local edits and inbound
+references. Compare its useful content against the current source,
+guide, or archived report. If a fact or procedure is still useful and
+missing, put it alongside the source or result it explains. Keep
+historical notes only where they help interpret a retained artifact;
+use Git history for session history. Update links and file maps, then
+verify that the obsolete file and its references are gone.
