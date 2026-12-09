@@ -10,6 +10,7 @@ the shared tools select a project by name.
 | [Counter](designs/counter/README.md) | Eight-bit example with [simulation results](designs/counter/results/README.md) and an [archived ASAP7 run through GDS](designs/counter/pnr/runs/smoke/README.md). Start here to learn the profile format. |
 | [Warp4](designs/warp4/README.md) | Four-lane SIMT tile using VerCore's integer ALU and register-file RTL. See the [logical floorplan and beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) and the [worked vector-add kernel](designs/warp4/example/README.md). |
 | [Warp2x4](designs/warp2x4/README.md) | Two four-lane warps with divergent RISC-V branches, explicit reconvergence, and round-robin issue. |
+| [BankedWarp](designs/bankedwarp/README.md) | Two four-lane warps with line coalescing, four shared-memory banks, and simultaneous load and store batches. |
 
 For both GPU designs, the [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
 shows how to translate the test kernels to PTX and verify their lane outputs.
@@ -26,6 +27,7 @@ at synthesis or layout.
 | [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? |
 | [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? |
 | [4. Warp2x4: follow a split and join](designs/warp2x4/tb/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
+| [5. BankedWarp: follow four memory addresses](designs/bankedwarp/README.md) | Which stride lets all four lanes access memory together, and which stride needs four turns? |
 
 The counter is the smallest example of state changing on a clock edge.
 VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic

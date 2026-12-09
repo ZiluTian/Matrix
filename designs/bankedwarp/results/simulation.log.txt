@@ -1,0 +1,5 @@
+contiguous: one four-bank load overlapped a four-bank store; load saw old data
+split line: two load batches with bank masks 8 then 7
+strided: four loads from different rows of bank 0
+bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)
+designs/bankedwarp/tb/banked_warp_tb.v:238: $finish called at 1891000 (1ps)

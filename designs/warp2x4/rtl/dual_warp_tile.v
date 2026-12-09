@@ -56,7 +56,8 @@ module dual_warp_tile (
             .instr_valid_i(instr_valid_i[warp]), .instr_data_i(instr_data_i[32*warp +: 32]),
             .mem_valid_o(mem_valid[warp]), .mem_write_o(mem_write[warp]),
             .mem_addr_o(mem_addr[warp]), .mem_wdata_o(mem_wdata[warp]),
-            .mem_rdata_i(read_word), .mem_fault_i(mem_valid[warp] && address_fault)
+            .mem_rdata_i(read_word), .mem_fault_i(mem_valid[warp] && address_fault),
+            .vector_served_i(4'b0), .vector_rdata_i(128'b0), .vector_fault_i(1'b0)
         );
     end endgenerate
 endmodule

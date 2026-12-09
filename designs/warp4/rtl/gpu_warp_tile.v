@@ -47,6 +47,7 @@ module gpu_warp_tile (
         .instr_valid_i(instr_valid_i), .instr_data_i(instr_data_i),
         .mem_valid_o(mem_valid), .mem_write_o(mem_write),
         .mem_addr_o(mem_addr), .mem_wdata_o(mem_wdata), .mem_rdata_i(read_word),
-        .mem_fault_i(mem_valid && address_fault)
+        .mem_fault_i(mem_valid && address_fault),
+        .vector_served_i(4'b0), .vector_rdata_i(128'b0), .vector_fault_i(1'b0)
     );
 endmodule

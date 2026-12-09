@@ -1,9 +1,10 @@
 // One in-order, four-lane warp. One fetched instruction controls all lanes.
-// The memory port serves one lane per cycle; the instruction stays resident
-// until all four lane slots have been visited.
+// Memory instructions may visit lanes one at a time or send the pending
+// lanes to a vector memory unit. The instruction stays resident until done.
 module warp_core #(
     parameter [31:0] ENTRY_PC = 32'd0,
-    parameter ENABLE_DIVERGENCE = 0
+    parameter ENABLE_DIVERGENCE = 0,
+    parameter PARALLEL_MEMORY = 0
 ) (
     input wire clk,
     input wire reset_n,
@@ -24,7 +25,14 @@ module warp_core #(
     output wire [31:0] mem_addr_o,
     output wire [31:0] mem_wdata_o,
     input wire [31:0] mem_rdata_i,
-    input wire mem_fault_i
+    input wire mem_fault_i,
+
+    output wire vector_req_o, vector_write_o,
+    output wire [3:0] vector_pending_o,
+    output wire [127:0] vector_addr_o, vector_wdata_o,
+    input wire [3:0] vector_served_i,
+    input wire [127:0] vector_rdata_i,
+    input wire vector_fault_i
 );
 `include "warp_ops.vh"
 
@@ -33,6 +41,7 @@ module warp_core #(
     reg [31:0] pc_q, instr_q;
     reg [3:0] mask_q;
     reg [1:0] mem_lane_q;
+    reg [3:0] pending_lanes_q;
     // A single pending split per warp. Finish the taken path first, then
     // run the saved fallthrough path and restore the original active mask.
     localparam [1:0] NO_SPLIT = 0, TAKEN_PATH = 1, FALLTHROUGH_PATH = 2;
@@ -69,6 +78,7 @@ module warp_core #(
                                   (split_q == FALLTHROUGH_PATH && join_target != join_pc_q));
     wire split_control_fault = (split_q != NO_SPLIT) && (kind == W_HALT || kind == W_MASK);
     wire executing = issue_req_o && issue_grant_i;
+    wire [3:0] remaining_lanes = pending_lanes_q & ~vector_served_i;
 
     warp_decode u_decode (
         .instr(instr_q), .kind(kind), .alu_op(alu_op), .use_imm(use_imm), .imm(imm)
@@ -78,20 +88,28 @@ module warp_core #(
     assign instr_req_o = (state_q == FETCH);
     assign instr_addr_o = pc_q;
     assign issue_req_o = (state_q == EXECUTE);
-    assign mem_valid_o = executing && is_memory && mask_q[mem_lane_q];
+    assign mem_valid_o = !PARALLEL_MEMORY && executing && is_memory && mask_q[mem_lane_q];
     assign mem_write_o = mem_valid_o && (kind == W_STORE);
     assign mem_addr_o = lane_result[mem_lane_q];
     assign mem_wdata_o = lane_rs2[mem_lane_q];
+    assign vector_req_o = PARALLEL_MEMORY && issue_req_o && is_memory;
+    assign vector_write_o = (kind == W_STORE);
+    assign vector_pending_o = pending_lanes_q;
 
     genvar lane;
     generate for (lane = 0; lane < 4; lane = lane + 1) begin : lanes
         localparam [31:0] LANE_ID = lane;
         wire [31:0] a;
         wire [31:0] b = use_imm ? imm : lane_rs2[lane];
-        wire load_write = mem_valid_o && !mem_fault_i && (kind == W_LOAD) &&
-                          (mem_lane_q == lane);
+        wire load_write = (kind == W_LOAD) &&
+                          (PARALLEL_MEMORY ?
+                           (executing && !vector_fault_i &&
+                            pending_lanes_q[lane] && vector_served_i[lane]) :
+                           (mem_valid_o && !mem_fault_i && mem_lane_q == lane));
         wire alu_write = executing && writes_lanes && mask_q[lane];
-        wire [31:0] write_value = (kind == W_LOAD) ? mem_rdata_i :
+        wire [31:0] load_data = PARALLEL_MEMORY ? vector_rdata_i[32*lane +: 32] :
+                                mem_rdata_i;
+        wire [31:0] write_value = (kind == W_LOAD) ? load_data :
                                   (kind == W_LANE_ID) ? LANE_ID :
                                   (kind == W_LUI) ? imm : lane_result[lane];
 
@@ -102,6 +120,8 @@ module warp_core #(
         );
         rv32_alu u_alu (.a(a), .b(b), .op(alu_op), .result(lane_result[lane]));
         assign lane_equal[lane] = (a == lane_rs2[lane]);
+        assign vector_addr_o[32*lane +: 32] = lane_result[lane];
+        assign vector_wdata_o[32*lane +: 32] = lane_rs2[lane];
     end endgenerate
 
     always @(posedge clk or negedge reset_n) begin
@@ -111,6 +131,7 @@ module warp_core #(
             instr_q <= 0;
             mask_q <= 4'b1111;
             mem_lane_q <= 0;
+            pending_lanes_q <= 0;
             split_q <= NO_SPLIT;
             saved_mask_q <= 0;
             deferred_mask_q <= 0;
@@ -131,19 +152,23 @@ module warp_core #(
                 FETCH: if (instr_valid_i) begin
                     instr_q <= instr_data_i;
                     mem_lane_q <= 0;
+                    pending_lanes_q <= mask_q;
                     state_q <= EXECUTE;
                 end
                 EXECUTE: if (executing) begin
                     if ((kind == W_BAD && !is_branch && !is_join) ||
                         branch_fault || join_fault || split_control_fault ||
-                        (mem_valid_o && mem_fault_i)) begin
+                        (mem_valid_o && mem_fault_i) ||
+                        (vector_req_o && vector_fault_i)) begin
                         done_o <= 1;
                         fault_o <= 1;
                         state_q <= IDLE;
                     end else if (kind == W_HALT) begin
                         done_o <= 1;
                         state_q <= IDLE;
-                    end else if (is_memory && mem_lane_q != 2'd3) begin
+                    end else if (vector_req_o && remaining_lanes != 0) begin
+                        pending_lanes_q <= remaining_lanes;
+                    end else if (!PARALLEL_MEMORY && is_memory && mem_lane_q != 2'd3) begin
                         mem_lane_q <= mem_lane_q + 2'd1;
                     end else if (is_branch) begin
                         if (divergent) begin

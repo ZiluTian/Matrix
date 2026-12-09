@@ -23,6 +23,9 @@ because the other's fetch is delayed, the ready warp can keep running.
 One load or store visits four lane slots, so the other warp can issue
 between those slots.
 
+[BankedWarp](../bankedwarp/README.md) keeps these two warps and adds
+parallel, coalesced accesses to a four-bank shared scratchpad.
+
 ## RISC-V and GPU instructions
 
 The tile inherits Warp4's RV32 integer ALU instructions, `LUI`, `LW`,
