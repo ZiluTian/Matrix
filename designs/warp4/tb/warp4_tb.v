@@ -28,6 +28,32 @@ module warp4_tb;
     );
     always #5 clk = ~clk;
 
+    // Optional compact waveform: one instruction and the visible state
+    // of each lane. Keep the trace independent of the normal PASS output.
+    if (1) begin : simt
+        wire clock = clk;
+        wire [31:0] pc = instr_addr;
+        wire [31:0] instruction = dut.u_warp.instr_q;
+        wire [3:0] active_mask = dut.u_warp.mask_q;
+        wire add_execute = dut.u_warp.executing && pc == 32'h18 &&
+                           instruction == 32'h00310233; // add x4,x2,x3
+        wire [3:0] lane_write;
+        wire [31:0] lane0_x4 = dut.u_warp.lanes[0].u_regs.mem[4];
+        wire [31:0] lane1_x4 = dut.u_warp.lanes[1].u_regs.mem[4];
+        wire [31:0] lane2_x4 = dut.u_warp.lanes[2].u_regs.mem[4];
+        wire [31:0] lane3_x4 = dut.u_warp.lanes[3].u_regs.mem[4];
+        genvar lane;
+        for (lane = 0; lane < 4; lane = lane + 1) begin : write_enable
+            assign lane_write[lane] = dut.u_warp.lanes[lane].u_regs.we3;
+        end
+
+        string vcd_path;
+        initial if ($value$plusargs("simt_vcd=%s", vcd_path)) begin
+            $dumpfile(vcd_path);
+            $dumpvars(1, simt);
+        end
+    end
+
     function [31:0] op_i(input [11:0] imm, input [4:0] src,
                          input [2:0] funct, input [4:0] dst, input [6:0] opcode);
         op_i = {imm, src, funct, dst, opcode};

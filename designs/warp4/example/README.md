@@ -1,6 +1,6 @@
 # Worked example: from vector add to lane writeback
 
-The [testbench ROM](../tb/warp4_tb.v#L133-L144) supplies the instruction
+The [testbench ROM](../tb/warp4_tb.v#L165-L176) supplies the instruction
 words below. Each lane runs the same operations with its own registers.
 For the full mask, the kernel computes the equivalent of:
 

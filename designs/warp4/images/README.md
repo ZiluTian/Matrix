@@ -13,3 +13,42 @@ to verify the labels against `u_warp`, `u_decode`, and `lanes` in the
 sizes and locations do not represent silicon area or placement.
 The [physical-design guide](../pnr/README.md) explains how to render
 routed metal layers from a completed DEF.
+
+## SIMT in a simulation waveform
+
+![Warp4 SIMT waveform: the shared ADD writes four lane registers at once with mask 1111 and leaves lane 2 unchanged with mask 1011](warp4_simt.svg)
+
+Open [`warp4_simt.vcd`](warp4_simt.vcd) in GTKWave to explore the full
+trace. VCD stands for **Value Change Dump**; it records signal values
+and when they change. The illustration above zooms in on the two
+executions of `add x4,x2,x3` in the [vector-add example](../example/README.md).
+
+In GTKWave, expand `warp4_tb.simt` and add `clock`, `pc`, `instruction`,
+`active_mask`, `add_execute`, `lane_write`, and the four `lane*_x4`
+signals. Use hexadecimal for the PC, instruction, and registers, and
+binary for the masks. All four lanes share PC `0x18` and instruction
+word `0x00310233`. Read the write-enable bus just **before** the
+rising edge; the register signals update at that edge.
+
+| Launch | `add_execute` high | Rising edge that writes `x4` | `lane_write` just before the edge | `x4` after the edge, lanes 0–3 (hex) |
+| --- | --- | --- | --- | --- |
+| All lanes active | 485–495 ns | 495 ns | `1111` | `0e`, `01`, `2a`, `80000000` |
+| Lane 2 masked | 1245–1255 ns | 1255 ns | `1011` | `0e`, `01`, `07`, `80000000` |
+
+Every lane starts this addition with `x4=7`. In the second launch, the
+third write-enable bit from the right is zero, so lane 2 keeps `7`
+while its neighbors write their results on the same edge.
+
+From the repository root, `git lfs pull` retrieves the archived VCD.
+To generate a fresh trace without changing the archive:
+
+```bash
+mkdir -p build
+bash tools/run_sim.sh warp4 build/warp4-simt.vvp +simt_vcd=build/warp4_simt.vcd
+gtkwave build/warp4_simt.vcd
+```
+
+Expect the usual `warp4: PASS`. Without GTKWave, use
+`python3 tools/vcd_changes.py build/warp4_simt.vcd add_execute 0 2000000`
+to find the two pulses. This VCD uses picosecond timestamps, so
+`485000` in the command's output means `485 ns`.

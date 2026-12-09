@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-labelledby="title desc">
+  <title id="title">Warp4 SIMT waveform: four lanes, one ADD</title>
+  <desc id="desc">The vector ADD at PC 0x18 writes four lane registers on the same rising clock edge with mask f. With mask b, lane 2 keeps its previous value while the other lanes write at the same edge.</desc>
+  <rect x="0" y="0" width="900" height="480" rx="14" fill="#f8fafc"/>
+  <g fill="#fff" stroke="#cbd5e1">
+    <rect x="15" y="62" width="870" height="180" rx="10"/>
+    <rect x="15" y="254" width="870" height="180" rx="10"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <text x="28" y="30" font-size="21" font-weight="700">Warp4 SIMT: one ADD, four lane registers</text>
+    <text x="28" y="51" font-size="14">Two windows from warp4_simt.vcd · shared PC 0x18 · instruction 0x00310233 (add x4,x2,x3)</text>
+    <text x="33" y="86" font-size="16" font-weight="700">First launch: mask 1111</text>
+    <text x="33" y="278" font-size="16" font-weight="700">Second launch: mask 1011</text>
+    <g font-size="13">
+      <text x="33" y="127">clock</text><text x="33" y="156">add_execute</text>
+      <text x="33" y="187">lane_write</text><text x="33" y="216">x4 across lanes 0, 1, 2, 3</text>
+      <text x="33" y="319">clock</text><text x="33" y="348">add_execute</text>
+      <text x="33" y="379">lane_write</text><text x="33" y="408">x4 across lanes 0, 1, 2, 3</text>
+    </g>
+    <g text-anchor="middle" font-size="12" fill="#475569">
+      <text x="250" y="106">480 ns</text><text x="400" y="106">485</text>
+      <text x="550" y="106">490</text><text x="700" y="106">495</text><text x="850" y="106">500</text>
+      <text x="250" y="298">1240 ns</text><text x="400" y="298">1245</text>
+      <text x="550" y="298">1250</text><text x="700" y="298">1255</text><text x="850" y="298">1260</text>
+    </g>
+    <text x="28" y="461" font-size="14">At the purple rising edge, enabled lanes write together. Lane 2 keeps 07 in the masked launch.</text>
+  </g>
+  <g fill="#ede9fe">
+    <rect x="400" y="113" width="300" height="54"/>
+    <rect x="400" y="305" width="300" height="54"/>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M250 132 H400 V120 H550 V132 H700 V120 H850 M250 324 H400 V312 H550 V324 H700 V312 H850" stroke="#334155"/>
+    <path d="M250 162 H400 V148 H700 V162 H850 M250 354 H400 V340 H700 V354 H850" stroke="#2563eb"/>
+    <path d="M700 110 V230" stroke="#7e22ce" stroke-dasharray="4 3"/>
+    <path d="M700 302 V422" stroke="#7e22ce" stroke-dasharray="4 3"/>
+  </g>
+  <g font-family="monospace" font-size="13" fill="#0f172a" text-anchor="middle">
+    <text x="327" y="187">0000</text><text x="550" y="187">1111</text><text x="782" y="187">0000</text>
+    <text x="475" y="216">07 · 07 · 07 · 07</text>
+    <text x="787" y="210">0e · 01 · 2a</text><text x="787" y="226">· 80000000</text>
+    <text x="327" y="379">0000</text><text x="550" y="379">1011</text><text x="782" y="379">0000</text>
+    <text x="475" y="408">07 · 07 · 07 · 07</text>
+    <text x="776" y="402">0e · 01 ·</text>
+    <text x="825" y="402" fill="#7e22ce" font-weight="bold">07</text>
+    <text x="787" y="418">· 80000000</text>
+  </g>
+</svg>
