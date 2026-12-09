@@ -76,8 +76,9 @@ are for setting up or debugging the toolchain; the normal flow runs
 through `run_sim.sh` and `run_synth.sh`.
 
 Continuous integration (`.github/workflows/ci.yml`) reruns the
-self-checking testbenches of counter, Warp4, Warp2x4, and BankedWarp,
-plus the Python and GPGPU-Sim reference comparisons, on every push.
+self-checking testbenches of Counter, Warp4, Warp2x4, BankedWarp, and
+TPU, the Pico-LLM RTL checks, and the GPGPU-Sim reference comparisons
+on every push.
 
 Design-specific build and reference tools live with their design.
 For Spike, CoreMark, and the VerCore diagram generators, see
