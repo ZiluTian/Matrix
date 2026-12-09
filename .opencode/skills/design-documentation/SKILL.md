@@ -66,6 +66,56 @@ write or complete it before marking the design reviewed.
    most recent correction. Report the specific gaps fixed and what was
    actually run.
 
+## Diagnose and fix timing violations
+
+Every design that has a physical-design run must have its timing
+violations diagnosed and fixed before it can be marked reviewed. Do not
+leave a negative-slack result undocumented or unaddressed: root-cause it,
+drive the fix, and re-verify. Work each design on its own — one design's
+fix does not transfer to another.
+
+1. **Read the verdict before the path.** From the run's finish report
+   (`6_finish.rpt`) pull `wns max`, `tns max`, `setup violation count`,
+   `hold violation count`, and `report_clock_min_period` (the implied
+   `period_min` / `fmax`). Classify before fixing: setup vs hold, and
+   localized (one bad path — few endpoints, TNS only a few times WNS) vs
+   widespread (many endpoints). The classification picks the fix, so
+   write it down.
+2. **Keep timing separate from DRC.** KLayout marker counts and router
+   `DRT` counts are geometry and manufacturability flags, not timing.
+   Never report a DRC or marker count as a timing violation, and never
+   read a clean DRC as proof that timing is met.
+3. **Follow the worst path.** In the finish report's `max` path group for
+   the core clock, find `slack (VIOLATED)`. Read data arrival against
+   data required; slack is required minus arrival. Do not compare arrival
+   directly to the clock period — arrival includes launch-clock travel.
+   Name the launch and capture registers, the RTL module the path runs
+   through, and the gates/wires that dominate its delay.
+4. **Check constraints before blaming hardware.** Confirm the SDC clock
+   period and I/O budgets match the design's intent, and look for
+   missing, false, or multicycle constraints and unconstrained endpoints.
+   A "violation" is sometimes a constraint bug rather than a slow path.
+5. **Fix in cost order, re-reading STA after each change.**
+   - Back end first (cheap): cell sizing/buffering, useful skew,
+     placement density, pin assignment, promoting the critical net to a
+     higher metal layer.
+   - Constraints next, if step 4 found a bug: correct the SDC.
+   - RTL/microarchitecture last (expensive): pipeline the critical path
+     (insert a register stage), restructure or retime the logic, or relax
+     the operation.
+6. **Never trade function for timing.** An RTL change can close slack but
+   break behavior, so it must pass the design's own functional gate chain
+   (testbench `PASS` / directed suite / independent oracle, per
+   `COMPANION_BOOK.md` §5 from the repository root) before P&R is re-run.
+   After any RTL edit: re-verify function, then re-run P&R, then re-read
+   STA. A fix that misses timing but breaks verification is not a fix.
+7. **Record the outcome in the design's own docs.** Update that design's
+   timing/results material with the violation, root cause, the fix applied
+   (or the concrete next lever if closure needs another iteration), and
+   the before/after WNS and Fmax. Keep it live, not a one-off note. A
+   residual violation is only acceptable when documented with root cause,
+   a measured number, and a concrete fix lever — the default is to fix it.
+
 ## Audit what belongs in the design folders
 
 For a whole-design review, inventory the actual tracked files (for
