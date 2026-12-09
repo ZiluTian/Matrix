@@ -34,6 +34,8 @@ jobs:
         run: |
           find . -name '*.py' -not -path './.git/*' -not -path './build/*' -print0 \
             | xargs -0 python3 -m py_compile
+      - name: Warp assembler encodings match the testbenches
+        run: python3 tools/warp_asm.py --self-test
 
   discover:
     runs-on: ubuntu-latest
@@ -103,6 +105,13 @@ jobs:
           bash tools/run_sim.sh warp2x4 build/gpgpu-warp2x4.vvp +reference_rom > build/gpgpu-warp2x4.log
           python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
             build/gpgpu-warp4.log build/gpgpu-warp2x4.log
+      - name: Warp simulation profiler
+        run: |
+          bash tools/run_profile.sh warp2x4 > build/warp2x4-profile.txt
+          grep -F 'warp2x4: PASS' build/warp2x4-profile.txt
+          grep -F '00000008  00008663  beq x1, x0, 12' build/warp2x4-profile.txt
+          grep -F 'split-state cycles' build/warp2x4-profile.txt
+          grep -F 'fetch-stall cycles: 17' build/warp2x4-profile.txt
       - name: TPU matrix tile and Pico-LLM
         run: |
           bash tools/run_sim.sh tpu build/tpu.vvp > build/tpu.log

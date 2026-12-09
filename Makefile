@@ -13,7 +13,7 @@ VVP ?= build/$(DESIGN).vvp
 PROFILES := $(patsubst designs/%/rtl.f,%,$(wildcard designs/*/rtl.f))
 FLOW ?= $(or $(ORFS_ROOT),$(HOME)/ORFS-may)
 
-.PHONY: help list sim compile synth place floorplan check compile-all sim-all equiv lint
+.PHONY: help list sim compile synth place floorplan check compile-all sim-all equiv lint asm-selftest profile
 
 help:
 > @printf '%s\n' \
@@ -26,6 +26,8 @@ help:
 >   'make check                     profiles, links, shell syntax, and Python syntax' \
 >   'make lint DESIGN=counter       optional Verilator lint with width diagnostics' \
 >   'make equiv DESIGN=counter      RTL vs generic-gate equivalence (Yosys)' \
+>   'make asm-selftest              verify warp ISA encodings against the testbenches' \
+>   'make profile DESIGN=warp2x4    simulate with a trace, then profile cycles and lanes' \
 >   'make list                      list design profiles'
 
 list:
@@ -74,6 +76,12 @@ check:
 
 equiv:
 > bash tools/check_equiv.sh $(DESIGN)
+
+asm-selftest:
+> python3 tools/warp_asm.py --self-test
+
+profile:
+> bash tools/run_profile.sh $(DESIGN)
 
 lint:
 > verilator --lint-only --timing --top-module "$$(tr -d '\r\n' < designs/$(DESIGN)/sim.top)" \

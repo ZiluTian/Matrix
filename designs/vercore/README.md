@@ -85,6 +85,7 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | [`pnr/`](pnr/) | ORFS configuration, timing constraints, physical-design runs, and layout images |
 | [`images/`](images/README.md) | Architecture, logical floorplan, and [physical floorplan](images/README.md#physical-floorplan). |
 | [`VERCORE_REPRODUCTION.md`](VERCORE_REPRODUCTION.md) | The reproduction narrative: paper, decisions, bugs, and the verdict. |
+| [`MICROARCH.md`](MICROARCH.md) | Quick-reference map: hierarchy, pipeline stages, and where each deep microarchitecture topic lives. |
 | [`../../COMPANION_BOOK.md`](../../COMPANION_BOOK.md), [`../../BEGINNERS_GUIDE.md`](../../BEGINNERS_GUIDE.md) | Shared tool setup and the repository's beginner tour. |
 
 ### Files the runners read

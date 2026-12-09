@@ -6,9 +6,12 @@ decides whether to add one or keep the old value. The result wraps from
 255 to 0 because the register has only eight bits.
 
 Start with the [worked example](example/README.md) and the short
-[testbench](tb/counter_tb.v). Think of a testbench as a program that
-drives the hardware inputs, then checks the outputs. In the diagram,
-the feedback arrow is the old value used to compute the next one.
+[testbench](tb/counter_tb.v). The
+[microarchitecture page](MICROARCH.md) collects the structure,
+resources, and timing facts in one place. Think of a testbench as a
+program that drives the hardware inputs, then checks the outputs. In
+the diagram, the feedback arrow is the old value used to compute the
+next one.
 
 See the [recorded simulation](results/README.md) and the
 [physical-design archive](pnr/runs/smoke/README.md) for the final

@@ -138,6 +138,57 @@ The `PASS` line also covers the uniform branch, `BNE`, and bad-join
 cases described in the [testbench guide](../tb/README.md). To inspect
 your own trace, open `build/warp2x4-example.vcd` in GTKWave.
 
+## Disassemble and profile the trace
+
+The [warp assembler and profiler](../../../tools/README.md#assemble-and-profile-warp-programs)
+read the same run as disassembly and cycle accounting. One command
+simulates with a waveform trace and profiles it:
+
+```bash
+bash tools/run_profile.sh warp2x4
+```
+
+The profiler disassembles the ROM rows the testbench printed and
+samples the waveform on every clock edge. The parts that matter for
+this example:
+
+```text
+  scenario beq, warp 0:
+    00000000  0000008b  lane_id x1
+    00000004  00209093  slli x1, x1, 2
+    00000008  00008663  beq x1, x0, 12
+    0000000c  01400213  addi x4, x0, 20
+    00000010  00c0300b  join 12
+    00000014  00a00213  addi x4, x0, 10
+    00000018  0040300b  join 4
+    0000001c  0240a023  sw x4, 32(x1)
+    00000020  0000200b  halt
+
+Warp 0:
+  fetch-stall cycles: 17
+  split-state cycles: NO_SPLIT=73, TAKEN_PATH=28, FALLTHROUGH_PATH=14
+
+Execution-grant arbitration (issue bus):
+  0b00 (idle): 62 cycles
+  0b01 (warp 0): 41 cycles
+  0b10 (warp 1): 12 cycles
+Cycles with a fault asserted: 2
+```
+
+Every number maps to a step of this example: the disassembly is the
+program from [step 1](#1-find-the-inputs-and-program); warp 0's 17
+fetch-stall cycles are the deliberate wait from
+[step 3](#3-watch-the-other-warp-keep-running) — the testbench withholds
+warp 0's first taken-path instruction so warp 1's grants (the `0b10`
+rows) can be observed; and the split-state timeline is the
+reconvergence protocol of [step 2](#2-follow-the-lane-mask-in-execution-order)
+counted in cycles: 28 cycles running the taken path (`TAKEN_PATH`),
+14 running the deferred fallthrough (`FALLTHROUGH_PATH`), the rest
+with no split open. The two fault cycles are the bad-join test from
+the [testbench guide](../tb/README.md). The
+[microarchitecture page](../MICROARCH.md) explains where each signal
+comes from.
+
 ## Where this example lands in silicon
 
 The archived [initial ASAP7 run](../pnr/runs/initial/README.md) takes this

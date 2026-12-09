@@ -28,7 +28,9 @@ shows the waiting warp's evidence.
 
 See [how to read the figure](images/README.md) and the
 [worked example](example/README.md) behind the `x4`
-values at the bottom.
+values at the bottom. The
+[microarchitecture page](MICROARCH.md) documents the arbiter, fetch
+channels, scratchpad arbitration, and the synthesized resources.
 
 ### Physical floorplan
 

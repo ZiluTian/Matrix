@@ -144,6 +144,66 @@ The Python checker independently recomputes the eight printed lane
 results, applying 32-bit wraparound. It should report
 `Python reference: 8/8 lane outputs match`.
 
+## Disassemble and profile the trace
+
+The [warp assembler](../../../tools/README.md#assemble-and-profile-warp-programs)
+reads the same ROM words back as assembly, and the profiler turns a
+waveform into per-instruction cycle counts. One command runs the
+simulation with a trace and profiles it:
+
+```bash
+bash tools/run_profile.sh warp4
+```
+
+The profiler disassembles the ROM the testbench printed (excerpt —
+the `vector_b` scenario differs from `vector_f` only at PC `0x14`):
+
+```text
+  scenario vector_f, warp 0:
+    00000000  0000008b  lane_id x1
+    00000004  00209093  slli x1, x1, 2
+    00000008  0000a103  lw x2, 0(x1)
+    0000000c  0100a183  lw x3, 16(x1)
+    00000010  00700213  addi x4, x0, 7
+    00000014  00f0100b  set_mask 0xf
+    00000018  00310233  add x4, x2, x3
+    0000001c  0240a023  sw x4, 32(x1)
+    ...
+```
+
+and samples the waveform on every clock edge:
+
+```text
+  trace ends at 1930000 ps, 193 clock cycles sampled
+  log $finish at 1930000 ps
+
+Cycles per executed instruction (19 unique words):
+  0000200b      63 cycles  halt
+  0000a103      10 cycles  lw x2, 0(x1)
+  0240a023      10 cycles  sw x4, 32(x1)
+  0000008b       6 cycles  lane_id x1
+  ...
+
+Lane utilization: mask_q nonzero in 193 of 193 cycles, average
+  3.72 of 4 lanes active (the mask holds between instructions)
+  lane 0: active in 193 cycles, wrote x4 in 16
+  lane 2: active in 169 cycles, wrote x4 in 14
+```
+
+Read the histogram against the
+[microarchitecture](../MICROARCH.md#control-a-three-state-fsm): the
+counts cover the whole run — three launches plus the host's
+scratchpad reads — so they aggregate every execution of each word.
+Per execution, an ALU or control word sits in `instr_q` for two
+sampled cycles (EXECUTE, then the next FETCH); a `lw`/`sw` word sits
+for four, because the lane-sequential memory port visits all four
+slots before the instruction retires. `lane_id` (6 = 3 launches × 2
+cycles) and the memory words follow that rule, while `halt` (63) and
+the zero word (30) dominate: the testbench idles at `halt` and with
+no instruction loaded while the host reads results back. Lane 2 wrote
+`x4` fewer times than lane 0 because the `0xb` launch masks it out of
+the `add`.
+
 ## Where this example lands in silicon
 
 The [archived initial ASAP7 run](../pnr/runs/initial/README.md)

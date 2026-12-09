@@ -26,6 +26,9 @@ DAC 2019.
 | [`def_layer_images.py`](def_layer_images.py) | `python3 tools/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF, and each via is drawn on both connected layers. |
 | [`flow_stage_times.py`](flow_stage_times.py) | `python3 tools/flow_stage_times.py /root/ORFS-may/counter_flow.log` | Extracts the elapsed time of each ORFS stage and prints a `TOTAL` line. |
 | [`vcd_list.py`](vcd_list.py), [`vcd_changes.py`](vcd_changes.py), [`vcd_slice.py`](vcd_slice.py) | `python3 tools/vcd_list.py build/test.vcd clk` | Inspect signal declarations and transitions, or extract a time window from a VCD. Windows use the input file's timestamp units; check its `$timescale`. |
+| [`warp_asm.py`](warp_asm.py) | `python3 tools/warp_asm.py --self-test` | Assembles and disassembles the warp-tile ISA (RV32 subset plus `lane_id`/`set_mask`/`halt`/`join`). `--self-test` verifies every encoding against the golden words in the three testbench ROMs; `--target warp4` rejects branch/join words that fault on that tile. |
+| [`sim_profile.py`](sim_profile.py) | `python3 tools/sim_profile.py build/warp2x4-profile.vcd --log build/warp2x4-profile.log` | Profiles a warp simulation from its VCD: cycles per instruction and PC (disassembled), lane utilization, fetch stalls, split-state timeline, grant arbitration, bank-mask and row usage. `--log` adds the ROM disassembly, PASS line, and a `$finish` cycle cross-check. |
+| [`run_profile.sh`](run_profile.sh) | `bash tools/run_profile.sh warp2x4` | One command: simulate a warp tile with `+reference_rom` and a waveform trace, require the PASS line, then profile the trace. Supports warp4, warp2x4, and bankedwarp. |
 
 The [design profile guide](../designs/README.md) describes the file lists
 and Make configuration. ORFS outputs are grouped by platform, design
@@ -34,6 +37,34 @@ documented there let you select a different tool installation.
 Use `make lint DESIGN=counter` with Verilator installed to inspect RTL
 and testbench width diagnostics. This check is optional and separate
 from the Icarus regressions.
+
+## Assemble and profile warp programs
+
+The three GPU profiles share one decoder (`designs/warp4/rtl/warp_decode.v`),
+so one assembler covers all of them. `warp_asm.py` turns assembly text into
+the exact 32-bit ROM words the testbenches fetch and back again; its
+self-test is the contract check, verifying every mnemonic against golden
+words copied from `warp4_tb.v`, `dual_warp_tb.v`, and `banked_warp_tb.v`:
+
+```bash
+python3 tools/warp_asm.py --self-test                 # encoding contract
+python3 tools/warp_asm.py --disasm 0x00008663         # beq x1, x0, 12
+python3 tools/warp_asm.py --target warp4 kernel.s     # reject faulting words
+```
+
+`run_profile.sh` simulates a warp tile with a waveform trace and profiles
+it in one step. The profiler samples the trace on every clock edge and
+reports cycles per executed instruction and per fetched PC (disassembled),
+lane utilization and per-lane register writes (warp4), fetch-stall cycles
+and the branch split-state timeline (warp2x4), and grant, bank-mask, and
+row usage (bankedwarp). With `--log` it also disassembles the ROM rows the
+testbench prints, echoes the PASS line, and cross-checks the sampled cycle
+count against the `$finish` timestamp:
+
+```bash
+bash tools/run_profile.sh warp2x4     # or warp4, bankedwarp
+python3 tools/sim_profile.py build/warp4-profile.vcd --json   # machine-readable
+```
 
 ## Render a physical floorplan
 
@@ -127,7 +158,8 @@ installing. The `install_openroad.sh`, `build_yosys.sh`, and
 Continuous integration (`.github/workflows/ci.yml`) discovers every
 profile with a standalone testbench and simulates it, runs a VerCore smoke
 program (the full regression needs GCC and Spike), checks the Pico-LLM RTL
-paths and GPGPU-Sim references, validates Markdown links, and parses the
+paths and GPGPU-Sim references, verifies the warp assembler self-test and
+profiles a warp2x4 run, validates Markdown links, and parses the
 shell and Python tools. The [Makefile](../Makefile) wraps the common
 commands. See [the per-design status table](../designs/STATUS.md) for what
 each profile has actually been through.

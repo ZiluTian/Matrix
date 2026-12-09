@@ -52,7 +52,9 @@ Documentation folders such as
 `spec/`, `example/`, `images/`, `results/`, and `pnr/` describe each design
 and its artifacts. Add `sw/` when the design runs software workloads and
 a design-local `tools/` when it needs scripts beyond the
-[shared tools](../tools/README.md).
+[shared tools](../tools/README.md). Every design also carries a
+`MICROARCH.md`: the module hierarchy, control FSMs, datapath,
+protocols, and synthesized resources, linked from the design README.
 
 | File | What to supply |
 | --- | --- |

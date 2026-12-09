@@ -36,6 +36,7 @@ accelerator tile, with no Google binary interface or attached memory.
 
 | Folder | What to find there |
 | --- | --- |
+| [`MICROARCH.md`](MICROARCH.md) | Module hierarchy, skew timing, beat/drain control, and resources. |
 | [`rtl/`](rtl/README.md) | Array interface, operand packing, and timing. |
 | [`tb/`](tb/README.md) | Matrix unit tests and the file interface used by the model driver. |
 | [`example/`](example/README.md) | Trained model, inference driver, exact commands, and walkthrough. |

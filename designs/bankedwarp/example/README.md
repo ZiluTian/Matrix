@@ -89,15 +89,64 @@ RTL waveform, not a GPU simulator: the PTX comparison proves the same
 *values*, while the [two-batch assertions](#3-check-both-the-data-and-the-schedule)
 prove the same *schedule*.
 
+## Disassemble and profile the trace
+
+The [warp assembler and profiler](../../../tools/README.md#assemble-and-profile-warp-programs)
+turn the same run into disassembly and cycle accounting. One command
+simulates with a waveform trace and profiles it:
+
+```bash
+bash tools/run_profile.sh bankedwarp
+```
+
+The profiler's load-bank-mask histogram is the schedule check this
+example has been doing by hand — the split-line load's two batches
+appear exactly once each:
+
+```text
+  trace ends at 1891000 ps, 189 clock cycles sampled
+  log $finish at 1891000 ps
+  bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)
+
+Load bank masks (nonzero):
+  0b0001 (banks 0): 4 cycles
+  0b1000 (banks 3): 1 cycles
+  0b0111 (banks 0,1,2): 1 cycles
+  0b1111 (banks 0,1,2,3): 2 cycles
+
+Warp 0:
+  pending (memory-stall) cycles: 173
+  per-lane pending cycles: lane 0: 164, lane 1: 163, lane 2: 164, lane 3: 166
+
+Compute grants:
+  0b01 (warp 0): 34 cycles
+  0b10 (warp 1): 12 cycles
+```
+
+`0b1000` then `0b0111` are the two batches of the split-line load
+(address 12 on row 0/bank 3, then addresses 16–24 on row 1/banks
+0–2); `0b1111` entries are the fully coalesced lines. The pending
+cycles are the lanes waiting for a later batch — the
+[microarchitecture page](../MICROARCH.md#the-coalescer-one-row-per-grant)
+explains why a lane never waits for a bank, only for its row's turn.
+The grant counts show both warps sharing the three ports across the
+run.
+
 ## Where this example lands in silicon
 
-Like Warp2x4, this profile has no archived run yet; the
-[physical-design guide](../pnr/README.md) gives the commands. One fact
-is already fixed by the RTL: the four banks and the 128-byte scratchpad
-are synthesizable registers, not SRAM macros, so every word this
-example reads or writes becomes a flip-flop in synthesis. When you run
-the flow, read `wns max` and the violation counts in `6_finish.rpt`
-against the 2,000 ps target in [constraint.sdc](../constraint.sdc), and
-compare the batches in your waveform with what the coalescer in
+The archived [P&R runs](../pnr/runs/README.md) tell this example's
+physical story twice. The v1 run missed the 2,000 ps target on the
+host-readback output (17 setup violations); after a function-preserving
+RTL fix that gave the host its own direct bank read, the v2 re-run
+closed timing with 0 violations, worst slack +223.23 ps, and an
+estimated Fmax of 562.82 MHz — see
+[the run archives](../pnr/runs/v2/README.md). One fact is fixed by the
+RTL regardless: the four banks and the 128-byte scratchpad are
+synthesizable registers, not SRAM macros, so every word this example
+reads or writes becomes a flip-flop in synthesis. When you run the
+flow yourself, read `wns max` and the violation counts in
+`6_finish.rpt` against the 2,000 ps target in
+[constraint.sdc](../constraint.sdc), and compare the batches in your
+waveform with what the coalescer in
 [`coalesce_line.v`](../rtl/coalesce_line.v) must produce for the four
 lane addresses above.

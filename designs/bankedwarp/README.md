@@ -25,8 +25,10 @@ Four consecutive 32-bit words go to four different banks. A
 
 ![BankedWarp logical floorplan: two warps with separate coalescers, three grant paths, and four shared banks](images/bankedwarp_tile.svg)
 
-See [how to read the logical floorplan](images/README.md#logical-floorplan).
-The [worked split-line load](example/README.md) follows four words
+See [how to read the logical floorplan](images/README.md#logical-floorplan);
+the [microarchitecture page](MICROARCH.md) documents the grant
+arbiters, coalescer, bank arrays, and the v2 host-port fix. The
+[worked split-line load](example/README.md) follows four words
 from host initialization through the two bank batches to host readback.
 
 ### Physical floorplan

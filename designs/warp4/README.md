@@ -30,7 +30,8 @@ identify the four lanes, warp control, and scratchpad.
 
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
-The [figure guide](images/README.md) explains the diagram and shows
+The [microarchitecture page](MICROARCH.md) documents the FSM, lane
+datapath, and protocols behind the figure. The [figure guide](images/README.md) explains the diagram and shows
 the [physical floorplan](images/README.md#physical-floorplan).
 The [SIMT waveform](images/README.md#simt-in-a-simulation-waveform)
 shows the four lane registers at the same ADD writeback edge.
@@ -44,6 +45,7 @@ branches and a second warp.
 
 | Folder or file | Role |
 | --- | --- |
+| [`MICROARCH.md`](MICROARCH.md) | Module hierarchy, control FSM, lane datapath, memory/host protocols, and resources. |
 | [`rtl/`](rtl/README.md) | Warp decoder, shared PC, lane instances, and scratchpad tile. |
 | [`tb/`](tb/README.md) | Self-checking vector-add kernel, masked-memory and fault tests, and independent Python result checker. |
 | [`example/`](example/README.md) | Annotated kernel, scratchpad map, lane-by-lane results, and the same kernel read as generated CUDA/PTX. |
