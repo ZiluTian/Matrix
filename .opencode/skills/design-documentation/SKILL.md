@@ -66,6 +66,23 @@ write or complete it before marking the design reviewed.
    most recent correction. Report the specific gaps fixed and what was
    actually run.
 
+## Required logical and physical floorplan images
+
+Every design must publish two views and link them from its design
+README: a logical diagram of the RTL organization and a physical
+floorplan image rendered from that design's actual placement. Put both
+in its `images/README.md` reading guide. Embed a previously archived
+placement image by linking to it in place; do not duplicate the asset.
+
+For a missing physical view, run the shared ORFS runner through `place`
+or `finish`, then render the resulting placed database. `3_place.odb`
+is sufficient for a physical floorplan image; label it pre-route.
+Identify the design, technology, stage, and generation command.
+Do not use an illustrative picture or unplaced netlist as placement
+evidence, and do not infer timing closure or DRC results from the image.
+In a cross-design review, verify all profiles have both images,
+the links resolve, and the images render.
+
 ## Diagnose and fix timing violations
 
 Every design that has a physical-design run must have its timing

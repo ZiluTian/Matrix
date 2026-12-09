@@ -83,7 +83,7 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | [`PROFILE.md`](PROFILE.md) | VerCore's RTL list, simulation top, and ORFS configuration |
 | [`results/`](results/) | Paper comparison, simulation artifacts, and waveforms |
 | [`pnr/`](pnr/) | ORFS configuration, timing constraints, physical-design runs, and layout images |
-| [`images/`](images/) | Architecture and logical floorplan figures |
+| [`images/`](images/README.md) | Architecture, logical floorplan, and [physical floorplan](images/README.md#physical-floorplan). |
 | [`VERCORE_REPRODUCTION.md`](VERCORE_REPRODUCTION.md) | The reproduction narrative: paper, decisions, bugs, and the verdict. |
 | [`../../COMPANION_BOOK.md`](../../COMPANION_BOOK.md), [`../../BEGINNERS_GUIDE.md`](../../BEGINNERS_GUIDE.md) | Shared tool setup and the repository's beginner tour. |
 

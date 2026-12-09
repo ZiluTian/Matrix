@@ -57,6 +57,16 @@ or say where cells were placed. The
 [stage-colored placement map](../pnr/images/README.md#find-where-cells-were-placed)
 answers that question.
 
+## Physical floorplan
+
+![VerCore standard-cell placement on ASAP7 after place and route](../pnr/images/final_placement.webp.png)
+
+This OpenROAD image shows actual cell positions with routing hidden.
+Compare it with the [stage-colored placement map](../pnr/images/README.md#find-where-cells-were-placed)
+and the [physical-design walkthrough](../pnr/README.md#42-floorplan-views).
+The module-area rectangles above summarize the RTL; the cells here
+are distributed by the placer.
+
 ## Generate and verify
 
 From the VerCore design directory in WSL, with Matplotlib and the

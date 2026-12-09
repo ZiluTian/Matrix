@@ -1,4 +1,6 @@
-# RNG logical datapath
+# RNG figures
+
+## Logical datapath
 
 ![Xorshift32 state and feedback](rng_datapath.svg)
 
@@ -14,3 +16,11 @@ the current word to the shift logic for the next calculation.
 positions and sizes are illustrative. Follow the
 [worked sequence](../example/README.md#1-compute-the-first-word-by-hand)
 to check each stage's value for seed `1`.
+
+## Physical floorplan
+
+![Xorshift32 standard-cell placement on the 40 by 40 micron ASAP7 die](../pnr/runs/initial/final_placement.webp.png)
+
+The outlines show actual cells in the initial ASAP7 run after place
+and route, with wires hidden. The [run archive](../pnr/runs/initial/README.md)
+has the layout, generation commands, and timing reports.

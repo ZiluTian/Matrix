@@ -33,6 +33,11 @@ to timing files in any folder; VerCore keeps its settings in `pnr/config/`.
 The file lists point to the RTL and testbench sources in their own folders.
 Every design README should explain its own profile files.
 
+Include both a logical diagram and a physical floorplan in the design's
+figure guide. For the physical view, run through `place` and
+[render the placed OpenROAD database](../tools/README.md#render-a-physical-floorplan).
+A completed routing run can also supply its archived placement image.
+
 Documentation folders such as
 `spec/`, `example/`, `images/`, `results/`, and `pnr/` describe each design
 and its artifacts. Add `sw/` when the design runs software workloads and

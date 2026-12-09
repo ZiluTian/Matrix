@@ -18,7 +18,7 @@ observe the sequence repeat.
 | [`rtl/`](rtl/README.md) | Generator, input priority, and clock behavior. |
 | [`tb/`](tb/README.md) | Self-checking simulation with known output words. |
 | [`example/`](example/README.md) | Shift-by-shift calculation and clock-by-clock readback. |
-| [`images/`](images/README.md) | A guide to the state register, feedback, and output. |
+| [`images/`](images/README.md) | State and feedback diagram and [physical floorplan](images/README.md#physical-floorplan). |
 | [`results/`](results/README.md) | Recorded simulator output and the command to reproduce it. |
 | [`pnr/`](pnr/README.md) | ASAP7 synthesis and layout commands and report locations. |
 

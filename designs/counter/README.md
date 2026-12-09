@@ -21,7 +21,7 @@ placement image, timing reports, netlists, and GDS.
 | [`spec/`](spec/README.md) | Port behavior, reset priority, and timing targets. |
 | [`rtl/`](rtl/README.md), [`tb/`](tb/README.md) | Synthesizable counter and self-checking testbench. |
 | [`example/`](example/README.md) | Worked trace from reset through wraparound. |
-| [`images/`](images/README.md) | Logical datapath figure and how to read the placement view. |
+| [`images/`](images/README.md) | Logical datapath and [physical floorplan](images/README.md#physical-floorplan). |
 | [`results/`](results/README.md), [`pnr/`](pnr/README.md) | Simulation and physical-design archives. |
 
 VerCore's `sw/` holds CPU workloads and runtime code, and its local

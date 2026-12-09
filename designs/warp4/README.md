@@ -16,7 +16,8 @@ memory, called a **scratchpad**, shared by all four lanes.
 
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
-The [figure guide](images/README.md) explains how to read the diagram.
+The [figure guide](images/README.md) explains the diagram and shows
+the [physical floorplan](images/README.md#physical-floorplan).
 The [SIMT waveform](images/README.md#simt-in-a-simulation-waveform)
 shows the four lane registers at the same ADD writeback edge.
 

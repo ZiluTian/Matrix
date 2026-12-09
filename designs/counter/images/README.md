@@ -12,10 +12,12 @@ value on the rising clock edge and feeds it back for the next cycle.
 Compare it with the [RTL](../rtl/demo_counter.v) and the
 [transition table](../spec/README.md).
 
-## Physical layout
+## Physical floorplan
 
-The [placement image](../pnr/runs/smoke/README.md) lives beside the
-archived layout and timing reports. Its cell locations represent the
-physical run, while the datapath diagram above explains signal flow.
+![Counter standard-cell placement on the 20 by 20 micron ASAP7 die](../pnr/runs/smoke/final_placement.webp.png)
+
+The [ASAP7 run archive](../pnr/runs/smoke/README.md) includes this
+final OpenROAD placement view and its timing reports. The small
+outlines inside the die are placed cells; wires are hidden.
 To generate metal-layer views from the archived DEF, use the commands
 in the [run notes](../pnr/runs/smoke/README.md).

@@ -21,7 +21,7 @@ accelerator tile, with no Google binary interface or attached memory.
 | [`rtl/`](rtl/README.md) | Array interface, operand packing, and timing. |
 | [`tb/`](tb/README.md) | Matrix unit tests and the file interface used by the model driver. |
 | [`example/`](example/README.md) | Trained model, inference driver, exact commands, and walkthrough. |
-| [`images/`](images/README.md) | How to read the array and follow one product through it. |
+| [`images/`](images/README.md) | Logical array and [physical floorplan](images/README.md#physical-floorplan). |
 | [`results/`](results/README.md) | Recorded matrix and next-token checks. |
 | [`pnr/`](pnr/README.md) | ASAP7 synthesis and physical-design commands. |
 

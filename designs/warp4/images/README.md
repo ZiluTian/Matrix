@@ -1,5 +1,7 @@
 # Warp4 figures
 
+## Logical floorplan
+
 [`warp4_tile.svg`](warp4_tile.svg) is the logical floorplan used in the
 [design overview](../README.md) and [beginner's guide](../BEGINNERS_GUIDE.md).
 Read it from the instruction interface through the shared PC and decoder
@@ -13,6 +15,17 @@ to verify the labels against `u_warp`, `u_decode`, and `lanes` in the
 sizes and locations do not represent silicon area or placement.
 The [physical-design guide](../pnr/README.md) explains how to render
 routed metal layers from a completed DEF.
+
+## Physical floorplan
+
+![Warp4 standard-cell placement in the original ASAP7 run](../pnr/runs/initial/final_placement.webp.png)
+
+This is the final placement view from the
+[initial ASAP7 run](../pnr/runs/initial/README.md), with wires hidden.
+The small outlines show where the tool placed standard cells.
+The lane boxes in the logical diagram do not correspond to reserved
+regions on the die. The archived run notes give its dimensions,
+timing, and regeneration command.
 
 ## SIMT in a simulation waveform
 
