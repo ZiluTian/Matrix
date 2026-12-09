@@ -1,14 +1,14 @@
 ---
 name: Design Documentation
-description: Write or audit VerWarp RTL design READMEs, beginner guides, worked examples, figures, simulation and GPGPU-Sim results, and physical-design reports for undergraduate readers.
+description: Write or audit RTL design READMEs, beginner guides, worked examples, figures, simulation and GPGPU-Sim results, and physical-design reports for undergraduate readers, across every design in the repository.
 ---
 
 ## Standard for this repository
 
-Use the depth of the root beginner's guide and worked examples
-(`BEGINNERS_GUIDE.md`, `designs/vercore/VERCORE_REPRODUCTION.md`, and
-`designs/vercore/example/README.md`, from the repository root) as the
-reference for the other designs. Assume a
+Apply this standard to every design in the repository, not to any single
+one. Use the depth of the root guides (`BEGINNERS_GUIDE.md` and
+`COMPANION_BOOK.md`, from the repository root) as the reference for what
+"a complete explanation" means, scaled to each design. Assume a
 reader knows basic programming and binary/hex but is new to the
 hardware. Give them one concrete example they can follow from input
 through hardware to an observable result. Technical detail should be
