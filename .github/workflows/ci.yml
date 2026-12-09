@@ -1,0 +1,48 @@
+name: RTL simulation checks
+
+# Reruns the self-checking testbenches behind every documented PASS line,
+# plus the independent Python and GPGPU-Sim reference comparisons.
+# Physical design (ORFS) is not run here; see designs/vercore/COMPANION_BOOK.md
+# for the pinned toolchain needed for run_synth.sh.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Counter
+        run: |
+          mkdir -p build
+          bash tools/run_sim.sh counter build/counter.vvp | tee build/counter.log
+          grep -F 'counter: PASS (reset, hold, increment, wrap)' build/counter.log
+
+      - name: Warp4
+        run: |
+          bash tools/run_sim.sh warp4 build/warp4.vvp > build/warp4.log
+          grep -F 'warp4: PASS (vector add, mask, shared scratchpad, faults)' build/warp4.log
+          python3 designs/warp4/tb/check_vectors.py build/warp4.log
+
+      - name: Warp2x4
+        run: |
+          bash tools/run_sim.sh warp2x4 build/warp2x4.vvp > build/warp2x4.log
+          grep -F 'warp2x4: PASS (divergence, join, independent issue, fault isolation)' build/warp2x4.log
+
+      - name: BankedWarp
+        run: |
+          bash tools/run_sim.sh bankedwarp build/bankedwarp.vvp > build/bankedwarp.log
+          grep -F 'bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)' build/bankedwarp.log
+
+      - name: GPGPU-Sim reference comparison
+        run: |
+          bash tools/run_sim.sh warp4 build/gpgpu-warp4.vvp +reference_rom > build/gpgpu-warp4.log
+          bash tools/run_sim.sh warp2x4 build/gpgpu-warp2x4.vvp +reference_rom > build/gpgpu-warp2x4.log
+          python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+            build/gpgpu-warp4.log build/gpgpu-warp2x4.log

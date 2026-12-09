@@ -5,3 +5,10 @@ build/
 
 # Compiled host-side oracle tool
 designs/vercore/tools/host_md5/host_md5
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Personal files that must never be committed from this repository
+Zilu_Tian_OpenAI_Applied_AI_Engineer.*
