@@ -1,5 +1,9 @@
 # Worked example: Pico-LLM completes sentences on the TPU tile
 
+For a smaller first experiment, [run and profile your own matrix](MATMUL_LAB.md).
+That lab shows the packed beats and cycle counts using the same host mapper
+as Pico-LLM.
+
 This is a small, trained **decoder-only Transformer**. A decoder
 predicts the next token from earlier tokens; this example chooses the
 highest-scoring token, appends it, and repeats. To keep the workload

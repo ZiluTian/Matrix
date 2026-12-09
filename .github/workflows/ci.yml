@@ -107,6 +107,17 @@ jobs:
         run: |
           bash tools/run_sim.sh tpu build/tpu.vvp > build/tpu.log
           grep -F 'tpu: PASS' build/tpu.log
+          example=designs/tpu/example
+          python3 "$example/run_matmul.py" "$example/edge_tiles.json" > build/matmul-cpu.json
+          python3 "$example/run_matmul.py" "$example/edge_tiles.json" --vvp build/tpu.vvp \
+            --profile build/matmul.csv --emit-dir build/matmul-tiles > build/matmul-rtl.json
+          python3 "$example/run_matmul.py" "$example/edge_tiles.json" --vvp build/tpu.vvp \
+            --profile build/matmul-stalled.csv --stall-cycles 2 > build/matmul-stalled.json
+          diff build/matmul-cpu.json build/matmul-rtl.json
+          diff build/matmul-rtl.json build/matmul-stalled.json
+          grep -Fx '4,4,1,1,3,9,3,0,6,3,144' build/matmul.csv
+          grep -Fx '4,4,1,1,3,11,3,2,6,3,176' build/matmul-stalled.csv
+          grep -Fx 'ff000401 f901fa04' build/matmul-tiles/tile-0-0.in
           python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp --prompt 'At night, a little cat can' > build/tpu-cat.log
           python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp --prompt 'In the garden, the small dog can' > build/tpu-dog.log
           grep -Fx 'generated: purr . <eos>' build/tpu-cat.log

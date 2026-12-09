@@ -12,7 +12,16 @@ The same compiled testbench accepts `+matrix_in=PATH` and
 file starts with decimal `K` and has `K` lines of two hexadecimal
 32-bit words (`a_column_i b_row_i`) after it. The output file holds
 16 hexadecimal accumulator words in row-major order. The
-[Pico-LLM driver](../example/run_pico_llm.py) writes and reads these
-files in a temporary directory and checks the products. See the
+[shared host mapper](../example/tile_matmul.py) writes and reads these
+files for [Pico-LLM](../example/run_pico_llm.py) and the
+[matrix profiling lab](../example/MATMUL_LAB.md).
+
+| Option | What it changes |
+| --- | --- |
+| `+matrix_stall=N` | Insert `N` rising edges with input valid low after the first accepted beat (if `K > 1`). The allowed range is 0–1000. |
+| `+matrix_profile` | Print `TPU_PROFILE busy accepted stalled drain`, using pre-edge signals while `busy` is high. A ready/valid handshake counts as accepted; ready without valid counts as stalled; busy without ready counts as drain. |
+
+The profile excludes the start edge and includes the completion edge.
+See the
 [recorded simulator output](../results/README.md) for the expected
 pass lines.

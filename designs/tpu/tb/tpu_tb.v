@@ -58,10 +58,26 @@ module tpu_tb;
         end
     endtask
 
-    // Optional matrix service for the Python demo: one K followed by
+    reg profile_enabled = 0;
+    integer busy_cycles = 0, accepted_beats = 0, stall_cycles = 0, drain_cycles = 0;
+    // Sample pre-edge signals: the launch edge is idle; the done edge
+    // still has busy asserted and counts as the last drain edge.
+    always @(posedge clk) begin
+        if (profile_enabled && !reset && busy) begin
+            busy_cycles = busy_cycles + 1;
+            if (!input_ready)
+                drain_cycles = drain_cycles + 1;
+            else if (input_valid)
+                accepted_beats = accepted_beats + 1;
+            else
+                stall_cycles = stall_cycles + 1;
+        end
+    end
+
+    // Optional matrix service for the Python hosts: one K followed by
     // K pairs of packed operand words; write 16 row-major results.
     task run_file(input string input_path, input string output_path);
-        integer input_file, output_file, count, beat, index;
+        integer input_file, output_file, count, beat, index, stall;
         reg [31:0] a_word, b_word;
         begin
             input_file = $fopen(input_path, "r");
@@ -69,14 +85,23 @@ module tpu_tb;
                 $fatal(1, "cannot open %s", input_path);
             if ($fscanf(input_file, "%d", count) != 1 || count < 1 || count > 255)
                 $fatal(1, "matrix input needs K in the range 1..255");
+            if (!$value$plusargs("matrix_stall=%d", stall))
+                stall = 0;
+            if (stall < 0 || stall > 1000)
+                $fatal(1, "matrix stall must be in the range 0..1000");
             launch(count[7:0]);
             for (beat = 0; beat < count; beat = beat + 1) begin
                 if ($fscanf(input_file, "%h %h", a_word, b_word) != 2)
                     $fatal(1, "missing operand beat %0d in %s", beat, input_path);
                 send(a_word, b_word);
+                if (beat == 0 && count > 1)
+                    repeat (stall) @(posedge clk);
             end
             $fclose(input_file);
             drain();
+            if (profile_enabled)
+                $display("TPU_PROFILE %0d %0d %0d %0d",
+                         busy_cycles, accepted_beats, stall_cycles, drain_cycles);
             output_file = $fopen(output_path, "w");
             if (!output_file)
                 $fatal(1, "cannot open %s", output_path);
@@ -98,6 +123,7 @@ module tpu_tb;
         if ($value$plusargs("matrix_in=%s", matrix_in)) begin
             if (!$value$plusargs("matrix_out=%s", matrix_out))
                 $fatal(1, "matrix service needs +matrix_out=PATH");
+            profile_enabled = $test$plusargs("matrix_profile");
             run_file(matrix_in, matrix_out);
             $finish;
         end

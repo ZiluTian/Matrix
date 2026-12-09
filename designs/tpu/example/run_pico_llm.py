@@ -4,75 +4,11 @@ from collections import Counter
 from contextlib import nullcontext
 import json
 import math
-import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from corpus import recombination_cases, tokenize, training_sentences, validation_cases
-
-
-TILE = 4
-
-
-def transpose(matrix):
-    return list(zip(*matrix))
-
-
-def cpu_matmul(left, right):
-    columns = transpose(right)
-    return [[sum(a * b for a, b in zip(row, col)) for col in columns]
-            for row in left]
-
-
-def pack_bytes(values):
-    return sum((value & 0xFF) << (8 * byte) for byte, value in enumerate(values))
-
-
-def signed_word(value):
-    return value if value < (1 << 31) else value - (1 << 32)
-
-
-class RtlMatmul:
-    def __init__(self, executable, folder):
-        self.executable = executable
-        self.inputs = folder / "tile.in"
-        self.outputs = folder / "tile.out"
-        self.calls = 0
-
-    def __call__(self, left, right):
-        rows, inner, cols = len(left), len(right), len(right[0])
-        if not 1 <= inner <= 255:
-            raise ValueError("the tile needs K in the range 1..255")
-        result = [[0] * cols for _ in range(rows)]
-        for row in range(0, rows, TILE):
-            for col in range(0, cols, TILE):
-                # Pad partial tiles with zeros. Every real output receives
-                # exactly K signed products in the array.
-                tile_rows, tile_cols = min(TILE, rows - row), min(TILE, cols - col)
-                beats = []
-                for k in range(inner):
-                    a = pack_bytes(left[row + i][k] for i in range(tile_rows))
-                    b = pack_bytes(right[k][col + j] for j in range(tile_cols))
-                    beats.append(f"{a:08x} {b:08x}\n")
-                self.inputs.write_text(f"{inner}\n" + "".join(beats), encoding="ascii")
-                run = subprocess.run(
-                    ["vvp", str(self.executable), f"+matrix_in={self.inputs}",
-                     f"+matrix_out={self.outputs}"],
-                    text=True, capture_output=True, timeout=10,
-                )
-                if run.returncode:
-                    raise RuntimeError(run.stdout + run.stderr)
-                words = [signed_word(int(word, 16)) for word in self.outputs.read_text().split()]
-                if len(words) != TILE * TILE:
-                    raise RuntimeError("simulator did not return a complete tile")
-                self.calls += 1
-                for i in range(tile_rows):
-                    start = i * TILE
-                    result[row + i][col:col + tile_cols] = words[start:start + tile_cols]
-        # Check each tile path before nonlinear operations can hide errors.
-        if result != cpu_matmul(left, right):
-            raise RuntimeError(f"RTL and CPU disagree on a {rows}x{inner}x{cols} product")
-        return result
+from tile_matmul import RtlMatmul, cpu_matmul, transpose
 
 
 def quantize(matrix):

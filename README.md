@@ -31,8 +31,14 @@ routing, and GDS export.*
 | [BankedWarp](designs/bankedwarp/README.md) | Two four-lane warps with line coalescing, four shared-memory banks, and simultaneous load and store batches. |
 | [TPU](designs/tpu/README.md) | Signed INT8 systolic matrix tile with a [Pico-LLM worked example](designs/tpu/example/README.md) running a trained toy Transformer. |
 
-For both GPU designs, the [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
-shows how to translate the test kernels to PTX and verify their lane outputs.
+Compare the three GPU profiles in the [warp tile guide](designs/GPU_GUIDE.md).
+The [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) shows the PTX reference
+path used for Warp4 and Warp2x4. For the TPU, the
+[matrix profiling lab](designs/tpu/example/MATMUL_LAB.md) accepts your own
+matrix and measures its launches in RTL.
+
+See the [open-source hardware review](docs/OPEN_SOURCE_HARDWARE_REVIEW.md)
+for the projects that informed these labs and what to build next.
 
 ## A first pass through the designs
 
