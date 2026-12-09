@@ -50,6 +50,49 @@ This is **reconvergence**: the lanes share a PC again, and their
 registers keep the different results. The state machine that saves the
 path and restores the mask is in [`warp_core.v`](../../warp4/rtl/warp_core.v).
 
+## Follow the kernel from CUDA to PTX
+
+The RTL's explicit save-and-restore has a CUDA counterpart: a
+divergent `if` in a kernel. The
+[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md)
+translates this exact ROM into PTX (via
+[`translate.py`](../../../tools/gpgpu_sim/translate.py)) and runs it on
+a GPU simulator. The generated branch body for warp 0 — one label per
+PC, `beq_0_r<N>` is register `x<N>`:
+
+```text
+beq_0_pc_8:
+    @active setp.eq.u32 cond, r1, r0;  // compare x1 with zero
+    @cond bra beq_0_pc_14;             // lane 0 takes the branch
+beq_0_pc_c:
+    @active add.u32 r4, r0, 20;        // fall-through path: x4 = 20
+beq_0_pc_10:
+    bra beq_0_pc_1c;                   // join +12 -> the common PC
+beq_0_pc_14:
+    @active add.u32 r4, r0, 10;        // taken path: x4 = 10
+beq_0_pc_18:
+    bra beq_0_pc_1c;                   // join +4  -> the same PC
+beq_0_pc_1c:
+    ...                                // all lanes store x4 together
+```
+
+The three ideas line up one-to-one:
+
+- **Divergence** is the `@cond bra`: only lane 0's predicate is true,
+  so only lane 0 branches — the PTX equivalent of executing the taken
+  path with mask `0001`.
+- **The RTL's saved mask and PC** have no PTX instruction: hardware
+  reconvergence (or the compiler) owns that bookkeeping instead. The
+  translator makes this explicit by turning *both* `join` instructions
+  into plain jumps to the same label, `beq_0_pc_1c`.
+- **Reconvergence** is the shared target: both arms branch to the same
+  address, exactly where the RTL restores the full mask and all four
+  lanes store `[10, 20, 20, 20]`.
+
+Matching output words across the two systems does not require them to
+execute the two arms in the same order — the RTL saves the deferred
+path explicitly, while GPGPU-Sim's hardware scheduler chooses.
+
 ## 3. Watch the other warp keep running
 
 The testbench [holds warp 0's fetch response](../tb/dual_warp_tb.v#L138-L151)

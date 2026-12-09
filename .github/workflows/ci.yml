@@ -2,7 +2,7 @@ name: RTL simulation checks
 
 # Reruns the self-checking testbenches behind every documented PASS line,
 # plus the independent Python and GPGPU-Sim reference comparisons.
-# Physical design (ORFS) is not run here; see designs/vercore/COMPANION_BOOK.md
+# Physical design (ORFS) is not run here; see COMPANION_BOOK.md
 # for the pinned toolchain needed for run_synth.sh.
 
 on:

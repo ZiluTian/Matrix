@@ -60,7 +60,7 @@ answers that question.
 ## Generate and verify
 
 From the VerCore design directory in WSL, with Matplotlib and the
-[physical-design toolchain](../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+[physical-design toolchain](../../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
 
 ```bash
 python3 tools/arch_diagram.py images/vercore_pipeline.png

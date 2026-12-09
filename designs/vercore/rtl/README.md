@@ -5,8 +5,9 @@ compressed instructions — exactly the spec in `spec/requirements.txt`
 (§3.1 verbatim). Every synthesis and simulation run in this repo reads
 these files; nothing here is generated.
 
-See [RTL and the five-stage pipeline explained](../BEGINNERS_GUIDE.md#2-read-the-cpu-as-hardware)
-for clocked logic, forwarding, hazards, and the multiplier.
+See the [reproduction guide](../VERCORE_REPRODUCTION.md) for the
+microarchitecture decisions and the [beginner's guide](../../../BEGINNERS_GUIDE.md)
+for clocked logic and RTL reading in general.
 
 | File | Role |
 | --- | --- |

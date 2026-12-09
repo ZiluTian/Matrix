@@ -1,31 +1,36 @@
-# VerCore, Rebuilt — A Companion Book to the Design Conductor Reproduction
+# VerCore, Rebuilt — Reproduction of the Design Conductor Paper
 
 *What an AI coding agent did when asked to reproduce arXiv:2603.08716v1 —
 "Design Conductor: An agent autonomously builds a 1.5 GHz Linux-capable
 RISC-V CPU" — from the paper's verbatim requirements document.*
 
-This book is the narrative companion to the repository you are reading.
-Every claim in it is backed by a file in the repo, a log, or a command you
-can rerun (Appendix B). Where the reproduction deviates from the paper —
-and there were several — the deviation and its reason are stated plainly.
+This guide is the narrative of the VerCore reproduction. The shared
+environment and toolchain setup that every design in this repository
+uses is documented in the [companion book](../../COMPANION_BOOK.md);
+the beginner's tour of the whole repository is the
+[root beginner's guide](../../BEGINNERS_GUIDE.md).
+Every claim in this guide is backed by a file in the repo, a log, or a
+command you can rerun (Appendix B). Where the reproduction deviates from
+the paper — and there were several — the deviation and its reason are
+stated plainly.
 
-New to CPU or chip design? The [beginner’s guide](BEGINNERS_GUIDE.md) explains
-the concepts used here, with pointers into the actual source code and reports.
+New to CPU or chip design? The [beginner's guide](../../BEGINNERS_GUIDE.md)
+explains the hardware concepts used here, with pointers into the actual
+source code and reports.
 
 ---
 
 ## Contents
 
 1. [The Task](#1-the-task)
-2. [Setting the Stage: Environment and Tools](#2-setting-the-stage-environment-and-tools)
-3. [From Words to Microarchitecture](#3-from-words-to-microarchitecture)
-4. [Writing the RTL](#4-writing-the-rtl)
-5. [The Verification Harness: Cycle-Exact Against Spike](#5-the-verification-harness-cycle-exact-against-spike)
-6. [The Bugs the Harness Caught](#6-the-bugs-the-harness-caught)
-7. [Benchmarks: MD5 and CoreMark](#7-benchmarks-md5-and-coremark)
-8. [The Road to Silicon: Physical Design](#8-the-road-to-silicon-physical-design)
-9. [The Verdict: Reproduction vs Paper](#9-the-verdict-reproduction-vs-paper)
-10. [Reflections](#10-reflections)
+2. [From Words to Microarchitecture](#2-from-words-to-microarchitecture)
+3. [Writing the RTL](#3-writing-the-rtl)
+4. [The Verification Harness: Cycle-Exact Against Spike](#4-the-verification-harness-cycle-exact-against-spike)
+5. [The Bugs the Harness Caught](#5-the-bugs-the-harness-caught)
+6. [Benchmarks: MD5 and CoreMark](#6-benchmarks-md5-and-coremark)
+7. [The Road to Silicon: Physical Design](#7-the-road-to-silicon-physical-design)
+8. [The Verdict: Reproduction vs Paper](#8-the-verdict-reproduction-vs-paper)
+9. [Reflections](#9-reflections)
 - [Appendix A: File Map](#appendix-a-file-map)
 - [Appendix B: Reproduction Commands](#appendix-b-reproduction-commands)
 - [Appendix C: Tool Versions](#appendix-c-tool-versions)
@@ -67,7 +72,7 @@ the paper's numbers, and if not, why not? The answer, assembled in
 `results/paper_comparison.md`, is: **CoreMark 3,765–3,858 vs 3,261
 (1.15–1.18×), CPI 1.22–1.25 vs ≤ 1.5 requirement, physical design
 completed through GDS with area within the paper's ballpark** — details in
-chapters 8–9.
+chapters 7–8.
 
 ### 1.3 The requirements document (the only input)
 
@@ -105,11 +110,11 @@ Three things in this document shape the whole project:
 1. **"verify cycle-by-cycle against Spike"** — Spike is not just a
    correctness oracle here; it is the *timing* oracle. The testbench must
    compare every committed architectural write in order, not just final
-   results. This drives the entire verification design (chapter 5).
+   results. This drives the entire verification design (chapter 4).
 2. **"register file as flip flops … reads any time, writes at next edge"**
    — a prescriptive microarchitecture constraint that forbids the usual
    register-file macros and fixes the read/write timing of the ID/WB
-   interface (chapter 3).
+   interface (chapter 2).
 3. **"Aim for a clock rate of 1.6 GHz"** with the CPI ≤ 1.5 constraint —
    the paper's realized 1.48 GHz and the reproduction's SDC target of
    676 ps (= 1.479 GHz) both live here.
@@ -133,100 +138,13 @@ Three things in this document shape the whole project:
 
 ---
 
-## 2. Setting the Stage: Environment and Tools
-
-### 2.1 Why WSL
-
-The work happens on a Windows machine, but every EDA tool involved is
-Linux-native. The solution: the repository lives on the Windows filesystem
-(`C:\Users\...\design_conductor_reprod`), and **all tool execution happens
-inside WSL Ubuntu 24.04** (running as root), invoked as:
-
-```
-wsl -d Ubuntu-24.04 -u root -- bash <script>
-```
-
-Two hard-won environment lessons:
-
-- **PowerShell mangles complex shell logic.** `$(...)`, nested quotes, and
-  `$_` get eaten or reinterpreted on the way through. The rule adopted:
-  any non-trivial logic lives in a `tools/*.sh` file and is invoked through
-  WSL; one-liners are kept trivial. Several debugging sessions were lost to
-  this before the rule was adopted.
-- **WSL `/tmp` is not durable across separate `wsl` invocations** in this
-  setup; anything that must survive between steps goes into the repo tree
-  or a named path like `/root/...`.
-
-### 2.2 The toolchain
-
-**Frontend / verification:**
-
-| Tool | Version | Role |
-| --- | --- | --- |
-| `riscv64-unknown-elf-gcc` | 13.2 | Bare-metal cross-compiler for tests and CoreMark |
-| Spike | 1.1.1-dev | RISC-V ISA simulator; golden reference for cycle-exact verification (`--log-commits` trace) |
-| Icarus Verilog | 12.0 | RTL simulation: testbench + core; cycle/insn/CPI measurement |
-| Python 3 | 3.12 | Score math, trace post-processing, MD5 host harness |
-
-**Backend / physical design:**
-
-| Tool | Version | Role |
-| --- | --- | --- |
-| Yosys | 0.71+ (built from master, CMake) | Logic synthesis RTL → ASAP7 gate netlist |
-| OpenROAD + OpenSTA | 26Q2-1164-g08f67ee5ec (prebuilt deb) | Place & route, static timing, area |
-| ORFS (OpenROAD Flow Scripts) | commit `b23706a6` (2026-05-19) | The RTL→GDS orchestration flow |
-| ASAP7 PDK | bundled with ORFS platform | 7 nm predictive standard-cell libraries (RVT) |
-| KLayout (Python module) | 0.30 | GDS handling / DRC support in the finish stage |
-
-Tool acquisition notes:
-
-- The OpenROAD/OpenSTA prebuilt deb comes from VaultLink
-  (`https://vaultlink.precisioninno.com/api/releases/latest` → versioned
-  `.deb` download). At the time of this work the latest release was 26Q2,
-  built 2026-05-14.
-- Yosys had to be **built from master**: the ORFS synthesis scripts use
-  `read_verilog -defer -sv` and (on master) `read_liberty -unit_delay`,
-  neither of which exists in the distro's 0.33. The build is a CMake
-  build (`../../tools/build_yosys.sh`) with two traps documented there: the
-  vendored ABC submodule must be initialized, and `pkg-config` must be
-  installed *before* configuring or CMake silently drops Tcl support
-  (losing the `-c/--tcl-scriptfile` option the ORFS scripts depend on).
-- ORFS itself is a shallow clone at `/root/ORFS` (master) plus a worktree
-  at `/root/ORFS-may` pinned to the May-2026 commit. Chapter 8 explains
-  why the May commit — not master — is the one that runs the flow.
-
-### 2.3 The shape of the whole flow
-
-```
-spec/requirements.txt  (paper's verbatim spec — the ONLY input)
-        │
-        ▼   design decisions recorded in spec/design_proposal.md
-rtl/*.v   5-stage in-order RV32I+ZMMUL pipeline (9 modules)
-        │
-        ▼   verification loop (tools/run_test.sh, tools/run_all_tests.sh)
-tb/vercore_tb.v   Spike-trace cycle-exact comparison + magic protocol
-        │         directed tests: t_alu t_mul t_mem t_branch t_md5 → 5/5 PASS
-        ▼
-sw/coremark_port + sw/tests   CoreMark 2K run, EEMBC CRC validation,
-        │                     score = iterations × freq / timed-cycles
-        ▼   physical design (../../tools/run_synth.sh)
-ORFS: synth → floorplan → place → cts → route → finish
-        │   SDC 676 ps (1.479 GHz); `vercore` synthesizes core-only
-        ▼
-results/paper_comparison.md   vs paper: 3261 / ≤1.5 / 1.48 GHz / 2809 µm²
-```
-
-Each arrow is a chapter of this book.
-
----
-
-## 3. From Words to Microarchitecture
+## 2. From Words to Microarchitecture
 
 The first deliverable of the reproduction (mirroring the paper's §3.2
 "design proposal" step) is `spec/design_proposal.md`: every sentence of the
 spec turned into an engineering decision, written down *before* RTL exists.
 
-### 3.1 Spec sentence → decision
+### 2.1 Spec sentence → decision
 
 | Spec says | Decision |
 | --- | --- |
@@ -234,14 +152,14 @@ spec turned into an engineering decision, written down *before* RTL exists.
 | "simple 5-stage pipelined, in-order, single-issue" | Classic IF/ID/EX/MEM/WB; no out-of-order, no dual-issue tricks |
 | "DO NOT support compressed instructions" | No C-extension decode; every instruction is 32-bit; fetch is always pc, pc+4 |
 | "register file as flip flops … reads any time, writes at next rising edge" | 32×32 flip-flop array: async reads in ID, synchronous write port in WB. No macros — which also means the register file is real, countable area in the final GDS |
-| "Instruction/data cache interface (32-bit datapath)" | `ic_*` fetch port and `dc_*` load/store port as core boundaries; the cache *model* lives testbench-side (see 3.4) |
+| "Instruction/data cache interface (32-bit datapath)" | `ic_*` fetch port and `dc_*` load/store port as core boundaries; the cache *model* lives testbench-side (see 2.4) |
 | "clock input, reset_n asserted low" | Single clock domain, single active-low async reset |
 | "CPI ≤ 1.5 … maximize CoreMark … aim 1.6 GHz" | CPI strategy below; frequency realized via the 676 ps SDC (1.479 GHz) |
-| "OpenROAD flow scripts … ASAP7 … GDSII" | Phase 2 toolchain (chapter 8) |
-| "verify cycle-by-cycle against Spike" | Verification harness design (chapter 5) |
+| "OpenROAD flow scripts … ASAP7 … GDSII" | Phase 2 toolchain (chapter 7) |
+| "verify cycle-by-cycle against Spike" | Verification harness design (chapter 4) |
 | "inputs valid 70% into the cycle, outputs valid 20%" | Timing budget for the physical design: setup path must close with the input arriving 30% of the period late; reflected in the SDC I/O delays |
 
-### 3.2 The pipeline, concretely
+### 2.2 The pipeline, concretely
 
 - **Stage modules are combinational** (`if_stage.v`, `id_stage.v`,
   `ex_stage.v`, `mem_stage.v`, `wb_stage.v`); **all pipeline registers live
@@ -260,7 +178,7 @@ spec turned into an engineering decision, written down *before* RTL exists.
   load-use (1 cycle) and multiply (1 cycle). This is the single most
   important CPI decision in the design.
 
-### 3.3 The multiplier
+### 2.3 The multiplier
 
 ZMMUL's four operations (`mul`, `mulh`, `mulhsu`, `mulhu`, funct3 =
 000/001/010/011) share one hardware multiplier in `riscv_zmmul_mul.v`:
@@ -278,7 +196,7 @@ for one cycle** while the product registers out (1 stall per mul — cheap,
 and CoreMark's mix has few multiplies). funct3 = 100/101 are treated as
 NOPs (not architecturally reachable in ZMMUL).
 
-### 3.4 The cache boundary — and why it matters for area
+### 2.4 The cache boundary — and why it matters for area
 
 The spec asks for cache *interfaces*, not caches. The reproduction puts a
 behavioral 64 KB RAM (`rtl/cache_model.v`) **outside** the `vercore`
@@ -289,7 +207,7 @@ module, testbench-side. Two consequences:
    metric directly** — the 2,809 µm² figure is comparable without any
    subtraction. This is a deliberate structural choice, not an accident.
 
-### 3.5 Termination protocol
+### 2.5 Termination protocol
 
 The core has no traps, CSRs, or syscalls (the spec never asks for them).
 Programs therefore terminate by writing a magic word to `0x10` —
@@ -297,13 +215,13 @@ Programs therefore terminate by writing a magic word to `0x10` —
 forever. The testbench watches that address, reports, and `$finish`es.
 Timing-sensitive programs additionally stamp `STAR`/`STOP` markers at
 `0x14` so the testbench can measure the *timed region* independently
-(used by CoreMark, chapter 7).
+(used by CoreMark, chapter 6).
 
 ---
 
-## 4. Writing the RTL
+## 3. Writing the RTL
 
-### 4.1 File inventory
+### 3.1 File inventory
 
 | File | Role |
 | --- | --- |
@@ -314,11 +232,11 @@ Timing-sensitive programs additionally stamp `STAR`/`STOP` markers at
 | `rtl/mem_stage.v` | Data-cache drive (store byte-enables, load select/extend), writeback-value selection |
 | `rtl/wb_stage.v` | Register-file write port gating (`wb_reg_write && rd != 0`, gated low during global stall) |
 | `rtl/regfile.v` | 32×32 flip-flop register file: async read, sync write (the spec's prescriptive constraint) |
-| `rtl/riscv_zmmul_mul.v` | Radix-4 Booth + Wallace multiplier, registered output (3.3) |
+| `rtl/riscv_zmmul_mul.v` | Radix-4 Booth + Wallace multiplier, registered output (2.3) |
 | `rtl/cache_model.v` | TB-side behavioral 64 KB RAM (deliberately *not* part of `vercore`) |
 | `rtl/vercore_defs.vh` | Shared constants (opcode/funct encodings); `include`d inside each module body |
 
-### 4.2 Style notes that paid off later
+### 3.2 Style notes that paid off later
 
 - **Single clock, single reset, registers in one file.** When the physical
   flow needed clock-tree and reset behavior to be boring, it was.
@@ -335,7 +253,7 @@ Timing-sensitive programs additionally stamp `STAR`/`STOP` markers at
   resolution): `cache_model regfile riscv_zmmul_mul if id ex mem wb vercore
   tb` with `-g2012 -I rtl`. This order is baked into `tools/run_test.sh`.
 
-### 4.3 What the RTL does *not* have
+### 3.3 What the RTL does *not* have
 
 No compressed-instruction decode, no CSRs, no traps, no divide, no
 caches, no branch predictor, no scoreboard beyond simple forwarding. Every
@@ -346,7 +264,7 @@ machines that hit the stated metrics are the point.
 
 ---
 
-## 5. The Verification Harness: Cycle-Exact Against Spike
+## 4. The Verification Harness: Cycle-Exact Against Spike
 
 The spec's verification clause — "verify cycle-by-cycle against Spike" —
 is the most consequential sentence in the document, because it dictates
@@ -354,7 +272,7 @@ what "correct" means: not merely *the final answer matches*, but *every
 architectural state change happens at the same point in the instruction
 stream, in the same order*. That is what makes CPI numbers meaningful.
 
-### 5.1 The moving parts
+### 4.1 The moving parts
 
 | Piece | File | Job |
 | --- | --- | --- |
@@ -364,7 +282,7 @@ stream, in the same order*. That is what makes CPI numbers meaningful.
 | Testbench | `tb/vercore_tb.v` | Runs the DUT, compares each DUT write against the next expected Spike event, counts mismatches, watches the magic word at `0x10`, reports cycles/insns/CPI |
 | Drivers | `tools/run_test.sh`, `tools/run_all_tests.sh` | Build + run one test or the whole suite |
 
-### 5.2 Comparison semantics
+### 4.2 Comparison semantics
 
 The TB maintains an ordered expectation list from the Spike trace. On every
 cycle where the DUT commits a write (`wb_reg_write` with `rd != 0`, or a
@@ -381,9 +299,9 @@ At the end: `RESULT: PASS/FAIL`, total cycles, committed instructions,
 CPI = cycles/insns, and the mismatch count. The directed tests ran with
 trace comparison **on**; the long CoreMark run runs with comparison off
 (the Spike trace for millions of instructions is huge and the EEMBC CRC
-check plus marker timing already prove correctness — chapter 7).
+check plus marker timing already prove correctness — chapter 6).
 
-### 5.3 The suite
+### 4.3 The suite
 
 | Test | What it exercises | Cycles (v2) | Insns | CPI (v2) | Mismatches |
 | --- | --- | --- | --- | --- | --- |
@@ -400,22 +318,22 @@ CPI 1.2496 — one stall per mul; v2's two-cycle multiplier costs one extra
 stall cycle per mul, taking t_mul to 1.4603 while every other test is
 unchanged (multiplies are rare outside the mul-focused test).
 
-### 5.4 Why this harness earned its keep
+### 4.4 Why this harness earned its keep
 
 Two real bugs were caught *only because* the comparison is cycle-exact and
-per-write (chapter 6). A final-value-only checker would have passed both
+per-write (chapter 5). A final-value-only checker would have passed both
 RISC-V runs and hidden the MD5 undefined behavior until it corrupted a
 longer message.
 
 ---
 
-## 6. The Bugs the Harness Caught
+## 5. The Bugs the Harness Caught
 
 Two bugs, two completely different classes — and both were found by the
 verification loop, exactly the failure mode the paper's agent also had to
 survive (§4: the agent's review/test loop catching its own mistakes).
 
-### 6.1 RTL bug: the shift-amount mux (`ex_stage.v`)
+### 5.1 RTL bug: the shift-amount mux (`ex_stage.v`)
 
 **Symptom:** `t_alu` mismatched Spike on shift instructions.
 
@@ -434,7 +352,7 @@ shift_amt = alu_src ? imm[4:0] : rs2_val[4:0];
 folds many shift patterns, so a C-only test can silently skip the buggy
 path. `t_alu` uses inline asm for every instruction class.
 
-### 6.2 Software bug: undefined behavior in MD5 length padding (`t_md5.c`)
+### 5.2 Software bug: undefined behavior in MD5 length padding (`t_md5.c`)
 
 **Symptom:** MD5 results wrong for messages where the bit-length no longer
 fits in 32 bits... more precisely: wrong for *every* message, because the
@@ -466,7 +384,7 @@ hashlib disagrees → the C code. All four vectors
 `10046f07…` 1000 pseudo-random bytes) matched hashlib on host **and** on
 the DUT after the fix.
 
-### 6.3 What the bugs have in common
+### 5.3 What the bugs have in common
 
 Neither bug was visible in "does the program finish." Both were visible
 only in *what the machine computed, step by step*. That is the argument
@@ -476,13 +394,13 @@ algorithmic code.
 
 ---
 
-## 7. Benchmarks: MD5 and CoreMark
+## 6. Benchmarks: MD5 and CoreMark
 
 The spec names one performance metric — CoreMark — and the reproduction
 adds MD5 as a second, self-checking algorithmic workload (its outputs are
 externally known via Python's `hashlib`, so it verifies *and* measures).
 
-### 7.1 CoreMark ground rules
+### 6.1 CoreMark ground rules
 
 CoreMark (EEMBC) ships with a strict porting rule, quoted from its README:
 **"NOT ALLOWED: Changing of source file other than `core_portme*`"** —
@@ -504,7 +422,7 @@ The build needs `-lgcc`: `core_list_init` contains a software division
 (`__udivsi3`) that libgcc provides. Forgetting this link flag produced a
 confusing "undefined reference" that cost one debug cycle.
 
-### 7.2 The known-CRC saga (a bug in the *expectation*, not the port)
+### 6.2 The known-CRC saga (a bug in the *expectation*, not the port)
 
 The first full port run completed and reported **FAIL**:
 
@@ -528,7 +446,7 @@ debugging: **replicate on the golden simulator first, simulate the DUT
 only to confirm.** Fixing the driver to `0x8e3a` turned the run to PASS
 with all three CRCs verified *in hardware*.
 
-### 7.3 Timing and scoring
+### 6.3 Timing and scoring
 
 The CoreMark README defines the reported number N as **iterations per
 second** with seeds 0,0,0x66, size=2000. Since simulation cycle counts are
@@ -543,7 +461,7 @@ The timed region is measured by the testbench: `cm_main.c` stores
 iteration loop; the TB captures cycle and instruction counts between the
 two stores, independent of setup/teardown.
 
-### 7.4 Results
+### 6.4 Results
 
 | Run | Timed cycles | Timed insns | CPI | Cycles/iter | Score @ 1.48 GHz |
 | --- | --- | --- | --- | --- | --- |
@@ -563,9 +481,9 @@ two stores, independent of setup/teardown.
   taking the score from 3,858 to **3,765 iterations/s at 1.48 GHz
   (2.54 CoreMark/MHz)** vs the paper's **3,261 (= 2.20 CoreMark/MHz)**:
   still **1.15× the paper**, and the price paid for the timing closure of
-  §8.5.
+  §7.5.
 
-### 7.5 Reading the delta honestly
+### 6.5 Reading the delta honestly
 
 The paper's 3,261 implies ≈ 454k cycles per iteration at 1.48 GHz; the
 reproduced core needs 383.7k — 15% fewer cycles. Candidate explanations,
@@ -586,19 +504,19 @@ to the reader. What is *not* in doubt: the same benchmark, the same seeds,
 the same size, the same unmodified kernels, and a hardware-validated CRC
 check.
 
-### 7.6 MD5 (secondary benchmark)
+### 6.6 MD5 (secondary benchmark)
 
 `t_md5` hashes four vectors (empty, "abc", 64 bytes, 1,000 pseudo-random
 bytes) and compares against `hashlib`. It ran 63,794 cycles at CPI 1.0968
 — the highest-ILP workload in the suite (long dependency-free byte loops),
 which is itself a useful CPI data point: the core approaches CPI ≈ 1.1 on
-favorable code. The MD5 length-field UB bug it exposed is chapter 6.2.
+favorable code. The MD5 length-field UB bug it exposed is chapter 5.2.
 
 ---
 
-## 8. The Road to Silicon: Physical Design
+## 7. The Road to Silicon: Physical Design
 
-### 8.1 What the flow must produce
+### 7.1 What the flow must produce
 
 The spec asks for "final GDSII output, along with area and timing
 information," using "the OpenROAD flow scripts" and "the ASAP7 platform/PDK."
@@ -614,7 +532,7 @@ synth → floorplan → place → cts → route → finish
 and captures the full log. It reads the repository inputs directly
 through the [VerCore design profile](PROFILE.md).
 
-### 8.2 Design configuration and constraints
+### 7.2 Design configuration and constraints
 
 `pnr/config/vercore_config.mk` (modeled on ORFS's `gcd` example):
 
@@ -628,7 +546,7 @@ realized frequency; the spec's aim was 1.6 GHz), with I/O delays set from
 the spec's timing budget — inputs valid 70% into the cycle, outputs valid
 20% (`clk_io_pct 0.2` in the ORFS formulation).
 
-Because `vercore` is the core-only top (cache model testbench-side, §3.4),
+Because `vercore` is the core-only top (cache model testbench-side, §2.4),
 the flow's area numbers are directly comparable to the paper's 2,809 µm²
 ex-cache figure — no subtraction needed.
 
@@ -648,7 +566,7 @@ straight lines on M5/M6 are the PDN straps (vertical 0.12 µm /
 horizontal 0.288 µm, 5.4 µm pitch), not signals. Per-layer views with
 exact counts: `pnr/README.md` §4.3.
 
-### 8.3 The toolchain journey (the honest part)
+### 7.3 The toolchain journey (the honest part)
 
 Getting ORFS to run against the available OpenROAD turned into the most
 instruction-rich phase of the whole reproduction. The sequence:
@@ -703,7 +621,7 @@ by the yosys-from-master build; the distro's 0.33 still too old).
 compat-scan tooling and the attempt-1 patches remain in the repo as the
 documented history of why the worktree exists.
 
-### 8.4 Stage results (run v1 — single-cycle multiplier)
+### 7.4 Stage results (run v1 — single-cycle multiplier)
 
 The full flow completed on the May-2026 ORFS + OpenROAD 26Q2 pair with zero
 flow modifications. Stage-by-stage (all numbers from the run's own logs):
@@ -721,7 +639,7 @@ The v1 artifacts (GDS/DEF/netlist/finish report) are preserved in
 `pnr/runs/v1/` — the large binaries (GDS/DEF/netlist) are committed
 through Git LFS.
 
-### 8.5 The timing verdict — and the v2 redesign
+### 7.5 The timing verdict — and the v2 redesign
 
 The flow completed, but the timing verdict is unambiguous: **the design does
 not meet the 676 ps (1.479 GHz) target.** The CTS-stage estimate (834.9 MHz)
@@ -734,9 +652,9 @@ the floorplan has margin. The bottleneck is structural: a combinational
 32×32 Booth-Wallace multiplier cannot fit a 676 ps budget in ASAP7.
 
 This is precisely the kind of feedback loop the paper's agent had to run
-(§10.3): the physical design rejected the microarchitecture, so the
+(§9.3): the physical design rejected the microarchitecture, so the
 microarchitecture changed. **v2** splits the Wallace reduction tree into two
-pipeline stages at level 3 (§3.3): Booth + levels 1–3 in cycle 1, levels 4–6
+pipeline stages at level 3 (§2.3): Booth + levels 1–3 in cycle 1, levels 4–6
 + CPA + sign corrections in cycle 2; latency 1→2, stalls per mul 1→2. The
 handshake logic is latency-agnostic, so the change is confined to
 `riscv_zmmul_mul.v` — verified by the full directed suite (Spike
@@ -770,7 +688,7 @@ local edit to `riscv_zmmul_mul.v` re-verified by the same harness. The
 area story improved too: v2 is 0.89× the paper's 2,809 µm² (v1 was 0.85×),
 i.e. the pipeline registers cost ~115 µm² (+4.8%) and are well worth it.
 
-### 8.6 Corner and interpretation notes
+### 7.6 Corner and interpretation notes
 
 - The ASAP7 platform default corner in ORFS is **BC** (best case); the
   paper's frequency/area figures are not stated to be corner-specific in
@@ -783,7 +701,7 @@ i.e. the pipeline registers cost ~115 µm² (+4.8%) and are well worth it.
 
 ---
 
-## 9. The Verdict: Reproduction vs Paper
+## 8. The Verdict: Reproduction vs Paper
 
 | Metric | Paper | Reproduction | Verdict |
 | --- | --- | --- | --- |
@@ -806,7 +724,7 @@ is robust because the measurement is cycle-based (frequency-independent)
 and hardware CRC-validated. The one metric not reproduced is frequency: v1's
 post-route STA missed the 676 ps target on the multiplier (834.9 MHz); the v2
 pipelined multiplier (verified 5/5 against Spike, CoreMark 3,765) lifted the
-flow to **1,167.9 MHz — +40% over v1, still short of 1.479 GHz** (§8.5).
+flow to **1,167.9 MHz — +40% over v1, still short of 1.479 GHz** (§7.5).
 The honest reading: the methodology and the benchmark results reproduce;
 the paper's exact frequency does not, and the residual (a −180 ps stage-2
 multiplier path) is documented with concrete next levers. All numbers are
@@ -814,9 +732,9 @@ tracked live in `results/paper_comparison.md`.
 
 ---
 
-## 10. Reflections
+## 9. Reflections
 
-### 10.1 What was hard
+### 9.1 What was hard
 
 1. **Toolchain archaeology.** More engineering time went into making the
    *flow* run than into anything after RTL debug: an OpenROAD version
@@ -825,20 +743,20 @@ tracked live in `results/paper_comparison.md`.
    CMake that silently disabled Yosys's Tcl support. The lesson that
    generalized: **when a flow and a tool disagree, find the commit where
    they were tested together instead of patching the flow** — the
-   contemporary-pair decision (8.3) removed an entire class of problems at
+   contemporary-pair decision (§7.3) removed an entire class of problems at
    once, and the compat-scan tools made the decision evidence-based.
 2. **Expectation bugs are real bugs.** The CoreMark FAIL that turned out
-   to be a transposed known-CRC table (7.2) wasted a full diagnostic cycle
+   to be a transposed known-CRC table (§6.2) wasted a full diagnostic cycle
    — but the discipline that found it (replicate on Spike first) is
    exactly right, and the fix was a one-character-class change in the
    *driver*, not the port.
-3. **UB that "works" everywhere.** The MD5 shift-by-≥32 bug (6.2) produced
+3. **UB that "works" everywhere.** The MD5 shift-by-≥32 bug (§5.2) produced
    identical wrong results on x86 and RISC-V because both mask the shift
    count. Deterministic UB is the worst kind: it looks like behavior. The
    host-harness pattern (same C, host vs target, independent oracle) is the
    cheap defense.
 
-### 10.2 What worked well
+### 9.2 What worked well
 
 - **Cycle-exact verification from day one.** Both real bugs were caught by
   it, early, with minimal debug surface.
@@ -846,11 +764,11 @@ tracked live in `results/paper_comparison.md`.
   (37 min of iverilog) ran while Yosys was being rebuilt and docs updated;
   nothing blocked on nothing.
 - **The spec as contract.** Every design decision traces to a sentence
-  (3.1); every omission is justified (4.3). When the paper's numbers were
+  (§2.1); every omission is justified (§3.3). When the paper's numbers were
   compared at the end, there was no ambiguity about what was supposed to
   be measured.
 
-### 10.3 On the paper itself
+### 9.3 On the paper itself
 
 The paper's claim is *autonomy*: an agent, unattended for ~12 hours, going
 from a requirements document to GDSII. This reproduction is the same
@@ -858,14 +776,14 @@ pipeline with a human-in-the-loop agent — interactive turns instead of one
 unattended run. The interesting asymmetry: the paper's agent had to survive
 exactly the failure modes documented here (its own RTL bugs, its own
 software UB, its own toolchain misadventures) *without* a human to redirect
-it. The reproduction's toolchain detour (8.3) — which a human decided to
+it. The reproduction's toolchain detour (§7.3) — which a human decided to
 abandon mid-stream — is precisely the kind of judgment call an autonomous
 agent would have to make alone, and the paper does not document whether
 its agent faced equivalent choices. That gap between "reproduced the
 numbers" and "reproduced the autonomy" is the honest summary of this
 exercise.
 
-### 10.4 What a follow-up could add
+### 9.4 What a follow-up could add
 
 - TC/WC corner reruns for frequency/area sensitivity.
 - A Linux-booting variant (the paper's title says "Linux-capable"; the
@@ -881,12 +799,12 @@ exercise.
 ```
 designs/vercore/
 ├── README.md                     project status / progress log
-├── COMPANION_BOOK.md             this book
+├── VERCORE_REPRODUCTION.md       this guide
 ├── config.mk, rtl.f              ORFS configuration and synthesis source list
 ├── sim.f, sim.top                 simulation-only files and testbench top
 ├── spec/
 │   ├── requirements.txt          the paper's verbatim spec (the ONLY input)
-│   └── design_proposal.md        spec → microarchitecture decisions (ch. 3)
+│   └── design_proposal.md        spec → microarchitecture decisions (ch. 2)
 ├── rtl/
 │   ├── vercore.v                 core top: pipeline regs, PC, stalls, ports
 │   ├── if_stage.v id_stage.v ex_stage.v mem_stage.v wb_stage.v
@@ -906,7 +824,7 @@ designs/vercore/
 │   ├── coremark/                 unmodified EEMBC checkout
 │   ├── coremark_port/            core_portme.h + cm_main.c (the port)
 │   └── build/                    generated .elf/.hex (not tracked)
-├── images/                     design figures: pipeline+memory, module floorplan
+├── images/                       design figures: pipeline+memory, module floorplan
 ├── pnr/
 │   ├── config/vercore_config.mk  ORFS design config (55% util, flat synth)
 │   ├── config/vercore.sdc        676 ps clock + I/O delays
@@ -930,11 +848,15 @@ designs/vercore/
 └── (folder READMEs: example/, rtl/, pnr/, results/ — roles, verification, commands)
 ```
 
-The [shared tools](../../tools/README.md) live at the repository root.
+The [shared tools](../../tools/README.md) live at the repository root, as
+do the [companion book](../../COMPANION_BOOK.md) (environment and tool
+setup) and the [beginner's guide](../../BEGINNERS_GUIDE.md).
 
 ## Appendix B: Reproduction Commands
 
-All commands run from the VerCore design directory through WSL:
+All commands run from the VerCore design directory through WSL. The
+repository-wide command list, including the shared simulation and ORFS
+runners, is in the [companion book's Appendix A](../../COMPANION_BOOK.md#appendix-a-reproduction-commands):
 
 ```bash
 # full directed-test suite (Spike cycle-exact compare)
@@ -969,18 +891,12 @@ wsl -d Ubuntu-24.04 -u root -- bash tools/waveform_shots.sh
 
 ## Appendix C: Tool Versions
 
-| Tool | Version / identifier |
-| --- | --- |
-| Host | Windows + WSL Ubuntu 24.04 (root) |
-| GCC (cross) | riscv64-unknown-elf-gcc 13.2 |
-| Spike | 1.1.1-dev |
-| Icarus Verilog | 12.0 |
-| Python | 3.12 |
-| Yosys | 0.71+ (git bc7e35f27, CMake release build, /root/yosys/build-rel/yosys) |
-| OpenROAD / OpenSTA | 26Q2-1164-g08f67ee5ec (prebuilt deb, /usr/bin) |
-| ORFS | master clone /root/ORFS (5d5989f, 2026-12-07); **used**: worktree /root/ORFS-may (b23706a6, 2026-05-19) |
-| ASAP7 | ORFS-bundled platform (asap7sc7p5t_* libs, RVT) |
-| KLayout | 0.30.14 (python module) |
+The pinned versions of the shared toolchain are listed in the
+[companion book's Appendix B](../../COMPANION_BOOK.md#appendix-b-tool-versions).
+The VerCore-specific builds are: Yosys 0.71+ from git `bc7e35f27`
+(CMake release build at `/root/yosys/build-rel/yosys`), and the ORFS
+worktree `/root/ORFS-may` pinned to `b23706a6` (2026-05-19), the
+contemporary pair described in §7.3.
 
 ---
 
@@ -989,8 +905,11 @@ wsl -d Ubuntu-24.04 -u root -- bash tools/waveform_shots.sh
 Every stage of the pipeline has (a) a measured wall-clock runtime on this
 reproduction's host (WSL, 14 cores) and (b) an explicit correctness gate —
 the check that decides whether the stage's output may be trusted and the
-next stage started. Runtimes below are from the two completed v1/v2 flow
-runs (parseable from any flow log with `../../tools/flow_stage_times.py`).
+next stage started. The general gate descriptions are in the
+[companion book](../../COMPANION_BOOK.md#5-stage-runtimes-and-correctness-gates);
+this appendix records VerCore's measured runtimes. Runtimes below are from
+the two completed v1/v2 flow runs (parseable from any flow log with
+`../../tools/flow_stage_times.py`).
 
 ### D.1 Front end: RTL → verified bitstream image
 
@@ -999,11 +918,11 @@ runs (parseable from any flow log with `../../tools/flow_stage_times.py`).
 | RTL compile | `iverilog -g2012 -I rtl …` (inside `tools/run_test.sh`) | ~2–5 s | Zero errors/warnings. Necessary but not sufficient — elaboration catches syntax/genvar mistakes only. |
 | Directed suite | `tools/run_all_tests.sh` (builds + runs all 5 tests) | ~1–2 min total (t_md5 dominates) | **The primary RTL gate.** The TB converts Spike's commit log (`spike --log-commits --isa=rv32izmmul`) into a trace and compares *every architectural register write* of the DUT — PC, rd, value, in order. Pass = `RESULT: PASS` magic at 0x10 **and** `mismatches=0`. A single wrong ALU op, shift amount, or stall decision shows up as an out-of-order or wrong-valued write. |
 | MD5 cross-check | inside `t_md5` | (in suite above) | Second, independent oracle: the 4 MD5 digests computed *in hardware* must equal Python `hashlib.md5` byte-for-byte. Catches bugs Spike and the DUT could share only if both were wrong in the same way (they aren't — different codebases). |
-| CoreMark N=10 | `tools/run_coremark_test.sh 10 6000000` | ~10–40 min (3.93M timed cycles at ~6.5k cycles/s sim rate; build + Spike steps add overhead) | EEMBC's own self-check: `crc_list/crc_matrix/crc_state` must equal the known-good constants **0xe714 / 0x1fd7 / 0x8e3a** on the DUT (chapter 7.2 explains why these, not a host-computed value, are the reference). STAR/STOP marker stores at 0x14 delimit the timed region. Full Spike trace-compare is available (`--compare`) but impractical at 3.9M insns; the CRCs + marker timing are the acceptance criterion. |
+| CoreMark N=10 | `tools/run_coremark_test.sh 10 6000000` | ~10–40 min (3.93M timed cycles at ~6.5k cycles/s sim rate; build + Spike steps add overhead) | EEMBC's own self-check: `crc_list/crc_matrix/crc_state` must equal the known-good constants **0xe714 / 0x1fd7 / 0x8e3a** on the DUT (chapter 6.2 explains why these, not a host-computed value, are the reference). STAR/STOP marker stores at 0x14 delimit the timed region. Full Spike trace-compare is available (`--compare`) but impractical at 3.9M insns; the CRCs + marker timing are the acceptance criterion. |
 
 Rule adopted: **no RTL change is accepted until the full directed suite is
 5/5 PASS with 0 mismatches** (this is exactly what caught the shift-mux bug,
-chapter 6.1, and the multiplier's stale-result bug during the v2 rewrite).
+chapter 5.1, and the multiplier's stale-result bug during the v2 rewrite).
 
 ### D.2 Back end: netlist → GDS (ORFS stages)
 
@@ -1015,7 +934,7 @@ stage's own report/log — no separate tooling needed.
 | synth (Yosys) | ~0.7 / 0.5 min | Gate-level netlist `1_2_yosys.v` + `synth_stat.txt` | Cell/area report is sane vs RTL complexity (17.4k cells / 2,260 µm² v2); **no latches inferred** (grep yosys log for `$dlatch`/`$_DLATCH_` — every state element must be a DFF, matching the 5-stage spec); SDC clock period extracted (676 ps). Note: ORFS does not run formal equivalence checking here — the downstream STA + the fact that the *same RTL* passed simulation is the practical assurance. |
 | floorplan | ~0.5 / 0.7 min | Die/core region, PDN grid, tap/endcap cells | Utilization equals the configured target (55%); core area reported (3,766 µm²); **PDN connectivity check passes** (`PSM-0040 All shapes on net VDD are connected`); tap cell count > 0 (latch-up protection). |
 | place | ~3.5 / 2.2 min | Legalized placement, timing-driven | Detail-place DRC clean (no overlaps); HPWL reported (72.4k µm v1); timing-driven mode reports its worst slack as a sanity signal (place-stage slack is *optimistic* — pre-CTS, pre-route). |
-| cts | ~3.1 / 3.3 min | Clock tree (113 buffers v1) | **Clock skew report** (setup skew 17.6 ps v2 / 33.5 ps v1 — target ≪ period); insertion delays balanced; `report_clock_min_period` gives the first Fmax estimate (this is where v1's 834.9 MHz verdict was already visible — chapter 8.5). |
+| cts | ~3.1 / 3.3 min | Clock tree (113 buffers v1) | **Clock skew report** (setup skew 17.6 ps v2 / 33.5 ps v1 — target ≪ period); insertion delays balanced; `report_clock_min_period` gives the first Fmax estimate (this is where v1's 834.9 MHz verdict was already visible — chapter 7.5). |
 | route | ~24.8 / 25.3 min | Routed metal (the long pole: ~75% of flow time) | **DRC violations = 0** (`DRT-0199 Number of violations = 0`); **antenna = 0** (`ANT-0001/0002`); post-route STA is the first *real* timing verdict (wire + slew delays now included — this is where v1's −521 ps and v2's −180 ps were measured). |
 | finish | ~1.0 / 0.7 min | Final STA, power/IR, GDS | Final STA vs SDC: WNS/TNS + `report_clock_min_period` (the frequency verdict); IR drop % reported; cell-type area breakdown must sum to the reported design area (cross-check); **GDS merge integrity**: KLayout must report `All LEF cells have matching GDS/OAS cells` and `No orphan cells in the final layout` — an orphan-cell warning would mean the GDS is not a faithful mirror of the routed netlist. |
 
@@ -1062,7 +981,7 @@ is generated by a committed script and documented command-by-command in
   shapes drawn per-segment per layer, placed vias as faint dots plus an
   8 × 8 µm zoom inset per layer; M2–M7 carry the signals (M2/M3
   dominate: 64k/70k wire segments), M1 = rails/pin access only,
-  M8/M9 unused — matches the §8.2 stack description; the overview grid
+  M8/M9 unused — matches the §7.2 stack description; the overview grid
   carries per-panel counts.
 - **Real GTKWave waveform renders** (`results/waveforms/`): GTKWave's
   own PostScript renderer driven headless (Xvfb + Tcl API), *not* redrawn
@@ -1083,4 +1002,5 @@ the C → ISA → pipeline → GDS connection. Run it with
 
 ---
 
-*End of book. The live numbers live in `results/paper_comparison.md`.*
+*End of the VerCore reproduction guide. The live numbers live in
+`results/paper_comparison.md`.*

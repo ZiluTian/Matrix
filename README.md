@@ -32,15 +32,18 @@ shows how to translate the test kernels to PTX and verify their lane outputs.
 ## A first pass through the designs
 
 If you know basic programming and binary numbers, start with simulation.
-Read one worked example, predict an output, and check it before looking
-at synthesis or layout. Every row below runs with Icarus Verilog alone;
-only VerCore's C tests need the RISC-V toolchain, and its archived
-results let you read the whole story without installing anything.
+The [beginner's guide](BEGINNERS_GUIDE.md) teaches the shared ideas —
+RTL, simulation, CUDA-to-PTX compilation, and the physical-design flow —
+using the smallest designs as examples. Read one worked example, predict
+an output, and check it before looking at synthesis or layout. Every row
+below runs with Icarus Verilog alone; only VerCore's C tests need the
+RISC-V toolchain, and its archived results let you read the whole story
+without installing anything.
 
 | Read in this order | Question to answer | What you need |
 | --- | --- | --- |
 | [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? | Icarus Verilog |
-| [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? | Icarus; RISC-V tools for the C tests |
+| [2. VerCore: follow an instruction](designs/vercore/VERCORE_REPRODUCTION.md) | How does a C load become a memory read and then a register write? | Icarus; RISC-V tools for the C tests |
 | [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? | Icarus Verilog |
 | [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? | Icarus Verilog |
 | [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? | Icarus Verilog |
@@ -55,16 +58,16 @@ together. Warp2x4 adds branch paths and a choice of which warp runs next.
 
 | Concept | Where it is taught |
 | --- | --- |
-| Clock edges, reset, and registered state | [Counter example](designs/counter/example/README.md) |
-| Five-stage pipeline, hazards, forwarding, flushes | [VerCore beginner's guide](designs/vercore/BEGINNERS_GUIDE.md) |
-| Multiplier arithmetic: Booth recoding, carry-save trees | [VerCore guide §2](designs/vercore/BEGINNERS_GUIDE.md#how-the-multiplier-avoids-a-long-chain-of-additions) and [multiplier RTL](designs/vercore/rtl/riscv_zmmul_mul.v) |
+| Clock edges, reset, and registered state | [Counter example](designs/counter/example/README.md) and [beginner's guide §2](BEGINNERS_GUIDE.md#2-read-rtl-as-state-and-logic) |
+| Five-stage pipeline, hazards, forwarding, flushes | [VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md) |
+| Multiplier arithmetic: Booth recoding, carry-save trees | [VerCore reproduction guide §2.3](designs/vercore/VERCORE_REPRODUCTION.md#23-the-multiplier) and [multiplier RTL](designs/vercore/rtl/riscv_zmmul_mul.v) |
 | Bare metal, ELF images, linker scripts | [VerCore worked example §1–2](designs/vercore/example/README.md) |
 | Simulation versus static timing: CPI, slack, Fmax | [VerCore results](designs/vercore/README.md#results-at-a-glance) and [report walkthrough](designs/vercore/pnr/REPORTS.md) |
-| RTL to GDS: synthesis, floorplan, CTS, routing, DRC | [VerCore P&R guide](designs/vercore/pnr/README.md) and the [counter smoke run](designs/counter/pnr/runs/smoke/README.md) |
+| RTL to GDS: synthesis, floorplan, CTS, routing, DRC | [Beginner's guide §5](BEGINNERS_GUIDE.md#5-turn-rtl-into-a-layout), [VerCore P&R guide](designs/vercore/pnr/README.md), and the [counter smoke run](designs/counter/pnr/runs/smoke/README.md) |
 | SIMT: warps, lanes, and active masks | [Warp4 beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) |
 | Branch divergence, reconvergence, warp arbitration | [Warp2x4 README](designs/warp2x4/README.md) and [worked example](designs/warp2x4/example/README.md) |
 | Memory banks, conflicts, and coalescing | [BankedWarp README](designs/bankedwarp/README.md) and [worked example](designs/bankedwarp/example/README.md) |
-| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) |
+| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) and the CUDA-to-PTX sections of the [Warp4](designs/warp4/example/README.md#follow-the-kernel-from-cuda-to-ptx), [Warp2x4](designs/warp2x4/example/README.md#follow-the-kernel-from-cuda-to-ptx), and [BankedWarp](designs/bankedwarp/example/README.md#follow-the-kernel-from-cuda-to-ptx) examples |
 | Reading waveforms and layout reports as evidence | [Waveform guides](designs/warp4/images/README.md#simt-in-a-simulation-waveform), [layer views](designs/vercore/pnr/images/layers/README.md) |
 
 ## Run a design
@@ -81,7 +84,7 @@ Continuous integration reruns all four testbenches and the independent
 Python and GPGPU-Sim comparisons on every push.
 
 Physical design needs the [ORFS toolchain](tools/README.md) and the
-pinned environment in the [companion book](designs/vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+pinned environment in the [companion book](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
 
 ```bash
 bash tools/run_synth.sh --design counter

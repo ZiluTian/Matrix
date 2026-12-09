@@ -53,7 +53,7 @@ bash tools/run_sim.sh counter build/counter.vvp
 ```
 
 Expect `counter: PASS (reset, hold, increment, wrap)`. Only the layout
-step needs the [ORFS toolchain](../vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+step needs the [ORFS toolchain](../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
 
 ```bash
 bash tools/run_synth.sh --design counter

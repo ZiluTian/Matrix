@@ -41,6 +41,65 @@ assembler.
 | `0x28` | `04102023` | `sw x1,64(x0)` — all lanes write one address. Lane 3 goes last, leaving 12. |
 | `0x2c` | `0000200b` | `halt` — complete the launch and let the host read scratchpad. |
 
+## Follow the kernel from CUDA to PTX
+
+The same kernel written as small CUDA programs — the shape a GPU
+programmer would recognize — and the PTX (NVIDIA's virtual
+instruction set) that [`translate.py`](../../../tools/gpgpu_sim/translate.py)
+actually generates from the ROM words above. The full round trip,
+including running it through GPGPU-Sim, is the
+[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md).
+
+```c
+// Equivalent CUDA for the full-mask launch (scratch = the tile's
+// 128-byte shared memory; mask 0xb is written with a predicated store):
+unsigned lane = threadIdx.x % 32;        // the lane index
+unsigned off  = lane * 4;               // byte offset into scratch
+out[lane]     = a[lane] + b[lane];      // a at scratch+off, b at +16
+```
+
+Each translated ROM label is one PC; the excerpt below is the generated
+PTX for the vector-add body (`vector_f_0_r<N>` is the lane's register
+`x<N>`; `active` is the predicate standing in for the RTL's active
+mask):
+
+```text
+vector_f_0_pc_0:
+    @active mov.u32 r1, lane;          // lane_id x1
+vector_f_0_pc_4:
+    @active shl.b32 r1, r1, 2;         // slli x1,x1,2  -> byte offset
+vector_f_0_pc_8:
+    add.u32 addr, r1, 0;               // lw x2,0(x1): address math
+    cvt.u64.u32 ptr, addr;
+    add.u64 ptr, %0, ptr;              // %0 = scratch base
+    @active ld.global.u32 r2, [ptr];
+vector_f_0_pc_c:
+    ...                                // lw x3,16(x1), same shape
+vector_f_0_pc_18:
+    @active add.u32 r4, r2, r3;        // add x4,x2,x3
+```
+
+Two mapping facts worth keeping:
+
+- **The active mask becomes a PTX predicate.** The RTL's `set_mask`
+  emits `and.b32 temp, bit, <mask>; setp.ne.u32 active, temp, 0;`, and
+  every lane-visible effect is guarded with `@active`. A masked lane
+  still executes the instruction; the predicate suppresses only its
+  writes. PTX calls this *predication*, and it is exactly what the
+  `0xdeadbeef` sentinel checks.
+- **The per-lane store unrolls.** The RTL's single `sw x4,32(x1)`
+  becomes four `st.global.u32` instructions, one per lane, each
+  additionally guarded by `lane == N` — because PTX stores go through
+  one pointer register, while the RTL computes each lane's address in
+  parallel.
+
+The compiler-disassembly analogy holds: PTX is to a GPU what the ROM
+dump is to this tile — a verifiable instruction-level view of the same
+program — and the [instruction trace above](#instruction-trace) plays
+the role of disassembly. With CUDA installed, the tutorial shows how to
+compile `reference.cu` and grep the emitted PTX for the same
+predicated branches.
+
 ## Follow lane 2 in both launches
 
 The [testbench](../tb/warp4_tb.v) gives lane 2 `a=33` and `b=9`.

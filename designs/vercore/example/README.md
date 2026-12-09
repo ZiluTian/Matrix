@@ -5,8 +5,9 @@ VerCore's five pipeline stages do to execute them. This is the "hello
 world" tour of the whole reproduction: the core RTL that executes
 this example also supplies the physical run in `pnr/` (§5).
 
-If ISA, ELF, or pipeline stages are new to you, start with
-[C programs and the CPU that runs them](../BEGINNERS_GUIDE.md#1-turn-a-c-program-into-bytes).
+If ISA, ELF, or pipeline stages are new to you, start with the
+[beginner's guide](../../../BEGINNERS_GUIDE.md) for the shared hardware
+concepts, then follow the CPU tour below.
 
 | File | Role |
 | --- | --- |

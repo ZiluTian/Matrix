@@ -5,8 +5,8 @@ description: Write or audit VerWarp RTL design READMEs, beginner guides, worked 
 
 ## Standard for this repository
 
-Use the depth of the VerCore beginner's guide and worked C-to-pipeline
-example (`designs/vercore/BEGINNERS_GUIDE.md` and
+Use the depth of the root beginner's guide and worked examples
+(`BEGINNERS_GUIDE.md`, `designs/vercore/VERCORE_REPRODUCTION.md`, and
 `designs/vercore/example/README.md`, from the repository root) as the
 reference for the other designs. Assume a
 reader knows basic programming and binary/hex but is new to the

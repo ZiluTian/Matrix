@@ -61,6 +61,34 @@ In the [waveform guide](../images/README.md#memory-waveform), compare
 these two edges with the contiguous load at 205 ns (one batch) and the
 16-byte stride at 1735–1765 ns (four batches on bank 0).
 
+## Follow the kernel from CUDA to PTX
+
+The same loads written the way a CUDA programmer would write them — and
+the part a compiler never sees:
+
+```c
+unsigned lane = threadIdx.x % 32;        // 0..3 here
+unsigned off  = lane * 4;               // byte offset in scratch
+value[lane]   = data[12 + off];         // the split-line load above
+```
+
+Each lane's load is one `ld.global.u32` in PTX (the
+[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md) shows the
+generator, [`translate.py`](../../../tools/gpgpu_sim/translate.py),
+emitting exactly that shape from these ROM words; BankedWarp's memory
+cases are not yet part of the recorded comparison set, so treat this as
+the CUDA-level view rather than a verified run).
+
+The point of the comparison is what is *missing*: nothing in the CUDA
+program or the PTX mentions banks, rows, or batches. A compiler cannot
+see the memory's port structure, so the split into two batches — bank
+mask `1000` then `0111` at 695 ns and 705 ns above — is a
+**microarchitectural decision the tile's coalescer makes in hardware**,
+invisible at every layer above it. Verifying that decision needs the
+RTL waveform, not a GPU simulator: the PTX comparison proves the same
+*values*, while the [two-batch assertions](#3-check-both-the-data-and-the-schedule)
+prove the same *schedule*.
+
 ## Where this example lands in silicon
 
 Like Warp2x4, this profile has no archived run yet; the

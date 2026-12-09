@@ -31,7 +31,7 @@ branches and a second warp.
 | --- | --- |
 | [`rtl/`](rtl/README.md) | Warp decoder, shared PC, lane instances, and scratchpad tile. |
 | [`tb/`](tb/README.md) | Self-checking vector-add kernel, masked-memory and fault tests, and independent Python result checker. |
-| [`example/`](example/README.md) | Annotated kernel, scratchpad map, and lane-by-lane results. |
+| [`example/`](example/README.md) | Annotated kernel, scratchpad map, lane-by-lane results, and the same kernel read as generated CUDA/PTX. |
 | [`results/`](results/README.md) | Recorded simulation output and Python cross-check. |
 | [`pnr/`](pnr/README.md) | ASAP7 artifact recipes, timing checks, and instructions for inspecting the routed layout. |
 | [`BEGINNERS_GUIDE.md`](BEGINNERS_GUIDE.md) | First tour of SIMT, the lane mask, and what happens at each clock edge. |

@@ -3,7 +3,7 @@
 Run these examples **from the VerCore design directory in WSL**. VerCore's
 software tests require RISC-V GCC, Spike, Icarus Verilog, and Python 3;
 the reusable simulation runner needs only Icarus. Physical design
-requires the [pinned ORFS toolchain](../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools).
+requires the [pinned ORFS toolchain](../../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools).
 Use `git lfs pull` to inspect committed ELF, HEX, VCD, or physical-design
 artifacts. Use `build/` for new outputs you want to compare with committed files.
 
@@ -120,10 +120,10 @@ and [manual export instructions](../results/README.md#23-the-renders).
 | [`find_fail.sh`](find_fail.sh) | You need Spike's instructions just before the completion store. Pass a `.commit.log` as the argument; it prints context around the first store to `0x10`. The stored value distinguishes pass from fail. |
 | [`check_md5_ktable.py`](check_md5_ktable.py), [`host_md5/`](host_md5/README.md) | You suspect the MD5 constants or software rather than the CPU. Run `python3 tools/check_md5_ktable.py` for `K table OK` and `S table OK`; the host harness checks MD5 against `hashlib`. |
 | [`diag_coremark.sh`](diag_coremark.sh) | You are investigating a benchmark that fails to finish. It is a one-iteration diagnostic script using the original local setup, with a log at `/tmp/cm1.log`. Use `run_coremark_test.sh` for normal measurements. |
-| [`install_openroad.sh`](../../../tools/install_openroad.sh), [`install_klayout.sh`](../../../tools/install_klayout.sh), [`build_yosys.sh`](../../../tools/build_yosys.sh) | You are setting up the pinned environment. These scripts install software or build into the WSL installation, not the repository. Check the [expected versions](../COMPANION_BOOK.md#appendix-c-tool-versions) first. |
+| [`install_openroad.sh`](../../../tools/install_openroad.sh), [`install_klayout.sh`](../../../tools/install_klayout.sh), [`build_yosys.sh`](../../../tools/build_yosys.sh) | You are setting up the pinned environment. These scripts install software or build into the WSL installation, not the repository. Check the [expected versions](../../../COMPANION_BOOK.md#appendix-b-tool-versions) first. |
 | [`chk_or_cmds.sh`](../../../tools/chk_or_cmds.sh), [`chk_grt.sh`](../../../tools/chk_grt.sh), [`scan_openroad_compat.sh`](../../../tools/scan_openroad_compat.sh) | You are diagnosing missing Tcl commands or routing helpers in an OpenROAD binary. These inspect tool command support against ORFS scripts and assume the original ORFS paths. |
 | [`test_yosys_s_tcl.sh`](../../../tools/test_yosys_s_tcl.sh), [`yosys_wrap.sh`](../../../tools/yosys_wrap.sh) | You are diagnosing the ORFS-to-Yosys invocation. The first tries a small Tcl-driven build in `/tmp`; the second records environment and arguments in `/tmp/yosys_env_dump.txt` before invoking Yosys. |
-| `probe_vaultlink.sh`, `probe_vaultlink2.sh` | Historical diagnostics for locating the OpenROAD package. Follow the [documented tool setup](../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools) for a normal reproduction. |
+| `probe_vaultlink.sh`, `probe_vaultlink2.sh` | Historical diagnostics for locating the OpenROAD package. Follow the [documented tool setup](../../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools) for a normal reproduction. |
 
 Python may create an ignored `__pycache__/` directory beside these
 scripts; the source files above are the files to read and run.

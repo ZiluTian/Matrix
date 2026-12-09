@@ -6,7 +6,7 @@ run, and every layout image — including the reading guides for them
 (§3–4). The GDS/DEF/SPEF/netlist binaries are committed through Git
 LFS (§3.3); the runner is `../../tools/run_synth.sh`; the RTL is `../rtl/`.
 
-See [physical design explained](../BEGINNERS_GUIDE.md#4-turn-rtl-into-a-layout)
+See the [beginner's guide's physical-design chapter](../../../BEGINNERS_GUIDE.md#5-turn-rtl-into-a-layout)
 for synthesis, metal layers, timing files, and sign-off terminology.
 
 ```
@@ -430,4 +430,4 @@ must stay consistent with it.
 
 - Verdict table vs the paper: `../results/paper_comparison.md`.
 - Waveform renders (t_mul run): `../results/README.md` §2.
-- Narrative: `../COMPANION_BOOK.md` §8 + Appendices D–E.
+- Narrative: [`../VERCORE_REPRODUCTION.md`](../VERCORE_REPRODUCTION.md) §7 + Appendices D–E.

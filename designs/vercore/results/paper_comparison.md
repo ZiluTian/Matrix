@@ -103,7 +103,7 @@ reduction, area still 0.89× the paper — but the 1.479 GHz target is still
 missed** (stage-2 multiplier path, post-route overhead ate the pre-route
 margin; TNS −17.1 µs). Next lever: cut the Wallace tree one level earlier
 (after lv2) or go 3-stage — a local RTL edit re-verified by the same
-harness. Stage runtimes + per-stage correctness gates: COMPANION_BOOK.md
+harness. Stage runtimes + per-stage correctness gates: VERCORE_REPRODUCTION.md
 Appendix D.
 
 Note: VerCore's cache/memory model is testbench-side by construction
