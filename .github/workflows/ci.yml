@@ -40,6 +40,15 @@ jobs:
           bash tools/run_sim.sh bankedwarp build/bankedwarp.vvp > build/bankedwarp.log
           grep -F 'bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)' build/bankedwarp.log
 
+      - name: TPU matrix tile and mini-LLM
+        run: |
+          bash tools/run_sim.sh tpu build/tpu.vvp > build/tpu.log
+          grep -F 'tpu: PASS' build/tpu.log
+          python3 designs/tpu/example/run_mini_llm.py --vvp build/tpu.vvp --prompt 'the cat can' > build/tpu-cat.log
+          python3 designs/tpu/example/run_mini_llm.py --vvp build/tpu.vvp --prompt 'the dog can' > build/tpu-dog.log
+          grep -Fx 'generated: purr . <eos>' build/tpu-cat.log
+          grep -Fx 'generated: bark . <eos>' build/tpu-dog.log
+
       - name: GPGPU-Sim reference comparison
         run: |
           bash tools/run_sim.sh warp4 build/gpgpu-warp4.vvp +reference_rom > build/gpgpu-warp4.log

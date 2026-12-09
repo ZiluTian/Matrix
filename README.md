@@ -4,10 +4,11 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Plug your own RTL into a shared simulation-to-GDS flow, or follow a
-guided path from an eight-bit counter to a five-stage RISC-V CPU to a
-SIMT GPU tile. Every design is a self-contained profile with a runnable
+guided path from an eight-bit counter to a five-stage RISC-V CPU, a
+SIMT GPU tile, and a tensor tile running a mini-LLM.
+Every design is a self-contained profile with a runnable
 worked example, and every number in the documentation traces to a file,
-a log, or a command you can rerun. Simulation needs only Icarus
+a log, or a command you can rerun. Standalone RTL tests need Icarus
 Verilog; the physical-design flow adds the open-source ORFS toolchain.
 
 ![VerCore standard cells placed on the ASAP7 7 nm platform](designs/vercore/pnr/images/final_placement.webp.png)
@@ -25,6 +26,7 @@ tree, routing, and GDS export.*
 | [Warp4](designs/warp4/README.md) | Four-lane SIMT tile using VerCore's integer ALU and register-file RTL. See the [logical floorplan and beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) and the [worked vector-add kernel](designs/warp4/example/README.md). |
 | [Warp2x4](designs/warp2x4/README.md) | Two four-lane warps with divergent RISC-V branches, explicit reconvergence, and round-robin issue. |
 | [BankedWarp](designs/bankedwarp/README.md) | Two four-lane warps with line coalescing, four shared-memory banks, and simultaneous load and store batches. |
+| [TPU](designs/tpu/README.md) | Signed INT8 systolic matrix tile with a [mini-LLM worked example](designs/tpu/example/README.md) running a trained toy Transformer. |
 
 For both GPU designs, the [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
 shows how to translate the test kernels to PTX and verify their lane outputs.
@@ -35,10 +37,9 @@ If you know basic programming and binary numbers, start with simulation.
 The [beginner's guide](BEGINNERS_GUIDE.md) teaches the shared ideas —
 RTL, simulation, CUDA-to-PTX compilation, and the physical-design flow —
 using the smallest designs as examples. Read one worked example, predict
-an output, and check it before looking at synthesis or layout. Every row
-below runs with Icarus Verilog alone; only VerCore's C tests need the
-RISC-V toolchain, and its archived results let you read the whole story
-without installing anything.
+an output, and check it before looking at synthesis or layout. The
+standalone RTL tests use Icarus Verilog; VerCore's C tests and the TPU's
+mini-LLM use the additional tools listed below.
 
 | Read in this order | Question to answer | What you need |
 | --- | --- | --- |
@@ -48,6 +49,7 @@ without installing anything.
 | [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? | Icarus Verilog |
 | [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? | Icarus Verilog |
 | [RNG: another small clocked design](designs/rng/example/README.md) | How do three XORs turn a seed of `1` into `0x00042021`, and why does reseeding replay the sequence? | Icarus Verilog |
+| [6. TPU: run a mini-LLM](designs/tpu/example/README.md) | How do the same matrix cells help predict `purr` after `the cat can` and `bark` after `the dog can`? | Icarus Verilog and Python 3 |
 
 The counter is the smallest example of state changing on a clock edge.
 VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic
