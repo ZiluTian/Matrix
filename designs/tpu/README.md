@@ -14,9 +14,14 @@ a tile of a matrix product.
 ![TPU placement colored by named MAC rows, input skew registers, and controller state, with measured cell areas](images/physical_floorplan.png)
 
 The colored cells are placed standard cells from the post-route ASAP7
-run. The named cells in each MAC row retain RTL hierarchy; gray cells
-no longer have a group-specific name after synthesis. The
-[figure guide](images/README.md#physical-floorplan) explains the areas.
+run. On the 64 × 64 µm die, each complete named MAC row occupies
+**67.07 µm²** (row 3, with fewer mapped cells, **55.40 µm²**), input
+skew registers **34.99 µm²**, controller state **5.10 µm²**, and
+clock-tree cells **22.63 µm²**. Cells with no group-specific name
+after synthesis make up the **1,091.52 µm²** gray area. The plotted
+groups total **1,410.85 µm²**; filler, tap, and endcap cells are
+excluded. The [figure guide](images/README.md#physical-floorplan)
+explains the areas.
 
 Start with the [Pico-LLM worked example](example/README.md). The toy
 Transformer trains on 72 sentences and completes held-out phrasings

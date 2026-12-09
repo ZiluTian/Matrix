@@ -62,10 +62,13 @@ answers that question.
 ![VerCore physical placement with measured areas for named pipeline logic and registers](physical_floorplan.png)
 
 The `6_final.odb` image shows actual post-route cell positions and
-areas for identifiable logic groups. The hierarchy-preserving area
-diagram above was measured at a different stage and does not share
-this legend's numbers. Flat mapping leaves many cells in the gray
-unattributed group. To regenerate, use the
+areas for identifiable logic groups. The measured groups total
+**2,484.45 µm²** on a 68.15 × 68.15 µm die: register file
+**419.44 µm²**, multiplier **120.08 µm²**, and clock tree
+**44.00 µm²**. The hierarchy-preserving area diagram above was
+measured at a different stage and does not share this legend's
+numbers. Flat mapping leaves many cells in the gray unattributed
+group (**1,690.78 µm²**). To regenerate, use the
 [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
 with `profile=vercore`, `stage=6_final`, and `label=post-route`.
 For raw layout views, see the [physical images](../pnr/images/README.md).

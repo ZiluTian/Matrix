@@ -14,8 +14,13 @@ cryptographic randomness.
 ![RNG placement with generator state, XOR cells, and remaining selection logic labeled by measured cell area](images/physical_floorplan.png)
 
 The placement legend separates state flip-flops and XOR/XNOR cells
-from the remaining logic. See the [figure guide](images/README.md#physical-floorplan)
-for the run and area method.
+from the remaining logic. On the 40 × 40 µm die, the 32 state
+flip-flops occupy **11.66 µm²**, XOR/XNOR cells **13.37 µm²**, the
+remaining selection logic **18.57 µm²**, and clock-tree cells
+**0.87 µm²**. The plotted groups total **44.48 µm²**; filler, tap,
+and endcap cells are excluded. See the
+[figure guide](images/README.md#physical-floorplan) for the run and
+area method.
 
 Start with the [worked sequence](example/README.md): follow seed `1`
 through the logic to `0x00042021`, then reload a different seed and

@@ -143,8 +143,15 @@ and module-area figures, then read the
 ![VerCore's measured placement, with area labels for identifiable pipeline registers, multiplier, and register file](images/physical_floorplan.png)
 
 The [figure guide](images/README.md#physical-floorplan) explains the
-post-route cell groups and how to regenerate the image. Group areas
-in this view count cells with identifiable names in the placed design.
+post-route cell groups and how to regenerate the image. On the
+**68.15 × 68.15 µm** die, the placed register file occupies
+**419.44 µm²**, the identifiable multiplier cells **120.08 µm²**, and
+the clock tree **44.00 µm²**. Flattened cells without a reliable
+group name make up the **1,690.78 µm²** gray area. The measured
+groups total **2,484.45 µm²**; filler, tap, and endcap cells are
+excluded. These post-route group areas differ from the
+hierarchy-preserving synthesis areas above because mapping and
+placement change which cells retain their instance names.
 
 ### The flow, mapped to the ASAP7 tutorial
 

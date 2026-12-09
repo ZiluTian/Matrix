@@ -19,7 +19,12 @@ memory, called a **scratchpad**, shared by all four lanes.
 ![Warp4 placement colored by named lanes, warp control, and scratchpad, with measured cell areas](images/physical_floorplan.png)
 
 The lane and scratchpad colors follow the retained logic names across
-the placed cells. See [how the areas were measured](images/README.md#physical-floorplan).
+the placed cells. On the 112.16 × 112.16 µm die, each lane occupies
+**419.44 µm²**, warp control **30.87 µm²**, the scratchpad
+**373.25 µm²**, and clock-tree cells **129.91 µm²**. Cells without a
+reliable lane or scratchpad name make up the **2,866.65 µm²** gray
+group. The plotted groups total **5,078.42 µm²** and exclude filler,
+tap, and endcap cells. See [how the areas were measured](images/README.md#physical-floorplan).
 
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
