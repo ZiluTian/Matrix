@@ -2,9 +2,8 @@
 
 One tiny C program, the RISC-V instructions it compiles to, and what
 VerCore's five pipeline stages do to execute them. This is the "hello
-world" tour of the whole reproduction: the same `rtl/*.v` files that
-execute this example are the ones synthesized and placed-and-routed in
-`pnr/` (§5).
+world" tour of the whole reproduction: the core RTL that executes
+this example also supplies the physical run in `pnr/` (§5).
 
 If ISA, ELF, or pipeline stages are new to you, start with
 [C programs and the CPU that runs them](../BEGINNERS_GUIDE.md#1-turn-a-c-program-into-bytes).
@@ -34,45 +33,48 @@ unsigned m = a * get_b();   /* ZMMUL: 42 * 3 */
 CHECK(m == 126u);
 ```
 
-(`get_b()` is a separate function reading `0x408` through a volatile
-pointer — see §2 for why that matters.)
+[`hello.c`](hello.c) sets `io` to byte address `0x400`. Its three
+32-bit words are at `0x400`, `0x404`, and `0x408`. `get_b()` reads
+the last word through a volatile pointer.
 
 ## 2. What the compiler did
 
-Tour build (1:1 statement-to-instruction mapping; `-O0`):
+Build the teaching version with optimizations disabled (`-O0`). From
+`designs/vercore/` in WSL, with the RISC-V toolchain on `PATH`:
 
 ```bash
+mkdir -p build
 riscv64-unknown-elf-gcc -march=rv32izmmul -mabi=ilp32 -O0 -g -nostdlib \
     -nostartfiles -ffreestanding -fno-builtin -T sw/vercore.ld -Isw \
     sw/crt0.S example/hello.c -o build/t_hello_O0.elf
+riscv64-unknown-elf-objdump -d build/t_hello_O0.elf
 ```
 
-Disassembly (`objdump -d`, dataflow only; `-O0` spills pointers to the
-stack, the tour reads the dataflow):
+Selected lines from the GCC 13.2.0 disassembly are below. Omitted
+instructions include stack spills and reloads. The stack reload
+at `0x20e4` is shown because the next instruction uses its result:
 
 ```
 20c4:  00e7a023  sw   a4,0(a5)      # io[0] = 41
 20d4:  00e7a023  sw   a4,0(a5)      # io[2] = 3
 20dc:  0007a783  lw   a5,0(a5)      # a = io[0]
-20e8:  00178793  addi a5,a5,1       # a = a + 1      (depends on the lw)
+20e4:  fe842783  lw   a5,-24(s0)    # reload a = 41 from the stack
+20e8:  00178793  addi a5,a5,1       # a = 42; depends on the reload at 20e4
 20fc:  00e7a023  sw   a4,0(a5)      # io[1] = a
 2108:  00f70863  beq  a4,a5,2118    # if (a == 42)   -> taken here
 2118:  f69ff0ef  jal  2080 <get_b>  # call: b = io[2]
 2124:  02e787b3  mul  a5,a5,a4      # m = a * b      <- a real ZMMUL mul
 ```
 
-Two compiler lessons worth keeping:
-
-- **Constant multiplies vanish.** At `-O2` (the regression build) gcc
-  strength-reduces `x * 3` into shift+add chains — no `mul` instruction
-  exists in the image, so the core would never exercise the multiplier.
-  With one operand constant the reduction happens regardless of opacity.
-- **Both operands must be runtime values.** Hence `get_b()` (a function
-  call boundary defeats constant propagation at `-O0`) and the multiply
-  as `a * b` with both in registers: the image then contains `mul`, and
-  the core really stalls on the ZMMUL handshake (§3, moment 4). The
-  `-O2` regression build still verifies the same *semantics* (Spike
-  compares every write), it just folds the multiply away.
+The two builds run the same C program but use different instructions.
+In this `-O0` build, `get_b()` returns the word `3` in `a0`. The caller
+moves it to `a4`, reloads `42` into `a5`, and executes `mul` at `0x2124`.
+In the `-O2` regression build, the taken branch establishes that `a`
+equals `42`. GCC still reads the volatile word at `0x408`, but computes
+`42 * b` using shifts and additions. Inspect that build separately
+with `riscv64-unknown-elf-objdump -d sw/build/hello.elf` after running
+the regression below. The [directed multiply test](../sw/tests/t_mul.c)
+checks the hardware multiplier independently of either compiler choice.
 
 ## 3. What the five stages do
 
@@ -86,31 +88,28 @@ Specimen instruction `lw a5,0(a5)` (load `a`):
 | MEM | data-cache model reads the address; load data latched into MEM/WB |
 | WB | writeback mux (`wb_sel = MEM`) writes `rd` on the next clock edge; `x0` reads 0 from the regfile |
 
-The hazard moments this example actually hits:
+Follow these dependencies in the `-O0` listing:
 
-1. **Load-use stall.** `lw` (EX/MEM) is followed by `addi a5,a5,1` which
-   reads `rs1 = a5` in ID: `load_use_stall_o` (`id_stage.v:218`) holds
-   IF/ID + PC and injects a bubble into EX; after the bubble the addi's
-   operand is forwarded from the MEM boundary. This is the one case the
-   flop regfile's write-first bypass cannot cover.
-2. **ALU forwarding, no stall.** `addi` → `sw`/`beq` dependencies are
-   covered by the EX > MEM > WB forwarding network: results ride the
-   pipeline without bubbles.
-3. **Branch in ID.** `beq` compares its operands in ID (on forwarded
-   values, `id_stage.v:66`); when taken, `vercore.v` redirects PC and
-   discards the instruction fetched alongside the branch — nothing has
-   executed, so no EX/MEM/WB flush is needed.
+1. **Load-use stall.** The stack reload at `0x20e4` is immediately
+   followed by the `addi` at `0x20e8`. The core holds fetch and decode
+   for one cycle and inserts an empty slot into execute. The load can
+   then supply `41` to the add.
+2. **ALU forwarding.** The next instruction, `sw a5,-24(s0)` at
+   `0x20ec`, needs the new `42`. The core forwards the ALU result
+   instead of waiting for the register-file write.
+3. **Branch in decode.** At `0x2108`, `beq` compares the computed `42`
+   against the expected `42`. Fetch redirects to `0x2118` and discards
+   the instruction fetched from the fall-through path.
 4. **The mul stall.** `mul a5,a5,a4` asserts `mul_en`; the pipelined
    multiplier (`riscv_zmmul_mul.v`, 2-stage Wallace, latency 2) answers
    with the `mul_start` / `mul_out_valid` / `mul_out_ready` handshake
-   while `mul_stall = valid_idex && mulen_idex && !mul_out_valid`
-   (`vercore.v:159`) globally stalls the pipeline for exactly those two
-   cycles. The handshake in silicon:
-   `results/waveforms/gtkwave_t_mul_products.png`.
+   while [`vercore.v`](../rtl/vercore.v) holds the pipeline until the
+   result is ready. The [RTL waveform guide](../results/waveforms/README.md)
+   shows this handshake in the directed multiplier test.
 
 ## 4. Verify it
 
-The example can be rerun as a directed regression test. On each RTL
+From `designs/vercore/` in WSL, run the `-O2` regression. On each RTL
 register-write event, the testbench checks the instruction address,
 destination register, and value against the next write in Spike's commit log:
 
@@ -126,10 +125,30 @@ Expected output (tail):
 [TB] mismatches=0
 ```
 
+To run the `-O0` image from section 2 against Spike as well, use the
+same testbench executable built by `run_test.sh hello`:
+
+```bash
+spike --no-dm --disable-dtb --isa=rv32izmmul -m0:65536 \
+  --instructions=2000 --log-commits --log=build/t_hello_O0.commit.log \
+  build/t_hello_O0.elf
+awk '{print} /mem 0x00000010/{exit}' build/t_hello_O0.commit.log \
+  > build/t_hello_O0.commit.trunc
+python3 tools/spike_trace2txt.py build/t_hello_O0.commit.trunc build/t_hello_O0.trace
+python3 tools/elf2hex.py build/t_hello_O0.elf build/t_hello_O0.hex
+vvp build/hello.vvp +hex=build/t_hello_O0.hex +trace=build/t_hello_O0.trace +max=1000
+```
+
+The trace stops at the store to `0x10`, where the program signals its
+result. On the GCC 13.2.0 build above, expect `RESULT: PASS`,
+`cycles=84 insns=65 writes=43 CPI=1.2923`, and `mismatches=0`.
+In the Spike commit log, the `mul` at `0x00002124` writes
+`0x0000007e` (126) to `a5` (`x15`).
+
 ## 5. Where this example lands in silicon
 
-The same `rtl/*.v` files that execute this example are what
-[VerCore profile](../PROFILE.md) supplies to ORFS: the
+The [VerCore profile](../PROFILE.md) supplies the core RTL to ORFS.
+The testbench and its memory model are simulation inputs. The
 `mul` instruction runs in `u_mul`, the 1,008 µm² (40.9 %) block in
 `../images/floorplan_modules.png`, and the worst setup path in
 `pnr/runs/v2/6_finish.rpt` terminates inside it (`u_mul.lv3_q[2][28] →

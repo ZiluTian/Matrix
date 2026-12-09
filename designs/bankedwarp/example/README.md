@@ -1,0 +1,62 @@
+# BankedWarp worked example: four addresses, two memory batches
+
+Follow the split-line load in the [testbench](../tb/banked_warp_tb.v#L173-L184).
+This case shows how the tile decides which lanes to serve together,
+what it does with the remaining lanes, and how the host checks the
+loaded words.
+
+## 1. Find the inputs and instructions
+
+An earlier test leaves `112` at byte address `12`: warp 1 writes
+`100 + 4 × lane` to byte address `4 × lane`, and lane 3 writes that
+word. Before this case, the host writes `111`, `222`, and `333` at
+byte addresses `16`, `20`, and `24`.
+
+| Warp 0 PC | Instruction | What each lane does |
+| --- | --- | --- |
+| `0x00` | `lane_id x1` | Put the lane number in `x1`: `[0, 1, 2, 3]`. |
+| `0x04` | `slli x1,x1,2` | Turn the lane number into a byte offset: `[0, 4, 8, 12]`. |
+| `0x08` | `lw x1,12(x1)` | Load four words at byte addresses `[12, 16, 20, 24]`. Each lane replaces its own `x1` with the word it reads. |
+| `0x0c` and `0x10` | `lane_id x3`; `slli x3,x3,2` | Rebuild the lane offset in `x3`, since the load overwrote `x1`. |
+| `0x14` | `sw x1,64(x3)` | Store the four results where the host can read them: byte addresses `[64, 68, 72, 76]`. |
+
+## 2. Predict the bank and row
+
+Each bank stores one 32-bit word from each 16-byte line. Divide the
+byte address by 16 to find the **row**, dropping any remainder. Divide
+the remainder by four to find the **bank**. For byte address `12`,
+that's row 0, bank 3. At byte address `16`, the next line starts at
+bank 0 of row 1.
+
+| Lane | Byte address | Row | Bank | Word read |
+| --- | --- | --- | --- | --- |
+| 0 | `12` | 0 | 3 | `112` |
+| 1 | `16` | 1 | 0 | `111` |
+| 2 | `20` | 1 | 1 | `222` |
+| 3 | `24` | 1 | 2 | `333` |
+
+[`coalesce_line.v`](../rtl/coalesce_line.v) picks the line of the
+lowest-numbered pending lane. At **695 ns**, lane 0 is served using bank
+mask `1000` and the pending **lane** mask becomes `1110`. At **705 ns**,
+lanes 1–3 are served together using bank mask `0111`; the instruction
+finishes and the PC advances to `0x0c`. A bank mask describes memory
+ports; a lane mask describes threads. Bit 0 is on the right in both.
+
+## 3. Check both the data and the schedule
+
+From the repository root in WSL, with Icarus Verilog:
+
+```bash
+mkdir -p build
+bash tools/run_sim.sh bankedwarp build/bankedwarp-wave.vvp +memory_vcd=build/bankedwarp_memory.vcd
+```
+
+Look for `split line: two load batches with bank masks 8 then 7`,
+followed by `bankedwarp: PASS`. The host checks `[112, 111, 222, 333]`
+at addresses `[64, 68, 72, 76]`. These are assertions rather than
+separate printed lines. The test also checks the two actual batches:
+the same output words could otherwise come from four one-lane accesses.
+
+In the [waveform guide](../images/README.md#memory-waveform), compare
+these two edges with the contiguous load at 205 ns (one batch) and the
+16-byte stride at 1735–1765 ns (four batches on bank 0).

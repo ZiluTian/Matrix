@@ -1,0 +1,48 @@
+---
+name: Design Documentation
+description: Write or audit VerWarp RTL design READMEs, beginner guides, worked examples, figures, simulation and GPGPU-Sim results, and physical-design reports for undergraduate readers.
+---
+
+## Standard for this repository
+
+Use the depth of the VerCore beginner's guide and worked C-to-pipeline
+example (`designs/vercore/BEGINNERS_GUIDE.md` and
+`designs/vercore/example/README.md`, from the repository root) as the
+reference for the other designs. Assume a
+reader knows basic programming and binary/hex but is new to the
+hardware. Give them one concrete example they can follow from input
+through hardware to an observable result. Technical detail should be
+proportional to the design; a small design still needs a complete example.
+
+## Write and check each design independently
+
+1. Start at the design's README as a first-time reader. Define the first
+   unfamiliar terms near the example. Give the reader a runnable worked
+   example, or link to it in the sentence that first invokes it.
+2. For every concrete example value, show where it comes from. Link to the
+   source C, testbench inputs, ROM word, or register assignment. Follow
+   the data through the relevant RTL, edge, address, lane mask, or grant.
+   Then show the expected visible value and where it can be observed.
+   Distinguish decimal/hex, PC/memory address, register/memory contents,
+   architectural state/control signal, and before/after a clock edge
+   wherever those distinctions matter.
+3. Show the working directory, prerequisites, exact commands, expected
+   output, and artifact locations. Give the smallest useful command first.
+   Explain what a `PASS` proves and what separate checks are needed.
+4. Provide a reading guide for a relevant diagram or waveform. Introduce
+   image labels that refer to the worked example, and link them to its
+   inputs and results. Explain the signal order, time units, edges, or
+   addresses needed to find a claimed event. Distinguish a logical
+   floorplan from measured placement and synthetic teaching examples from
+   actual observations.
+5. Verify the content against evidence. Regenerate the documented example
+   when the tools are available. Compare literal instruction words and
+   addresses against the disassembly or ROM, results against simulator
+   output, and waveform claims against the VCD. Check the report and the
+   run revision before quoting timing, area, or DRC, and identify any
+   claim you could only check against an archived result. Resolve links
+   and anchors too; link validation alone is insufficient.
+6. When asked to review all designs, do this pass for each current profile
+   and its linked worked example, not just for the design named in the
+   most recent correction. Report the specific gaps fixed and what was
+   actually run.

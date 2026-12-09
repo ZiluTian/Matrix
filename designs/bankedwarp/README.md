@@ -13,6 +13,8 @@ Four consecutive 32-bit words go to four different banks. A
 ![BankedWarp logical floorplan: two warps with separate coalescers, three grant paths, and four shared banks](images/bankedwarp_tile.svg)
 
 See [how to read the logical floorplan](images/README.md#logical-floorplan).
+The [worked split-line load](example/README.md) follows four words
+from host initialization through the two bank batches to host readback.
 
 | Four lane addresses (bytes) | What the tile does |
 | --- | --- |

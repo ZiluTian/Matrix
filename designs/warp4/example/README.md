@@ -41,6 +41,26 @@ assembler.
 | `0x28` | `04102023` | `sw x1,64(x0)` — all lanes write one address. Lane 3 goes last, leaving 12. |
 | `0x2c` | `0000200b` | `halt` — complete the launch and let the host read scratchpad. |
 
+## Follow lane 2 in both launches
+
+The [testbench](../tb/warp4_tb.v) gives lane 2 `a=33` and `b=9`.
+`lane_id` and `slli` make its byte offset `x1=8`. The two loads read
+byte addresses `0x08` and `0x18` in the **scratchpad**, putting `33`
+in `x2` and `9` in `x3`. The instruction at **PC** `0x18` is a separate
+address: that's where `ADD` is fetched from the ROM.
+
+| Where to look | All lanes active (`0xf`) | Lane 2 masked (`0xb`) |
+| --- | --- | --- |
+| Lane 2's `x4` before `ADD` | `7`, from `addi x4,x0,7` | `7`, from the same `addi` |
+| Lane 2's `x4` after `ADD` | `42` (`0x2a`) | Still `7`; bit 2 of `0b1011` is zero |
+| Output at `32 + 8 = 0x28` | `0x0000002a` | `0xdeadbeef`; the masked store leaves the host's initial word intact |
+| Register snapshot at `48 + 8 = 0x38` | `0x0000002a` | `0x00000007`; the second store runs after unmasking |
+
+The [SIMT waveform](../images/README.md#simt-in-a-simulation-waveform)
+shows `x4` before and after the rising edge that commits the `ADD`.
+This is how the test distinguishes a suppressed register write from
+a suppressed scratchpad store.
+
 ## Generate and read the results
 
 From the repository root in WSL, with Icarus Verilog and Python 3:

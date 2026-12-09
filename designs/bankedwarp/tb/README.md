@@ -5,6 +5,9 @@ instruction ports and checks results through the host port. It also
 counts batches from the bank masks. Final data alone would not catch a
 regression back to one-lane-at-a-time accesses.
 
+Start with the [worked split-line load](../example/README.md) for the
+actual ROM instructions, input words, addresses, and observed bank masks.
+
 | Test | What to expect |
 | --- | --- |
 | Contiguous access and overlap | Warp 0 executes a four-bank load at the same edge as warp 1 executes a four-bank store. On a same-line access, warp 0 captures the old values. With different lines, the read and write each use their own row. |
