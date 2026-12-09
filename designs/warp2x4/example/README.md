@@ -94,3 +94,16 @@ and `warp2x4: PASS (divergence, join, independent issue, fault isolation)`.
 The `PASS` line also covers the uniform branch, `BNE`, and bad-join
 cases described in the [testbench guide](../tb/README.md). To inspect
 your own trace, open `build/warp2x4-example.vcd` in GTKWave.
+
+## Where this example lands in silicon
+
+This profile has no archived run yet. `bash tools/run_synth.sh --design
+warp2x4` runs the same ORFS chain on the dual-warp RTL: both datapaths,
+the round-robin arbiter, and the shared scratchpad are synthesized from
+[`rtl.f`](../rtl.f) as one hierarchy, with every lane register and the
+branch state becoming flip-flops. When your run finishes, read
+`wns max` and `setup violation count` in `6_finish.rpt` against the
+2,000 ps target in [constraint.sdc](../constraint.sdc); the
+[report walkthrough](../../vercore/pnr/REPORTS.md) explains what those
+numbers mean. Until an archive exists, any timing number you produce is
+your own measurement, not a recorded result.

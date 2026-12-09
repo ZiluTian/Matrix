@@ -84,3 +84,18 @@ shared-word ordering, and the additional [RTL tests](../tb/README.md).
 The Python checker independently recomputes the eight printed lane
 results, applying 32-bit wraparound. It should report
 `Python reference: 8/8 lane outputs match`.
+
+## Where this example lands in silicon
+
+The [archived initial ASAP7 run](../pnr/runs/initial/README.md)
+synthesizes the whole tile from this RTL, including the four lane
+instances and the 128-byte scratchpad: every register the trace above
+reads or writes is a flip-flop in the placed layout, and the scratchpad
+words are flops too, not an SRAM macro. The run reports 5,123.44 µm² of
+cells on a 112.162 µm die and met the 2,000 ps target (zero setup and
+hold violations, minimum period 1,804.73 ps, about 554 MHz), while the
+finish report still shows 90 max-slew violations to investigate. The
+four lanes have no reserved placement region: the partition in the
+[logical floorplan](../images/warp4_tile.svg) is the RTL hierarchy, and
+the placer chooses the real locations, visible in the
+[placed view](../pnr/runs/initial/final_placement.webp.png).

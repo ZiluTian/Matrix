@@ -46,3 +46,18 @@ listing all 258 checks. In the [recorded log](../results/simulation.log.txt),
 `2580000 (1ps)` is 2580 ns, the last falling-edge check. Then see the
 [physical-design archive](../pnr/runs/smoke/README.md) for how the same
 RTL maps to cells and routes to GDS.
+
+## Where this example lands in silicon
+
+The archived [ASAP7 smoke run](../pnr/runs/smoke/README.md) is the same
+hardware as the testbench above. In its synthesis statistics,
+`count[7:0]` appears as exactly eight `DFFHQx4_ASAP7_75t_R` flip-flops —
+one per bit, clocked by the same rising edge the table above follows —
+plus the combinational increment logic; the whole design is 6.62 µm² of
+cells. The routed run met its 1,000 ps constraint with zero setup and
+hold violations (`wns max 0.00`), and the extracted minimum period of
+201.41 ps shows the margin a small counter has: the same flow on
+VerCore's multiplier misses its target instead. The placed cells are
+in [final_placement.webp.png](../pnr/runs/smoke/final_placement.webp.png).
+The flat KLayout check still flagged 553 markers on the archived GDS,
+so read the archive as a teaching run, not a sign-off.

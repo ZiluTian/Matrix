@@ -60,3 +60,16 @@ the same output words could otherwise come from four one-lane accesses.
 In the [waveform guide](../images/README.md#memory-waveform), compare
 these two edges with the contiguous load at 205 ns (one batch) and the
 16-byte stride at 1735–1765 ns (four batches on bank 0).
+
+## Where this example lands in silicon
+
+Like Warp2x4, this profile has no archived run yet; the
+[physical-design guide](../pnr/README.md) gives the commands. One fact
+is already fixed by the RTL: the four banks and the 128-byte scratchpad
+are synthesizable registers, not SRAM macros, so every word this
+example reads or writes becomes a flip-flop in synthesis. When you run
+the flow, read `wns max` and the violation counts in `6_finish.rpt`
+against the 2,000 ps target in [constraint.sdc](../constraint.sdc), and
+compare the batches in your waveform with what the coalescer in
+[`coalesce_line.v`](../rtl/coalesce_line.v) must produce for the four
+lane addresses above.
