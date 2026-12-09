@@ -15,6 +15,7 @@ DAC 2019.
 | [`run_sim.sh`](run_sim.sh) | `bash tools/run_sim.sh counter build/counter.vvp` | Builds the simulation from the profile's RTL and testbench, then runs it. `counter` prints `PASS`; append `--compile-only` to stop at the `.vvp`. |
 | [`run_synth.sh`](run_synth.sh) | `bash tools/run_synth.sh --design counter synth` | Runs synthesis. Look for `1_2_yosys.v`. Omit the target to run through GDS export; look for `6_final.gds` and `6_finish.rpt`. |
 | [`render_placement.tcl`](render_placement.tcl) | See [render a physical floorplan](#render-a-physical-floorplan). | Reads a placed OpenROAD database and renders the die, core, and placed cells with routing hidden. |
+| [`placement_geometry.tcl`](placement_geometry.tcl), [`plot_placement_blocks.py`](plot_placement_blocks.py) | See [color placement by logic block](#color-placement-by-logic-block). | Exports real cell boxes from OpenROAD and plots named logic groups with measured cell areas. |
 | [`run_gds_drc.sh`](run_gds_drc.sh) | `bash tools/run_gds_drc.sh /root/ORFS-may/flow/results/asap7/counter/base/6_final.gds build/counter-drc` | Runs the ASAP7 deck in flat mode on the selected layout. Open the `.lyrdb` marker database and compare the item total with `6_drc_count.rpt`. |
 | [`def_layer_images.py`](def_layer_images.py) | `python3 tools/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF, and each via is drawn on both connected layers. |
 | [`flow_stage_times.py`](flow_stage_times.py) | `python3 tools/flow_stage_times.py /root/ORFS-may/counter_flow.log` | Extracts the elapsed time of each ORFS stage and prints a `TOTAL` line. |
@@ -43,6 +44,30 @@ The PNG shows placed standard cells inside the die. `3_place.odb`
 is before clock-tree synthesis and routing; label the image accordingly.
 To render final placement, use `6_final.odb` from a completed run.
 Use the DEF layer renderer separately to show the wires.
+
+### Color placement by logic block
+
+From the repository root with OpenROAD and Python/Matplotlib:
+
+```bash
+profile=counter
+stage=6_final
+label=post-route
+flow="${ORFS_ROOT:-/root/ORFS-may}/flow"
+mkdir -p build
+PLACEMENT_ODB="$flow/results/asap7/$profile/base/$stage.odb" \
+PLACEMENT_TSV="build/$profile-placed-boxes.tsv" \
+"${OPENROAD_EXE:-/usr/bin/openroad}" -no_init -exit tools/placement_geometry.tcl
+python3 tools/plot_placement_blocks.py "$profile" "$label" \
+    "build/$profile-placed-boxes.tsv" "build/$profile-physical-floorplan.png"
+```
+
+For a placement-stage image, use `stage=3_place` and `label=pre-route`.
+The plot shows the actual die, dashed core boundary, and placed cell
+boxes in µm. Each legend area sums the boxes in that group and excludes
+filler, tap, and endcap cells. Grouping uses retained instance names
+and, where appropriate, cell type. Flat synthesis can erase a cell's
+logical ancestry; the renderer keeps such cells in a separate group.
 
 [`orfs_inputs.mk`](orfs_inputs.mk) adds synthesis dependencies for profile
 files and headers to the pinned ORFS Makefile. The `install_*`,

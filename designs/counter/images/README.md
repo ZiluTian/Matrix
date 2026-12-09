@@ -14,10 +14,16 @@ Compare it with the [RTL](../rtl/demo_counter.v) and the
 
 ## Physical floorplan
 
-![Counter standard-cell placement on the 20 by 20 micron ASAP7 die](../pnr/runs/smoke/final_placement.webp.png)
+![Counter physical placement colored by state, increment/control, and clock tree](physical_floorplan.png)
 
-The [ASAP7 run archive](../pnr/runs/smoke/README.md) includes this
-final OpenROAD placement view and its timing reports. The small
-outlines inside the die are placed cells; wires are hidden.
+The groups are the eight state flip-flops, the clock tree, and the
+remaining increment, enable, reset, and support cells. Each area's
+number is the sum of its placed cell boxes in `6_final.odb`. Filler,
+tap, and endcap cells are excluded. The 20 × 20 µm die includes the
+space outside those boxes, so it is much larger than the cell total.
+Use the [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=counter`, `stage=6_final`, and `label=post-route`.
+The [ASAP7 run archive](../pnr/runs/smoke/README.md) contains the
+uncolored placement view and timing reports.
 To generate metal-layer views from the archived DEF, use the commands
 in the [run notes](../pnr/runs/smoke/README.md).

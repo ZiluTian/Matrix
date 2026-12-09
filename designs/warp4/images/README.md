@@ -18,14 +18,15 @@ routed metal layers from a completed DEF.
 
 ## Physical floorplan
 
-![Warp4 standard-cell placement in the original ASAP7 run](../pnr/runs/initial/final_placement.webp.png)
+![Warp4 physical placement with area labels for named lanes, control, and scratchpad](physical_floorplan.png)
 
-This is the final placement view from the
-[initial ASAP7 run](../pnr/runs/initial/README.md), with wires hidden.
-The small outlines show where the tool placed standard cells.
-The lane boxes in the logical diagram do not correspond to reserved
-regions on the die. The archived run notes give its dimensions,
-timing, and regeneration command.
+The areas come from the [initial ASAP7 run](../pnr/runs/initial/README.md)
+and its `6_final.odb`. Lane colors identify cells whose retained
+names include the lane instance. They show up across the die;
+no lane regions were reserved. The gray cells lack a reliable
+lane or scratchpad label after mapping. Use the
+[shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=warp4`, `stage=6_final`, and `label=post-route`.
 
 ## SIMT in a simulation waveform
 

@@ -14,6 +14,13 @@ memory, called a **scratchpad**, shared by all four lanes.
 
 ![Warp4 logical floorplan: shared instruction control, four ALU/register-file lanes, and one scratchpad](images/warp4_tile.svg)
 
+### Physical floorplan
+
+![Warp4 placement colored by named lanes, warp control, and scratchpad, with measured cell areas](images/physical_floorplan.png)
+
+The lane and scratchpad colors follow the retained logic names across
+the placed cells. See [how the areas were measured](images/README.md#physical-floorplan).
+
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
 The [figure guide](images/README.md) explains the diagram and shows

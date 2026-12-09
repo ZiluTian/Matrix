@@ -16,6 +16,15 @@ placement image, timing reports, netlists, and GDS.
 
 ![Counter logical datapath](images/counter_datapath.svg)
 
+### Physical floorplan
+
+![Counter placement with state, increment/control, and clock cells colored and measured in square micrometers](images/physical_floorplan.png)
+
+The colored boxes are actual cells on the 20 × 20 µm ASAP7 die.
+The eight state flip-flops occupy **2.92 µm²**, the increment and
+control group **4.29 µm²**, and clock-tree cells **0.31 µm²**.
+See [how the areas were measured](images/README.md#physical-floorplan).
+
 | Folder | Contents |
 | --- | --- |
 | [`spec/`](spec/README.md) | Port behavior, reset priority, and timing targets. |

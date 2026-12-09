@@ -138,6 +138,14 @@ and module-area figures, then read the
 
 ## Physical design flow
 
+### Physical floorplan
+
+![VerCore's measured placement, with area labels for identifiable pipeline registers, multiplier, and register file](images/physical_floorplan.png)
+
+The [figure guide](images/README.md#physical-floorplan) explains the
+post-route cell groups and how to regenerate the image. Group areas
+in this view count cells with identifiable names in the placed design.
+
 ### The flow, mapped to the ASAP7 tutorial
 
 The stage structure follows the [Chipyard ASAP7 tutorial](https://chipyard.readthedocs.io/en/latest/vlsi/asap7-tutorial/#tutorial):

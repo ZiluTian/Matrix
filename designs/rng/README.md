@@ -9,6 +9,14 @@ cryptographic randomness.
 
 ![Logical datapath: a state register feeds three shift-and-XOR blocks and the next-state selector](images/rng_datapath.svg)
 
+### Physical floorplan
+
+![RNG placement with generator state, XOR cells, and remaining selection logic labeled by measured cell area](images/physical_floorplan.png)
+
+The placement legend separates state flip-flops and XOR/XNOR cells
+from the remaining logic. See the [figure guide](images/README.md#physical-floorplan)
+for the run and area method.
+
 Start with the [worked sequence](example/README.md): follow seed `1`
 through the logic to `0x00042021`, then reload a different seed and
 observe the sequence repeat.

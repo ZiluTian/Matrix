@@ -68,20 +68,29 @@ write or complete it before marking the design reviewed.
 
 ## Required logical and physical floorplan images
 
-Every design must publish two views and link them from its design
-README: a logical diagram of the RTL organization and a physical
-floorplan image rendered from that design's actual placement. Put both
-in its `images/README.md` reading guide. Embed a previously archived
-placement image by linking to it in place; do not duplicate the asset.
+Every design must show two views **inline in its design README**:
+a logical diagram of the RTL organization and an annotated physical
+floorplan from that design's actual placement. An image link alone,
+or an unannotated placement screenshot, does not satisfy this
+requirement. The physical image must show cells in their real
+coordinates, use colors to identify logic blocks where attribution
+is possible, and show measured cell area in µm² for those groups.
+Keep raw layout views as supplementary material and link to a local
+figure guide for provenance and generation instructions.
 
 For a missing physical view, run the shared ORFS runner through `place`
-or `finish`, then render the resulting placed database. `3_place.odb`
-is sufficient for a physical floorplan image; label it pre-route.
-Identify the design, technology, stage, and generation command.
-Do not use an illustrative picture or unplaced netlist as placement
-evidence, and do not infer timing closure or DRC results from the image.
-In a cross-design review, verify all profiles have both images,
-the links resolve, and the images render.
+or `finish`, then render the resulting placed database. Use
+`tools/placement_geometry.tcl` and `tools/plot_placement_blocks.py`.
+`3_place.odb` is sufficient for a physical floorplan; label it
+pre-route. Identify the design, technology, stage, and generation
+command. Keep anonymous flattened logic in a separate group and
+explain any exclusions. Die dimensions describe an outline, and the
+sum of cell areas describes the cells inside it; neither tells you
+that a logical block occupies a contiguous region.
+
+In a cross-design review, verify both inline images for every
+tracked profile, confirm that each physical plot has nonempty named
+groups and real area numbers, and check that the images render.
 
 ## Diagnose and fix timing violations
 

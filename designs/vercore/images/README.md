@@ -59,13 +59,16 @@ answers that question.
 
 ## Physical floorplan
 
-![VerCore standard-cell placement on ASAP7 after place and route](../pnr/images/final_placement.webp.png)
+![VerCore physical placement with measured areas for named pipeline logic and registers](physical_floorplan.png)
 
-This OpenROAD image shows actual cell positions with routing hidden.
-Compare it with the [stage-colored placement map](../pnr/images/README.md#find-where-cells-were-placed)
-and the [physical-design walkthrough](../pnr/README.md#42-floorplan-views).
-The module-area rectangles above summarize the RTL; the cells here
-are distributed by the placer.
+The `6_final.odb` image shows actual post-route cell positions and
+areas for identifiable logic groups. The hierarchy-preserving area
+diagram above was measured at a different stage and does not share
+this legend's numbers. Flat mapping leaves many cells in the gray
+unattributed group. To regenerate, use the
+[shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=vercore`, `stage=6_final`, and `label=post-route`.
+For raw layout views, see the [physical images](../pnr/images/README.md).
 
 ## Generate and verify
 

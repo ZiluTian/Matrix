@@ -9,6 +9,15 @@ a tile of a matrix product.
 
 ![TPU logical floorplan: A moves right, B moves down, and each of sixteen cells holds one dot product](images/tpu_array.svg)
 
+### Physical floorplan
+
+![TPU placement colored by named MAC rows, input skew registers, and controller state, with measured cell areas](images/physical_floorplan.png)
+
+The colored cells are placed standard cells from the pre-route ASAP7
+run. The named cells in each MAC row retain RTL hierarchy; gray cells
+no longer have a group-specific name after synthesis. The
+[figure guide](images/README.md#physical-floorplan) explains the areas.
+
 Start with the [mini-LLM worked example](example/README.md). A trained
 toy Transformer completes `the cat can` as `purr .` and `the dog can`
 as `bark .`. The RTL computes all of its matrix products. A Python host

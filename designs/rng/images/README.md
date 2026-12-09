@@ -19,8 +19,13 @@ to check each stage's value for seed `1`.
 
 ## Physical floorplan
 
-![Xorshift32 standard-cell placement on the 40 by 40 micron ASAP7 die](../pnr/runs/initial/final_placement.webp.png)
+![Xorshift32 physical placement with state flip-flops, XOR/XNOR, and other logic areas](physical_floorplan.png)
 
-The outlines show actual cells in the initial ASAP7 run after place
-and route, with wires hidden. The [run archive](../pnr/runs/initial/README.md)
-has the layout, generation commands, and timing reports.
+The areas come from the initial run's `6_final.odb`. The blue state
+group consists of the 32 `random_word` flip-flops. The XOR/XNOR group
+identifies cells by library type; other gates from the xorshift chain
+can be in the remaining logic group after mapping.
+Use the [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=rng`, `stage=6_final`, and `label=post-route`.
+The [run archive](../pnr/runs/initial/README.md) has the raw layout
+and timing reports.
