@@ -1,0 +1,49 @@
+
+20. Printing statistics.
+
+=== xorshift32_rng ===
+
+        +----------------------------Count including submodules.
+        |        +-------------------Area including submodules.
+        |        |        +----------Local count, excluding submodules.
+        |        |        |        +-Local area, excluding submodules.
+        |        |        |        |
+      235        -      235        - wires
+      297        -      297        - wire bits
+       19        -       19        - public wires
+       81        -       81        - public wire bits
+        6        -        6        - ports
+       68        -       68        - port bits
+        -        -        -        - memories
+        -        -        -        - memory bits
+        -        -        -        - processes
+      261   40.678      261   40.678 cells
+        1    0.087        1    0.087   AND2x2_ASAP7_75t_R
+       10    1.021       10    1.021   AND4x1_ASAP7_75t_R
+        4     0.35        4     0.35   AO21x1_ASAP7_75t_R
+        1    0.146        1    0.146   AO22x2_ASAP7_75t_R
+       10     1.75       10     1.75   AOI211x1_ASAP7_75t_R
+       21    1.531       21    1.531   BUFx2_ASAP7_75t_R
+        4     0.35        4     0.35   BUFx3_ASAP7_75t_R
+        1    0.102        1    0.102   BUFx4_ASAP7_75t_R
+        1    0.117        1    0.117   BUFx4f_ASAP7_75t_R
+        2    0.292        2    0.292   BUFx6f_ASAP7_75t_R
+       32   11.664       32   11.664   DFFHQx4_ASAP7_75t_R
+        2    0.087        2    0.087   INVx1_ASAP7_75t_R
+        1    0.058        1    0.058   INVx2_ASAP7_75t_R
+       16      1.4       16      1.4   NAND2x1_ASAP7_75t_R
+        1    0.146        1    0.146   NAND2x2_ASAP7_75t_R
+        8      0.7        8      0.7   NOR2x1_ASAP7_75t_R
+       10    1.604       10    1.604   NOR3x1_ASAP7_75t_R
+       18      2.1       18      2.1   OA211x2_ASAP7_75t_R
+        6    0.612        6    0.612   OA21x2_ASAP7_75t_R
+       10    1.166       10    1.166   OAI21x1_ASAP7_75t_R
+       12     1.05       12     1.05   OR2x2_ASAP7_75t_R
+        5     0.51        5     0.51   OR4x1_ASAP7_75t_R
+        4    0.467        4    0.467   OR5x1_ASAP7_75t_R
+       26    4.549       26    4.549   XNOR2x1_ASAP7_75t_R
+       50    8.019       50    8.019   XNOR2x2_ASAP7_75t_R
+        5    0.802        5    0.802   XOR2x2_ASAP7_75t_R
+
+   Chip area for module '\xorshift32_rng': 40.678200
+     of which used for sequential elements: 11.664000 (28.67%)

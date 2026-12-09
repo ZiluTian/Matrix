@@ -1,5 +1,8 @@
 # RNG physical design
 
+The [initial run archive](runs/initial/README.md) contains the finished
+layout and measured timing.
+
 [`config.mk`](../config.mk) selects `xorshift32_rng` as the synthesis
 top on ASAP7. The profile sets a 40 × 40 µm die and a 36 × 36 µm core
 area. [`constraint.sdc`](../constraint.sdc) asks for a 2,000 ps clock

@@ -1,0 +1,171 @@
+
+==========================================================================
+floorplan final report_tns
+--------------------------------------------------------------------------
+tns max 0.00
+
+==========================================================================
+floorplan final report_wns
+--------------------------------------------------------------------------
+wns max 0.00
+
+==========================================================================
+floorplan final report_worst_slack
+--------------------------------------------------------------------------
+worst slack max 1678.81
+
+==========================================================================
+floorplan final report_clock_min_period
+--------------------------------------------------------------------------
+core_clock period_min = 321.19 fmax = 3113.39
+
+==========================================================================
+floorplan final report_checks -path_delay min
+--------------------------------------------------------------------------
+Startpoint: random_word[19]$_SDFFE_PP0P_
+            (rising edge-triggered flip-flop clocked by core_clock)
+Endpoint: random_word[19]$_SDFFE_PP0P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: min
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                  0.00    0.00    0.00 ^ random_word[19]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+     4    2.23    7.25   45.41   45.41 v random_word[19]$_SDFFE_PP0P_/Q (DFFHQx4_ASAP7_75t_R)
+                                         random_word[19] (net)
+                  7.25    0.00   45.41 v _279_/B (AOI211x1_ASAP7_75t_R)
+     1    0.71   10.46    7.79   53.20 ^ _279_/Y (AOI211x1_ASAP7_75t_R)
+                                         _167_ (net)
+                 10.46    0.00   53.20 ^ _282_/A (NOR3x1_ASAP7_75t_R)
+     1    0.55    6.98    7.71   60.90 v _282_/Y (NOR3x1_ASAP7_75t_R)
+                                         _011_ (net)
+                  6.98    0.00   60.90 v random_word[19]$_SDFFE_PP0P_/D (DFFHQx4_ASAP7_75t_R)
+                                 60.90   data arrival time
+
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          0.00    0.00   clock reconvergence pessimism
+                                  0.00 ^ random_word[19]$_SDFFE_PP0P_/CLK (DFFHQx4_ASAP7_75t_R)
+                          6.80    6.80   library hold time
+                                  6.80   data required time
+-----------------------------------------------------------------------------
+                                  6.80   data required time
+                                -60.90   data arrival time
+-----------------------------------------------------------------------------
+                                 54.10   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_checks -path_delay max
+--------------------------------------------------------------------------
+Startpoint: seed[13] (input port clocked by core_clock)
+Endpoint: random_word[0]$_SDFFE_PP1P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                        200.00  200.00 v input external delay
+     2    1.20    0.00    0.00  200.00 v seed[13] (in)
+                                         seed[13] (net)
+                  0.00    0.00  200.00 v _352_/D (OR4x1_ASAP7_75t_R)
+     1    0.56    9.10   24.05  224.05 v _352_/Y (OR4x1_ASAP7_75t_R)
+                                         _058_ (net)
+                  9.10    0.00  224.05 v _353_/E (OR5x1_ASAP7_75t_R)
+     1    0.63   10.84   31.80  255.85 v _353_/Y (OR5x1_ASAP7_75t_R)
+                                         _059_ (net)
+                 10.84    0.00  255.85 v _354_/D (OR4x1_ASAP7_75t_R)
+     1    0.60    9.29   25.93  281.77 v _354_/Y (OR4x1_ASAP7_75t_R)
+                                         _060_ (net)
+                  9.29    0.00  281.77 v _357_/B1 (AO22x2_ASAP7_75t_R)
+     1    2.22   10.32   21.43  303.20 v _357_/Y (AO22x2_ASAP7_75t_R)
+                                         _062_ (net)
+                 10.32    0.00  303.20 v _358_/B (NAND2x2_ASAP7_75t_R)
+     1    0.62   14.16    6.78  309.98 ^ _358_/Y (NAND2x2_ASAP7_75t_R)
+                                         _030_ (net)
+                 14.16    0.00  309.98 ^ random_word[0]$_SDFFE_PP1P_/D (DFFHQx4_ASAP7_75t_R)
+                                309.98   data arrival time
+
+                  0.00 2000.00 2000.00   clock core_clock (rise edge)
+                          0.00 2000.00   clock network delay (ideal)
+                          0.00 2000.00   clock reconvergence pessimism
+                               2000.00 ^ random_word[0]$_SDFFE_PP1P_/CLK (DFFHQx4_ASAP7_75t_R)
+                        -11.21 1988.79   library setup time
+                               1988.79   data required time
+-----------------------------------------------------------------------------
+                               1988.79   data required time
+                               -309.98   data arrival time
+-----------------------------------------------------------------------------
+                               1678.81   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_checks -unconstrained
+--------------------------------------------------------------------------
+Startpoint: seed[13] (input port clocked by core_clock)
+Endpoint: random_word[0]$_SDFFE_PP1P_
+          (rising edge-triggered flip-flop clocked by core_clock)
+Path Group: core_clock
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock core_clock (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                        200.00  200.00 v input external delay
+     2    1.20    0.00    0.00  200.00 v seed[13] (in)
+                                         seed[13] (net)
+                  0.00    0.00  200.00 v _352_/D (OR4x1_ASAP7_75t_R)
+     1    0.56    9.10   24.05  224.05 v _352_/Y (OR4x1_ASAP7_75t_R)
+                                         _058_ (net)
+                  9.10    0.00  224.05 v _353_/E (OR5x1_ASAP7_75t_R)
+     1    0.63   10.84   31.80  255.85 v _353_/Y (OR5x1_ASAP7_75t_R)
+                                         _059_ (net)
+                 10.84    0.00  255.85 v _354_/D (OR4x1_ASAP7_75t_R)
+     1    0.60    9.29   25.93  281.77 v _354_/Y (OR4x1_ASAP7_75t_R)
+                                         _060_ (net)
+                  9.29    0.00  281.77 v _357_/B1 (AO22x2_ASAP7_75t_R)
+     1    2.22   10.32   21.43  303.20 v _357_/Y (AO22x2_ASAP7_75t_R)
+                                         _062_ (net)
+                 10.32    0.00  303.20 v _358_/B (NAND2x2_ASAP7_75t_R)
+     1    0.62   14.16    6.78  309.98 ^ _358_/Y (NAND2x2_ASAP7_75t_R)
+                                         _030_ (net)
+                 14.16    0.00  309.98 ^ random_word[0]$_SDFFE_PP1P_/D (DFFHQx4_ASAP7_75t_R)
+                                309.98   data arrival time
+
+                  0.00 2000.00 2000.00   clock core_clock (rise edge)
+                          0.00 2000.00   clock network delay (ideal)
+                          0.00 2000.00   clock reconvergence pessimism
+                               2000.00 ^ random_word[0]$_SDFFE_PP1P_/CLK (DFFHQx4_ASAP7_75t_R)
+                        -11.21 1988.79   library setup time
+                               1988.79   data required time
+-----------------------------------------------------------------------------
+                               1988.79   data required time
+                               -309.98   data arrival time
+-----------------------------------------------------------------------------
+                               1678.81   slack (MET)
+
+
+
+==========================================================================
+floorplan final report_power
+--------------------------------------------------------------------------
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             3.46e-05   4.65e-06   9.72e-09   3.92e-05  41.8%
+Combinational          3.58e-05   1.89e-05   2.19e-08   5.47e-05  58.2%
+Clock                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  7.04e-05   2.35e-05   3.16e-08   9.40e-05 100.0%
+                          74.9%      25.1%       0.0%

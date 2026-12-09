@@ -15,6 +15,9 @@ designs/counter/pnr/runs/smoke/final_placement.webp.png filter=lfs diff=lfs merg
 designs/warp4/pnr/runs/initial/1_2_yosys.v filter=lfs diff=lfs merge=lfs -text
 designs/warp4/pnr/runs/initial/6_final.v filter=lfs diff=lfs merge=lfs -text
 designs/warp4/pnr/runs/initial/final_placement.webp.png filter=lfs diff=lfs merge=lfs -text
+designs/rng/pnr/runs/initial/1_2_yosys.v filter=lfs diff=lfs merge=lfs -text
+designs/rng/pnr/runs/initial/6_final.v filter=lfs diff=lfs merge=lfs -text
+designs/rng/pnr/runs/initial/final_placement.webp.png filter=lfs diff=lfs merge=lfs -text
 *.sh text eol=lf
 designs/**/*.f text eol=lf
 designs/**/*.top text eol=lf
