@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 362" role="img" aria-labelledby="title desc">
+  <title id="title">BankedWarp: parallel load and store, line coalescing, and replay</title>
+  <desc id="desc">At 205 and 435 nanoseconds a load and store each use all four banks. At 695 and 705 nanoseconds one load is split into two batches. A stride of 16 bytes needs four batches from the same bank in successive cycles.</desc>
+  <rect width="930" height="362" rx="15" fill="#f8fafc"/>
+  <g fill="#fff" stroke="#cbd5e1">
+    <rect x="12" y="59" width="906" height="86" rx="10"/>
+    <rect x="12" y="151" width="906" height="86" rx="10"/>
+    <rect x="12" y="243" width="906" height="86" rx="10"/>
+  </g>
+  <g fill="#dbeafe">
+    <rect x="280" y="88" width="302" height="21" rx="4"/>
+    <rect x="604" y="88" width="300" height="21" rx="4"/>
+    <rect x="280" y="178" width="302" height="24" rx="4"/>
+    <rect x="604" y="178" width="300" height="24" rx="4"/>
+    <rect x="280" y="270" width="142" height="24" rx="4"/>
+    <rect x="440" y="270" width="142" height="24" rx="4"/>
+    <rect x="602" y="270" width="142" height="24" rx="4"/>
+    <rect x="762" y="270" width="142" height="24" rx="4"/>
+  </g>
+  <g fill="#fef3c7">
+    <rect x="280" y="113" width="302" height="21" rx="4"/>
+    <rect x="604" y="113" width="300" height="21" rx="4"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <text x="22" y="29" font-size="20" font-weight="700">BankedWarp: how one warp instruction maps to bank batches</text>
+    <text x="22" y="49" font-size="13">Selected rising edges · each box shows the grant and bank mask just before the edge</text>
+    <g font-size="15" font-weight="700">
+      <text x="25" y="97">Overlapping load and store</text>
+      <text x="25" y="186">One load crosses a line</text>
+      <text x="25" y="278">One load with a 16-byte stride</text>
+    </g>
+    <g font-size="13">
+      <text x="25" y="119">Four banks in each direction</text>
+      <text x="25" y="208">Bank 3, then banks 0–2</text>
+      <text x="25" y="300">Bank 0 on four different rows</text>
+      <text x="22" y="349">Blue = load batch · yellow = store batch · bank 0 is the rightmost mask bit</text>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#475569">
+      <text x="431" y="80">205 ns · same row</text><text x="754" y="80">435 ns · different rows</text>
+      <text x="431" y="171">695 ns · first batch</text><text x="754" y="171">705 ns · second batch</text>
+      <text x="351" y="263">1735 ns</text><text x="511" y="263">1745 ns</text>
+      <text x="673" y="263">1755 ns</text><text x="833" y="263">1765 ns</text>
+    </g>
+    <g font-family="monospace" font-size="13" text-anchor="middle">
+      <text x="431" y="103">warp 0 load  · row 0 · 1111</text>
+      <text x="431" y="128">warp 1 store · row 0 · 1111</text>
+      <text x="754" y="103">warp 0 load  · row 0 · 1111</text>
+      <text x="754" y="128">warp 1 store · row 1 · 1111</text>
+      <text x="431" y="195">row 0 · 1000</text>
+      <text x="754" y="195">row 1 · 0111</text>
+      <text x="431" y="224">pending lanes: 1111 → 1110</text>
+      <text x="754" y="224">completes; PC advances</text>
+      <text x="351" y="287">row 0 · 0001</text><text x="511" y="287">row 1 · 0001</text>
+      <text x="673" y="287">row 2 · 0001</text><text x="833" y="287">row 3 · 0001</text>
+    </g>
+  </g>
+</svg>

@@ -32,6 +32,28 @@ module banked_warp_tb;
     );
     always #5 clk = ~clk;
 
+    if (1) begin : memory
+        wire clock = clk;
+        wire [31:0] warp0_pc = pc[31:0];
+        wire [31:0] warp1_pc = pc[63:32];
+        wire [1:0] compute_grant = compute_issue;
+        wire [1:0] load_grant = load_issue;
+        wire [1:0] store_grant = store_issue;
+        wire [3:0] load_bank_mask = load_banks;
+        wire [3:0] store_bank_mask = store_banks;
+        wire [2:0] read_row = dut.read_row;
+        wire [2:0] write_row = dut.write_row;
+        wire [3:0] warp0_pending = dut.pending[0];
+        wire [3:0] warp1_pending = dut.pending[1];
+        wire [1:0] faults = fault;
+
+        string vcd_path;
+        initial if ($value$plusargs("memory_vcd=%s", vcd_path)) begin
+            $dumpfile(vcd_path);
+            $dumpvars(1, memory);
+        end
+    end
+
     integer load_batches = 0, store_batches = 0, paired_batches = 0;
     reg [7:0] load_history = 0, store_history = 0;
     always @(posedge clk) begin

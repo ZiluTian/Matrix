@@ -19,3 +19,39 @@ the two warp instances and arbiter against
 [worked test](../tb/README.md) follows the masks and a stalled fetch.
 The boxes show circuit organization. Their sizes and positions do
 not represent cell area or a placed layout.
+
+## SIMT waveform: branch split, join, and a waiting warp
+
+![Warp2x4 waveform showing warp 1 finishing while warp 0 waits, then warp 0 reconverging](warp2x4_simt.svg)
+
+Open [`warp2x4_simt.vcd`](warp2x4_simt.vcd) in GTKWave and expand
+`dual_warp_tb.simt`. Start with `clock`, `fetch_wait`, `execute_grant`,
+`completed`, both `warp*_pc` signals, and both `warp*_mask` signals.
+For the two-bit buses, bit 0 refers to warp 0 and bit 1 to warp 1.
+For each four-bit lane mask, bit 0 refers to lane 0. A grant takes
+effect at the next rising edge; PC and mask changes appear after it.
+
+| Time | What to look for |
+| --- | --- |
+| 95 ns | Warp 0 splits on `BEQ`: mask `0001` takes the path at PC `0x14`. Its fetch response is withheld at that address. |
+| 105, 145, and 185 ns | While warp 0 waits, warp 1 takes its own branch with mask `0001`, switches to the deferred lanes (`1110`), and restores `1111` at its join. |
+| 255 ns | Warp 1 finishes (`completed=10`) while `fetch_wait=01` still shows warp 0 waiting. |
+| 295 and 335 ns | After fetch is released, warp 0 runs its deferred lanes (`1110`), then restores `1111` at PC `0x1c`. |
+
+The illustrated window is from the first `BEQ` launch. Later in the
+file, `faults` also shows the mismatched-join test. For the expected
+lane data after the join, see the [worked test](../tb/README.md).
+
+From the repository root, `git lfs pull` retrieves the archived trace.
+To regenerate it without changing the archive:
+
+```bash
+mkdir -p build
+bash tools/run_sim.sh warp2x4 build/warp2x4-wave.vvp +simt_vcd=build/warp2x4_simt.vcd
+gtkwave build/warp2x4_simt.vcd
+```
+
+Expect `warp2x4: PASS`. Without GTKWave,
+`python3 tools/vcd_changes.py build/warp2x4_simt.vcd warp1_mask 90000 260000`
+lists the mask changes. The VCD uses picoseconds; divide by 1,000
+to convert to nanoseconds.

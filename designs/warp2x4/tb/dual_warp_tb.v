@@ -33,6 +33,28 @@ module dual_warp_tb;
     );
     always #5 clk = ~clk;
 
+    if (1) begin : simt
+        wire clock = clk;
+        wire [31:0] warp0_pc = pc[31:0];
+        wire [31:0] warp1_pc = pc[63:32];
+        wire [31:0] warp0_instruction = dut.warps[0].u_warp.instr_q;
+        wire [31:0] warp1_instruction = dut.warps[1].u_warp.instr_q;
+        wire [1:0] fetch_wait = req & ~valid;
+        wire [1:0] execute_grant = issue;
+        wire [1:0] completed = done;
+        wire [1:0] faults = fault;
+        wire [3:0] warp0_mask = dut.warps[0].u_warp.mask_q;
+        wire [3:0] warp1_mask = dut.warps[1].u_warp.mask_q;
+        wire [1:0] warp0_split = dut.warps[0].u_warp.split_q;
+        wire [1:0] warp1_split = dut.warps[1].u_warp.split_q;
+
+        string vcd_path;
+        initial if ($value$plusargs("simt_vcd=%s", vcd_path)) begin
+            $dumpfile(vcd_path);
+            $dumpvars(1, simt);
+        end
+    end
+
     reg last_issue = 1; // reset priority is warp 0
     integer contentions = 0;
     integer bypasses = 0;

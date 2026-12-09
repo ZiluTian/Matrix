@@ -32,6 +32,9 @@ banks on the same clock edge. When both access the same word on that
 edge, the load sees the old word. Two loads or two stores share their
 respective port and alternate when both request it.
 
+The [memory waveform](images/README.md) shows the actual grants, bank
+masks, and replay cycles from the testbench.
+
 ## Run the worked test
 
 From the repository root in WSL with Icarus Verilog:

@@ -10,6 +10,8 @@ and shares a 128-byte scratchpad.
 ![Warp2x4 logical floorplan: two fetch ports, two four-lane warps, one issue arbiter, and a shared scratchpad](images/warp2x4_tile.svg)
 
 See [how to read the figure](images/README.md).
+The [SIMT waveform](images/README.md#simt-waveform-branch-split-join-and-a-waiting-warp)
+shows both warps' active masks and when warp 1 executes while warp 0 waits.
 
 **Within one warp:** In the worked kernel, lane 0 takes the branch and
 sets `x4=10`; the core then runs lanes 1–3 on the other path, setting
