@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 492" role="img" aria-labelledby="title desc">
+  <title id="title">Warp2x4 logical floorplan</title>
+  <desc id="desc">Separate fetch ports supply two four-lane warps. Each warp owns its PC, active mask, and saved branch state. A round-robin arbiter grants one warp an execution step, and the granted warp can access the shared scratchpad.</desc>
+  <defs>
+    <marker id="fetch-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#334155"/>
+    </marker>
+    <marker id="issue-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#7e22ce"/>
+    </marker>
+    <marker id="data-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#92400e"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="900" height="472" rx="22" fill="#f8fafc" stroke="#64748b"/>
+  <g fill="#e2e8f0">
+    <rect x="115" y="57" width="235" height="36" rx="8"/>
+    <rect x="570" y="57" width="235" height="36" rx="8"/>
+  </g>
+  <g fill="#fff" stroke="#2563eb">
+    <rect x="48" y="123" width="369" height="143" rx="12"/>
+    <rect x="503" y="123" width="369" height="143" rx="12"/>
+  </g>
+  <g fill="#d1fae5" stroke="#047857">
+    <rect x="67" y="205" width="76" height="41" rx="6"/>
+    <rect x="152" y="205" width="76" height="41" rx="6"/>
+    <rect x="237" y="205" width="76" height="41" rx="6"/>
+    <rect x="322" y="205" width="76" height="41" rx="6"/>
+    <rect x="522" y="205" width="76" height="41" rx="6"/>
+    <rect x="607" y="205" width="76" height="41" rx="6"/>
+    <rect x="692" y="205" width="76" height="41" rx="6"/>
+    <rect x="777" y="205" width="76" height="41" rx="6"/>
+  </g>
+  <g stroke-width="2" fill="none">
+    <path d="M232 94 V118" stroke="#334155" marker-end="url(#fetch-arrow)"/>
+    <path d="M687 94 V118" stroke="#334155" marker-end="url(#fetch-arrow)"/>
+    <path d="M277 270 V322 H304" stroke="#7e22ce" marker-start="url(#issue-arrow)" marker-end="url(#issue-arrow)"/>
+    <path d="M643 270 V322 H616" stroke="#7e22ce" marker-start="url(#issue-arrow)" marker-end="url(#issue-arrow)"/>
+    <path d="M170 270 V391 H455 M750 270 V391 H455" stroke="#92400e"/>
+    <path d="M455 391 V406" stroke="#92400e" marker-end="url(#data-arrow)"/>
+    <path d="M714 439 H631" stroke="#92400e" marker-start="url(#data-arrow)" marker-end="url(#data-arrow)"/>
+  </g>
+  <rect x="309" y="298" width="302" height="50" rx="9" fill="#f3e8ff" stroke="#7e22ce"/>
+  <rect x="285" y="410" width="340" height="54" rx="9" fill="#fef3c7" stroke="#b45309"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+    <text x="460" y="39" font-size="21" font-weight="700">Warp2x4 tile · logical floorplan</text>
+    <g font-size="15">
+      <text x="232" y="80">Instruction port 0</text>
+      <text x="687" y="80">Instruction port 1</text>
+    </g>
+    <g font-size="17" font-weight="700">
+      <text x="232" y="150">Warp 0</text>
+      <text x="687" y="150">Warp 1</text>
+    </g>
+    <g font-size="14">
+      <text x="232" y="174">PC, decoder, active mask, saved branch state</text>
+      <text x="687" y="174">PC, decoder, active mask, saved branch state</text>
+      <text x="232" y="193">One ALU and register file per lane</text>
+      <text x="687" y="193">One ALU and register file per lane</text>
+      <text x="105" y="230">Lane 0</text><text x="190" y="230">Lane 1</text>
+      <text x="275" y="230">Lane 2</text><text x="360" y="230">Lane 3</text>
+      <text x="560" y="230">Lane 0</text><text x="645" y="230">Lane 1</text>
+      <text x="730" y="230">Lane 2</text><text x="815" y="230">Lane 3</text>
+    </g>
+    <text x="460" y="319" font-size="16" font-weight="700">Round-robin arbiter</text>
+    <text x="460" y="338" font-size="13">Requests in · at most one grant out</text>
+    <text x="455" y="382" font-size="13">One granted warp may access memory</text>
+    <text x="455" y="433" font-size="16" font-weight="700">Shared scratchpad</text>
+    <text x="455" y="452" font-size="13">32 words × 32 bits</text>
+    <text x="786" y="434" font-size="14">Host access</text>
+    <text x="786" y="453" font-size="13">when both are idle</text>
+  </g>
+</svg>

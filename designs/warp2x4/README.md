@@ -1,22 +1,27 @@
 # Warp2x4: two resident four-lane warps
 
-Warp2x4 extends [Warp4](../warp4/README.md) with per-lane conditional
-branches, reconvergence, and a second resident warp. Each warp reuses
-the original four-lane core. The tile grants one execution slot per
-clock and shares a 128-byte scratchpad:
+Warp2x4 extends [Warp4](../warp4/README.md) to answer two questions:
+**What if lanes in one warp disagree about a branch? What if one warp
+is ready to run and the other is waiting?** There are two groups of
+four lanes. Each group has its own instruction address (PC), active
+mask, and lane registers. The tile grants one execute slot per clock
+and shares a 128-byte scratchpad.
 
-```text
-instruction channel 0 → warp 0: PC, mask, pending split, four lanes ─┐
-instruction channel 1 → warp 1: PC, mask, pending split, four lanes ─┤
-                                          one round-robin grant ────┘
-                                                        ↓
-                                          shared scratchpad port
-```
+![Warp2x4 logical floorplan: two fetch ports, two four-lane warps, one issue arbiter, and a shared scratchpad](images/warp2x4_tile.svg)
 
-A warp waiting for an instruction is ineligible for a grant. The other
-warp can execute and finish while that fetch is held. When both are
-eligible, grants alternate. A load or store uses four grants to visit
-its four lane slots; the other warp can issue between those slots.
+See [how to read the figure](images/README.md).
+
+**Within one warp:** In the worked kernel, lane 0 takes the branch and
+sets `x4=10`; the core then runs lanes 1–3 on the other path, setting
+their `x4=20`. The `join` instructions bring the lanes back to the
+same PC with the original active mask. This is **reconvergence**. Each
+lane still keeps its own `x4`.
+
+**Between warps:** The round-robin arbiter (the logic that chooses
+which warp runs) alternates when both are ready. If only one is ready
+because the other's fetch is delayed, the ready warp can keep running.
+One load or store visits four lane slots, so the other warp can issue
+between those slots.
 
 ## RISC-V and GPU instructions
 
@@ -36,18 +41,23 @@ translation.
 
 ## Verify and build
 
-From the repository root in WSL:
+From the repository root in WSL, with Icarus:
 
 ```bash
 bash tools/run_sim.sh warp2x4 build/warp2x4.vvp
-bash tools/run_sim.sh warp4 build/warp4.vvp
-bash tools/run_synth.sh --design warp2x4 synth
 ```
 
-Expect `warp2x4: PASS (divergence, join, independent issue, fault isolation)`
-and the original `warp4: PASS`. The [worked test](tb/README.md) explains
-the kernel, expected lane outputs, and how the test proves one warp
-finishes while the other waits.
+Look for `warp 1 finished with warp 0 stalled` and then `warp2x4: PASS`.
+The [worked test](tb/README.md) shows the masks and explains how the
+test proves one warp finishes while the other waits. The
+[RTL guide](rtl/README.md) links to the scheduler and explains the
+ports and branch encoding.
+
+With the [physical-design tools](../../tools/README.md) installed:
+
+```bash
+bash tools/run_synth.sh --design warp2x4 synth
+```
 
 The shared ORFS runner maps `dual_warp_tile` to ASAP7 with a 2,000 ps clock
 target. Synthesis writes `1_2_yosys.v` in

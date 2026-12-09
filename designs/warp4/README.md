@@ -1,10 +1,16 @@
 # Warp4: one four-lane SIMT warp
 
-Warp4 adapts VerCore's integer execution RTL into a **GPU datapath**.
-One PC fetches one instruction, one decoder controls four lanes, and
-each lane has its own register file and ALU. The active mask decides
-which lanes may write registers or access memory. [`gpu_warp_tile`](rtl/gpu_warp_tile.v)
-combines the warp with a 128-byte scratchpad that all lanes share.
+Warp4 runs four threads through one instruction stream. This is
+**SIMT** (single instruction, multiple threads). A **warp** is the
+group of threads; a **lane** is one thread's slot. The warp shares a
+program counter and decoder, but each lane has its own registers and
+arithmetic logic. One `add` can therefore produce four different sums.
+
+The **active mask** has one bit per lane and controls which lanes can
+write registers or access memory. For example, `0b1011` enables lanes
+0, 1, and 3; bit 0 is at the right. The
+[`gpu_warp_tile`](rtl/gpu_warp_tile.v) also contains 128 bytes of local
+memory, called a **scratchpad**, shared by all four lanes.
 
 ![Warp4 logical floorplan: shared instruction control, four ALU/register-file lanes, and one scratchpad](images/warp4_tile.svg)
 
@@ -12,12 +18,12 @@ Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
 The [figure guide](images/README.md) explains how to read the diagram.
 
-The design supports straight-line integer kernels: register and immediate
-arithmetic/logic, `LUI`, aligned `LW`/`SW`, and three local custom
-instructions for lane ID, mask, and halt. This first tile has one
-resident warp; it has no divergent branches, reconvergence, multiply,
-or multi-warp scheduling. Its custom instructions are not Vortex
-binary encodings.
+Read the figure from top to bottom: fetch and decode are shared, the
+four lanes compute in parallel, and the scratchpad serves one lane slot
+at a time. Warp4 runs straight-line integer kernels (small GPU programs).
+See the [instruction list](rtl/README.md#supported-instruction-encodings)
+for the supported encodings. [Warp2x4](../warp2x4/README.md) adds
+branches and a second warp.
 
 | Folder or file | Role |
 | --- | --- |

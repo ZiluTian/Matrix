@@ -14,6 +14,24 @@ the shared tools select a project by name.
 For both GPU designs, the [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
 shows how to translate the test kernels to PTX and verify their lane outputs.
 
+## A first pass through the designs
+
+If you know basic programming and binary numbers, start with simulation.
+Read one worked example, predict an output, and check it before looking
+at synthesis or layout.
+
+| Read in this order | Question to answer |
+| --- | --- |
+| [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? |
+| [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? |
+| [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? |
+| [4. Warp2x4: follow a split and join](designs/warp2x4/tb/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
+
+The counter is the smallest example of state changing on a clock edge.
+VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic
+and register logic for four threads that execute the same instruction
+together. Warp2x4 adds branch paths and a choice of which warp runs next.
+
 ## Run a design
 
 From the repository root in WSL, with

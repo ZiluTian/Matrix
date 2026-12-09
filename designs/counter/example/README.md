@@ -15,6 +15,12 @@ The loop checks every enabled tick. At tick 256 the eight-bit result
 drops the carry out of bit 7. A mismatch exits with `$fatal`; the pass
 line appears only after all checks complete.
 
+Try tracing one edge yourself: if `count` is `0x2a` and `enable` drops
+to zero before the next rising edge, what should `count` be afterward?
+It should still be `0x2a`, because neither branch updates the register
+when both inputs are low. The supplied testbench checks hold at zero;
+this example lets you reason about hold at a nonzero value.
+
 From the repository root in WSL:
 
 ```bash

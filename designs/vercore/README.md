@@ -1,14 +1,21 @@
 # Design Conductor Reproduction: VerCore RISC-V CPU
 
-This repository reproduces the CPU design experiment from
+VerCore is a 32-bit RISC-V CPU that runs small C programs in simulation.
+It uses a **five-stage pipeline**: while one instruction is being
+executed, a later one can be decoded and another fetched.
+
+The project reproduces the CPU design experiment from
 [*Design Conductor: An agent autonomously builds a 1.5 GHz Linux-capable RISC-V CPU*](https://arxiv.org/abs/2603.08716v1).
 Starting with the paper's [219-word requirements](spec/requirements.txt),
-it implements **VerCore**, a single-issue, five-stage, in-order RV32I + Zmmul core.
-It includes bare-metal verification against Spike, CoreMark benchmarking, and
-an OpenROAD/ASAP7 physical implementation.
+it implements the RV32I base integer instructions plus Zmmul, the
+integer-multiply extension. The programs here run **bare metal**
+(without an operating system). Spike provides a reference for checking
+register writes, CoreMark measures benchmark work, and OpenROAD maps
+the hardware to an ASAP7 layout.
 
-New to chip design? Start with the [beginner’s guide](BEGINNERS_GUIDE.md)
-to follow the code, test results, and layout one concept at a time.
+Start with the [beginner’s guide](BEGINNERS_GUIDE.md). The
+[worked example](example/README.md) follows `41 + 1` from C into the
+pipeline and checks that the result is `42`, then multiplies it by `3`.
 
 Want to run the same flow on another RTL design? Start with the
 [design profiles](../README.md) and the runnable non-CPU
@@ -29,6 +36,12 @@ The CoreMark rate uses 1.48 GHz as a common comparison clock. The routed
 reproduction does not meet that clock. Pipelining the multiplier raised the
 estimated Fmax from 834.9 MHz (v1) to 1,167.9 MHz (v2). See the
 [full results and v1/v2 comparison](results/paper_comparison.md).
+
+Read the rows as three different checks: Spike checks **what values the
+CPU writes**; cycles per instruction (CPI) counts **how many clock
+cycles each instruction costs on average**; static timing analysis
+(STA) estimates **how short the clock period can be** in the routed layout. Negative setup slack
+means a signal arrives too late for the chosen clock period.
 
 ## Run the worked example
 

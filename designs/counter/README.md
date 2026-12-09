@@ -1,11 +1,14 @@
-# Counter: a non-CPU example profile
+# Counter: an eight-bit register that counts
 
-[`demo_counter.v`](rtl/demo_counter.v) is a synchronous eight-bit counter.
-It resets to zero, holds when `enable` is low, and wraps after 255.
-[`counter_tb.v`](tb/counter_tb.v) checks all four behaviors. `rtl.f` lists the
-synthesis sources, and `sim.f` and `sim.top` identify the testbench.
-[`config.mk`](config.mk) selects ASAP7 with an explicit small floorplan;
-[`constraint.sdc`](constraint.sdc) sets a 1,000 ps clock and I/O delays.
+[`demo_counter.v`](rtl/demo_counter.v) stores a number from 0 to 255.
+At each rising clock edge, `reset` sets it to zero. Otherwise, `enable`
+decides whether to add one or keep the old value. The result wraps from
+255 to 0 because the register has only eight bits.
+
+Start with the [worked example](example/README.md) and the short
+[testbench](tb/counter_tb.v). Think of a testbench as a program that
+drives the hardware inputs, then checks the outputs. In the diagram,
+the feedback arrow is the old value used to compute the next one.
 
 See the [recorded simulation](results/README.md) and the
 [physical-design archive](pnr/runs/smoke/README.md) for the final
@@ -28,15 +31,19 @@ is driven entirely by its testbench and uses the repository's
 
 ## Run and verify
 
-From the repository root in WSL, with Icarus and the
-[ORFS toolchain](../vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+From the repository root in WSL, run this with Icarus Verilog:
 
 ```bash
 bash tools/run_sim.sh counter build/counter.vvp
+```
+
+Expect `counter: PASS (reset, hold, increment, wrap)`. Only the layout
+step needs the [ORFS toolchain](../vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+
+```bash
 bash tools/run_synth.sh --design counter
 ```
 
-The simulation prints `counter: PASS (reset, hold, increment, wrap)`.
 The physical flow's target module is `demo_counter`, but its output
 nickname is `counter`. Under `/root/ORFS-may/flow/`, look for
 `results/asap7/counter/base/6_final.gds` and

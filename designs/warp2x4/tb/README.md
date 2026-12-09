@@ -11,6 +11,19 @@ Both warps run the same instruction sequence at different entry PCs:
 | `0x0c`, `0x10` | The deferred arm sets `x4=20`; `join +12` restores the original mask at offset `0x1c`. |
 | `0x1c`, `0x20` | All four lanes store their values and then halt. |
 
+Follow the **active** mask of either warp as it goes through this
+branch. The rightmost bit is lane 0:
+
+| Phase | Mask | What changes |
+| --- | --- | --- |
+| Before `BEQ` | `1111` | Every lane compares its own `x1` with zero. |
+| Taken path | `0001` | Only lane 0 writes `10` to its `x4`. The other lanes wait inside this warp's saved split state. |
+| Other path | `1110` | The first `join` switches to lanes 1–3, which write `20` to their `x4`. |
+| At the common continuation | `1111` | The second `join` restores the original mask; the store writes the result from each of the four lanes. |
+
+The mask is about **lanes within a warp**. The scheduler's grant is
+about **which warp can execute** at an edge. They track different things.
+
 The test withholds warp 0's fetch response at `0x14` and waits for warp
 1 to finish. It checks that warp 0 is still busy at that address and
 that warp 1 received grants during the wait. It also checks one-hot,
