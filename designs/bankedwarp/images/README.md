@@ -24,6 +24,9 @@ illustrative. Match them to
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the pre-route database.
+
 ![BankedWarp physical placement with area labels for warp cores, shared banks, and issue arbiters](physical_floorplan.png)
 
 The areas come from the pre-route `3_place.odb` of the ASAP7 flow.

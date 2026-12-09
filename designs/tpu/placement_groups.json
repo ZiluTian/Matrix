@@ -1,0 +1,10 @@
+{
+  "groups": [
+    {"label": "Named MAC cells · row 0", "name": "^rows\\[0\\]", "master": ".*"},
+    {"label": "Named MAC cells · row 1", "name": "^rows\\[1\\]", "master": ".*"},
+    {"label": "Named MAC cells · row 2", "name": "^rows\\[2\\]", "master": ".*"},
+    {"label": "Named MAC cells · row 3", "name": "^rows\\[3\\]", "master": ".*"},
+    {"label": "Input skew registers", "name": "^skew\\[", "master": ".*"},
+    {"label": "Controller state", "name": "^(beats_left|drain_count|busy_o|done_o|error_o)", "master": ".*"}
+  ]
+}

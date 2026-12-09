@@ -59,6 +59,9 @@ answers that question.
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the post-route database.
+
 ![VerCore physical placement with measured areas for named pipeline logic and registers](physical_floorplan.png)
 
 The `6_final.odb` image shows actual post-route cell positions and

@@ -5,7 +5,8 @@ It reached final GDS at the 1,000 ps clock target. The extracted timing
 report shows `wns max 0.00`, `tns max 0.00`, zero setup violations, and
 zero hold violations. OpenROAD detailed routing reported zero violations.
 The separate flat KLayout ASAP7 deck reported **553 markers** on the
-archived GDS.
+archived GDS. The [DRC triage lab](../../DRC_LAB.md) ranks those markers by
+rule and explains why the router and the flat deck disagree.
 
 ![Counter final standard-cell placement in OpenROAD](final_placement.webp.png)
 

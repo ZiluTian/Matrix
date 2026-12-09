@@ -11,12 +11,18 @@ DAC 2019.
 
 | Tool | Example | What to check |
 | --- | --- | --- |
-| [`new_design.sh`](new_design.sh) | `bash tools/new_design.sh my_accel` | Scaffolds `designs/my_accel/` from the counter template with placeholder RTL, a self-checking testbench, and the profile files, then proves the placeholder with the simulation runner. |
-| [`run_sim.sh`](run_sim.sh) | `bash tools/run_sim.sh counter build/counter.vvp` | Builds the simulation from the profile's RTL and testbench, then runs it. `counter` prints `PASS`; append `--compile-only` to stop at the `.vvp`. |
-| [`run_synth.sh`](run_synth.sh) | `bash tools/run_synth.sh --design counter synth` | Runs synthesis. Look for `1_2_yosys.v`. Omit the target to run through GDS export; look for `6_final.gds` and `6_finish.rpt`. |
+| [`new_design.sh`](new_design.sh) | `bash tools/new_design.sh my_accel` | Scaffolds `designs/my_accel/` from the counter template with placeholder RTL, a self-checking testbench, profile files, and floorplan grouping rules, then proves the placeholder with the simulation runner. |
+| [`bootstrap.sh`](bootstrap.sh) | `bash tools/bootstrap.sh --check` | Reports the resolved Icarus, OpenROAD, Yosys, ORFS, and KLayout paths plus the fix for anything missing. `--sim` checks only simulation. |
+| [`list_sim_designs.sh`](list_sim_designs.sh) | `bash tools/list_sim_designs.sh` | Prints every profile whose self-checking testbench runs with only Icarus. Profiles that need a cross-compiler or fixture opt out with `sim.requires-toolchain`. |
+| [`run_sim.sh`](run_sim.sh) | `bash tools/run_sim.sh counter build/counter.vvp` | Builds the simulation from the profile's RTL and testbench, then runs it. `counter` prints `PASS`; append `--compile-only` to stop at the `.vvp`. Use `--rtl`, `--sim-f`, `--top`, `--define`, `--seed`, and `--timeout` to reuse a design with your own testbench. |
+| [`run_synth.sh`](run_synth.sh) | `bash tools/run_synth.sh --design counter synth` | Runs synthesis. Look for `1_2_yosys.v`. Omit the target to run through GDS export; look for `6_final.gds` and `6_finish.rpt`. `--list` prints profiles with `config.mk`. |
+| [`check_designs.sh`](check_designs.sh) | `bash tools/check_designs.sh` | Verifies the profile contract, source-list paths, SDC clock, worked example, and optional placement-group JSON for every design. |
+| [`check_links.py`](check_links.py) | `python3 tools/check_links.py` | Resolves every repository-local Markdown link and heading anchor. |
+| [`check_equiv.sh`](check_equiv.sh) | `bash tools/check_equiv.sh counter` | Proves RTL and a generic-gate Yosys netlist are equivalent (Counter lab). |
 | [`render_placement.tcl`](render_placement.tcl) | See [render a physical floorplan](#render-a-physical-floorplan). | Reads a placed OpenROAD database and renders the die, core, and placed cells with routing hidden. |
 | [`placement_geometry.tcl`](placement_geometry.tcl), [`plot_placement_blocks.py`](plot_placement_blocks.py) | See [color placement by logic block](#color-placement-by-logic-block). | Exports real cell boxes from OpenROAD and plots named logic groups with measured cell areas. |
 | [`run_gds_drc.sh`](run_gds_drc.sh) | `bash tools/run_gds_drc.sh /root/ORFS-may/flow/results/asap7/counter/base/6_final.gds build/counter-drc` | Runs the ASAP7 deck in flat mode on the selected layout. Open the `.lyrdb` marker database and compare the item total with `6_drc_count.rpt`. |
+| [`drc_summary.py`](drc_summary.py) | `python3 tools/drc_summary.py build/counter-drc/6_drc.lyrdb --top 10` | Ranks markers by KLayout category. Use it with the [Counter DRC triage lab](../designs/counter/pnr/DRC_LAB.md) instead of reading only the total. |
 | [`def_layer_images.py`](def_layer_images.py) | `python3 tools/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF, and each via is drawn on both connected layers. |
 | [`flow_stage_times.py`](flow_stage_times.py) | `python3 tools/flow_stage_times.py /root/ORFS-may/counter_flow.log` | Extracts the elapsed time of each ORFS stage and prints a `TOTAL` line. |
 | [`vcd_list.py`](vcd_list.py), [`vcd_changes.py`](vcd_changes.py), [`vcd_slice.py`](vcd_slice.py) | `python3 tools/vcd_list.py build/test.vcd clk` | Inspect signal declarations and transitions, or extract a time window from a VCD. Windows use the input file's timestamp units; check its `$timescale`. |
@@ -25,6 +31,9 @@ The [design profile guide](../designs/README.md) describes the file lists
 and Make configuration. ORFS outputs are grouped by platform, design
 nickname, and variant. `ORFS_ROOT` and the tool environment variables
 documented there let you select a different tool installation.
+Use `make lint DESIGN=counter` with Verilator installed to inspect RTL
+and testbench width diagnostics. This check is optional and separate
+from the Icarus regressions.
 
 ## Render a physical floorplan
 
@@ -59,7 +68,8 @@ PLACEMENT_ODB="$flow/results/asap7/$profile/base/$stage.odb" \
 PLACEMENT_TSV="build/$profile-placed-boxes.tsv" \
 "${OPENROAD_EXE:-/usr/bin/openroad}" -no_init -exit tools/placement_geometry.tcl
 python3 tools/plot_placement_blocks.py "$profile" "$label" \
-    "build/$profile-placed-boxes.tsv" "build/$profile-physical-floorplan.png"
+    "build/$profile-placed-boxes.tsv" "build/$profile-physical-floorplan.png" \
+    --csv "build/$profile-placement-areas.csv"
 ```
 
 For a placement-stage image, use `stage=3_place` and `label=pre-route`.
@@ -68,6 +78,24 @@ boxes in µm. Each legend area sums the boxes in that group and excludes
 filler, tap, and endcap cells. Grouping uses retained instance names
 and, where appropriate, cell type. Flat synthesis can erase a cell's
 logical ancestry; the renderer keeps such cells in a separate group.
+`--csv` writes the same counts and areas for auditing.
+
+Group rules live in `designs/<name>/placement_groups.json`:
+
+```json
+{
+  "groups": [
+    {"label": "Lane 0", "name": "lanes\\[0\\]", "master": ".*"},
+    {"label": "Scratchpad", "name": "^scratchpad", "master": ".*"}
+  ]
+}
+```
+
+`name` and `master` are regular expressions matched against the retained
+instance name and the standard-cell master. A new profile can describe
+its own logic without editing the shared Python file; profiles without
+the JSON use their legacy rules if available; otherwise anonymous logic
+remains gray. For a different technology, set `--platform` in the renderer.
 
 [`orfs_inputs.mk`](orfs_inputs.mk) adds synthesis dependencies for profile
 files and headers to the pinned ORFS Makefile. The `install_*`,
@@ -75,10 +103,13 @@ files and headers to the pinned ORFS Makefile. The `install_*`,
 are for setting up or debugging the toolchain; the normal flow runs
 through `run_sim.sh` and `run_synth.sh`.
 
-Continuous integration (`.github/workflows/ci.yml`) reruns the
-self-checking testbenches of Counter, Warp4, Warp2x4, BankedWarp, and
-TPU, the Pico-LLM RTL checks, and the GPGPU-Sim reference comparisons
-on every push.
+Continuous integration (`.github/workflows/ci.yml`) discovers every
+profile with a standalone testbench and simulates it, runs a VerCore smoke
+program (the full regression needs GCC and Spike), checks the Pico-LLM RTL
+paths and GPGPU-Sim references, validates Markdown links, and parses the
+shell and Python tools. The [Makefile](../Makefile) wraps the common
+commands. See [the per-design status table](../designs/STATUS.md) for what
+each profile has actually been through.
 
 Design-specific build and reference tools live with their design.
 For Spike, CoreMark, and the VerCore diagram generators, see

@@ -21,7 +21,9 @@ python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp --prompt 'In the
 python3 designs/tpu/example/run_pico_llm.py --evaluate
 ```
 
-Expect `tpu: PASS`, two `Pico-LLM: PASS` lines, and `12/12 held-out
-continuations match`. The
-[worked example](../example/README.md) traces one real model dot
+Expect `tpu: PASS`, two `Pico-LLM: PASS` lines, `12/12 held-out
+continuations match`, and `12/12 unseen-template continuations match`.
+The two individual prompts use RTL. To cross-check all 24 prompts,
+combine `--evaluate` with `--vvp build/tpu.vvp`.
+The [worked example](../example/README.md) traces one real model dot
 product and explains what the comparisons cover.

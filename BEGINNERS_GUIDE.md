@@ -44,8 +44,9 @@ The first needs only Icarus Verilog. The second needs the
 The shared [tools](tools/README.md) directory also holds the
 `new_design.sh` scaffold that copies the counter contract into a new
 folder, and continuous
-[integration](.github/workflows/ci.yml) reruns every design's
-self-checking testbench on each push.
+[integration](.github/workflows/ci.yml) simulates every standalone
+profile, runs a VerCore smoke program, and checks the documentation links on each
+push.
 
 ## 2. Read RTL as state and logic
 

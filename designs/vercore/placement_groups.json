@@ -1,0 +1,10 @@
+{
+  "groups": [
+    {"label": "Instruction fetch / PC", "name": "^pc_q", "master": ".*"},
+    {"label": "Decode / IF→ID registers", "name": "_id_r", "master": ".*"},
+    {"label": "ID→EX registers", "name": "_idex", "master": ".*"},
+    {"label": "Execute multiplier", "name": "^u_mul[./]", "master": ".*"},
+    {"label": "EX→MEM and MEM→WB registers", "name": "_exmem|_memwb", "master": ".*"},
+    {"label": "Register file", "name": "^u_regfile[./]", "master": ".*"}
+  ]
+}

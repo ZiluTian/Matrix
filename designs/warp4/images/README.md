@@ -18,6 +18,9 @@ routed metal layers from a completed DEF.
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the post-route database.
+
 ![Warp4 physical placement with area labels for named lanes, control, and scratchpad](physical_floorplan.png)
 
 The areas come from the [initial ASAP7 run](../pnr/runs/initial/README.md)

@@ -1,0 +1,8 @@
+{
+  "groups": [
+    {"label": "Warp 0", "name": "^warps\\[0\\]", "master": ".*"},
+    {"label": "Warp 1", "name": "^warps\\[1\\]", "master": ".*"},
+    {"label": "Scratchpad", "name": "^scratchpad", "master": ".*"},
+    {"label": "Issue arbiter state", "name": "^prefer_warp1", "master": ".*"}
+  ]
+}

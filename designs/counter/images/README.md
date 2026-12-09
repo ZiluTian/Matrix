@@ -14,6 +14,9 @@ Compare it with the [RTL](../rtl/demo_counter.v) and the
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the post-route database.
+
 ![Counter physical placement colored by state, increment/control, and clock tree](physical_floorplan.png)
 
 The groups are the eight state flip-flops, the clock tree, and the

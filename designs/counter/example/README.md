@@ -45,7 +45,9 @@ eight-bit value is zero. A passing run prints the summary without
 listing all 258 checks. In the [recorded log](../results/simulation.log.txt),
 `2580000 (1ps)` is 2580 ns, the last falling-edge check. Then see the
 [physical-design archive](../pnr/runs/smoke/README.md) for how the same
-RTL maps to cells and routes to GDS.
+RTL maps to cells and routes to GDS. To check that synthesis preserved
+the logic before looking at the layout, continue with the
+[gate-level equivalence lab](gate-level.md).
 
 ## Where this example lands in silicon
 

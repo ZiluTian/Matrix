@@ -1,11 +1,12 @@
 """Train the Pico-LLM decoder on the bundled corpus (requires NumPy)."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 
-from corpus import tokenize, training_sentences
+from corpus import SUBJECTS, tokenize, training_sentences
 
 
 CONTEXT, WIDTH, HIDDEN = 8, 8, 16
@@ -64,9 +65,10 @@ def batch_gradient(weights, ids, last, targets):
     return loss, gradients
 
 
-def train(steps):
-    rng = np.random.default_rng(7)
-    sentences = [tokenize(line) for line in training_sentences()]
+def train(steps, seed=7, held_out=None):
+    rng = np.random.default_rng(seed)
+    corpus = training_sentences(held_out)
+    sentences = [tokenize(line) for line in corpus]
     vocab = ["<bos>", "<eos>"] + sorted({token for line in sentences for token in line})
     tokens = {word: i for i, word in enumerate(vocab)}
     prefixes, targets = [], []
@@ -99,6 +101,17 @@ def train(steps):
     print(f"Trained on {len(sentences)} sentences, {len(prefixes)} next-token targets, "
           f"{len(vocab)} tokens; loss per target: {loss:.6f}")
     return {"vocab": vocab, "context_length": CONTEXT,
+            "metadata": {
+                "trainer": "train_pico_llm.py",
+                "seed": seed,
+                "steps": steps,
+                "sentences": len(sentences),
+                "targets": len(prefixes),
+                "vocab_size": len(vocab),
+                "training_loss": round(float(loss), 6),
+                "held_out_animal": held_out,
+                "corpus_sha256": hashlib.sha256("\n".join(corpus).encode()).hexdigest(),
+            },
             "weights": {name: value.round(7).tolist() for name, value in weights.items()}}
 
 
@@ -106,10 +119,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--steps", type=int, default=600)
+    parser.add_argument("--seed", type=int, default=7,
+                        help="NumPy generator seed (default 7, the checked-in checkpoint)")
+    parser.add_argument("--hold-out", choices=[animal for animal, _ in SUBJECTS],
+                        help="omit one animal and its sound from training")
     args = parser.parse_args()
     if args.steps < 1:
         parser.error("--steps must be positive")
-    model = train(args.steps)
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
+    model = train(args.steps, args.seed, args.hold_out)
     args.output.write_text(json.dumps(model, separators=(",", ":")) + "\n", encoding="utf-8")
 
 

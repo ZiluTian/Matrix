@@ -1,0 +1,10 @@
+{
+  "groups": [
+    {"label": "Lane 0", "name": "lanes\\[0\\]", "master": ".*"},
+    {"label": "Lane 1", "name": "lanes\\[1\\]", "master": ".*"},
+    {"label": "Lane 2", "name": "lanes\\[2\\]", "master": ".*"},
+    {"label": "Lane 3", "name": "lanes\\[3\\]", "master": ".*"},
+    {"label": "Warp control", "name": "^u_warp[./]", "master": ".*"},
+    {"label": "Scratchpad", "name": "^scratchpad", "master": ".*"}
+  ]
+}

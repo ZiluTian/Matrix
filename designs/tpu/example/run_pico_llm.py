@@ -1,12 +1,14 @@
 """Run Pico-LLM with CPU or simulated TPU matrix multiplications."""
 import argparse
+from collections import Counter
+from contextlib import nullcontext
 import json
 import math
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from corpus import tokenize, validation_cases
+from corpus import recombination_cases, tokenize, training_sentences, validation_cases
 
 
 TILE = 4
@@ -129,14 +131,51 @@ def generate(model, prompt, steps, matmul):
     return continuation, predictions
 
 
-def evaluate(model):
+def evaluate(model, rtl=None):
+    # A frequency baseline predicts the single most common next token in the
+    # training data at every step. It is weak on purpose: it shows how much of
+    # the score comes from sentence structure rather than token frequency.
+    held_out = model.get("metadata", {}).get("held_out_animal")
+    targets = Counter(token for sentence in training_sentences(held_out)
+                      for token in [*tokenize(sentence), "<eos>"])
+    baseline = targets.most_common(1)[0][0]
+
+    token_total = token_correct = baseline_correct = unsupported = 0
+
+    def score(cases):
+        nonlocal token_total, token_correct, baseline_correct, unsupported
+        matches = 0
+        for prompt, expected in cases:
+            token_total += len(expected)
+            baseline_correct += sum(e == baseline for e in expected)
+            if any(token not in model["vocab"] for token in tokenize(prompt)):
+                unsupported += 1
+                print(f"{prompt} → outside the checkpoint vocabulary")
+                continue
+            actual, logits = generate(model, prompt, len(expected), cpu_matmul)
+            if rtl and generate(model, prompt, len(expected), rtl) != (actual, logits):
+                raise RuntimeError(f"RTL and CPU disagree for {prompt!r}")
+            matches += actual == expected
+            token_correct += sum(a == e for a, e in zip(actual, expected))
+            print(f"{prompt} → {' '.join(actual)} (expected: {' '.join(expected)})")
+        return matches
+
     cases = validation_cases()
-    matches = 0
-    for prompt, expected in cases:
-        actual, _ = generate(model, prompt, len(expected), cpu_matmul)
-        matches += actual == expected
-        print(f"{prompt} → {' '.join(actual)} (expected: {' '.join(expected)})")
+    stress = recombination_cases()
+    matches = score(cases)
+    stress_matches = score(stress)
+
     print(f"Pico-LLM validation: {matches}/{len(cases)} held-out continuations match")
+    print(f"Pico-LLM recombination stress: {stress_matches}/{len(stress)} "
+          "unseen-template continuations match")
+    print(f"Pico-LLM token accuracy: {token_correct}/{token_total} "
+          f"({100 * token_correct / token_total:.1f}%)")
+    print(f"Majority-token baseline ({baseline!r}): {baseline_correct}/{token_total} "
+          f"({100 * baseline_correct / token_total:.1f}%)")
+    if unsupported:
+        print(f"Outside vocabulary: {unsupported} prompts (counted as misses)")
+    if rtl:
+        print(f"Pico-LLM RTL evaluation: {rtl.calls} tiles match CPU")
 
 
 def main():
@@ -145,15 +184,15 @@ def main():
     parser.add_argument("--vvp", type=Path, help="use the compiled TPU testbench and check against CPU")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prompt", default="At night, a little cat can", help="prompt text using the model's vocabulary")
-    mode.add_argument("--evaluate", action="store_true", help="score held-out continuations on the quantized CPU model")
+    mode.add_argument("--evaluate", action="store_true", help="score held-out continuations (add --vvp to cross-check RTL)")
     parser.add_argument("--steps", type=int, default=3)
     parser.add_argument("--show-logits", action="store_true", help="print all vocabulary scores at each step")
     args = parser.parse_args()
     model = json.loads(args.model.read_text(encoding="utf-8"))
     if args.evaluate:
-        if args.vvp:
-            parser.error("--evaluate uses the CPU; use --prompt with --vvp to check a particular case in RTL")
-        evaluate(model)
+        with (TemporaryDirectory(prefix="tpu-") if args.vvp else nullcontext()) as folder:
+            rtl = RtlMatmul(args.vvp.resolve(strict=True), Path(folder)) if args.vvp else None
+            evaluate(model, rtl)
         return
     if args.steps < 1 or any(word not in model["vocab"] for word in tokenize(args.prompt)):
         parser.error("give a positive step count and a prompt using tokens: " + " ".join(model["vocab"]))

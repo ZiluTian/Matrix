@@ -1,0 +1,6 @@
+{
+  "groups": [
+    {"label": "Counter state", "name": ".*", "master": "DFF"},
+    {"label": "Increment, enable, and reset", "name": ".*", "master": ".*"}
+  ]
+}

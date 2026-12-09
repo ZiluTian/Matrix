@@ -7,13 +7,23 @@ testbench to run, and how to constrain the hardware.
 is omitted. [`run_sim.sh`](../tools/run_sim.sh) always takes a design
 name as its first argument. The [counter](counter/README.md) is a worked example
 that uses the same tools without any RISC-V software or CPU interfaces.
+The [verification status table](STATUS.md) records how far each profile
+has actually been taken.
 
 From the repository root in WSL:
 
 ```bash
+make sim DESIGN=counter                          # compile and run
+make synth DESIGN=counter STAGE=synth            # gate-level netlist
+make synth DESIGN=counter                        # synthesis through final GDS
+```
+
+The same commands without `make`:
+
+```bash
 bash tools/run_sim.sh counter build/counter.vvp
-bash tools/run_synth.sh --design counter synth  # gate-level netlist
-bash tools/run_synth.sh --design counter        # synthesis through final GDS
+bash tools/run_synth.sh --design counter synth
+bash tools/run_synth.sh --design counter
 ```
 
 ## Add an accelerator, GPU block, or another core
@@ -51,6 +61,8 @@ a design-local `tools/` when it needs scripts beyond the
 | `constraint.sdc` | Timing constraints read from the path in `SDC_FILE`. Describe the clock ports and periods, I/O timing assumptions, and any justified timing exceptions. The counter's 1,000 ps ASAP7 period is only an example. |
 | `sim.f` | Testbench and simulation-only models. Icarus options such as `+incdir+path` and `+define+NAME` can go here. |
 | `sim.top` | The testbench's top module name. It can differ from `DESIGN_NAME`. |
+| `placement_groups.json` | Optional floorplan grouping rules: a `groups` list of `{label, name, master}` regexes used by `tools/plot_placement_blocks.py`. Without rules, unattributed cells stay gray. |
+| `sim.requires-toolchain` | Optional marker. Its presence tells `tools/list_sim_designs.sh` and CI that the full testbench needs a cross-compiler, ISS, or data fixture, so it is compiled but not run in the standalone matrix. VerCore uses it for GCC/Spike. |
 
 Then run:
 
@@ -68,6 +80,49 @@ options. A self-checking testbench should exit nonzero on a mismatch.
 If your RTL requires SystemVerilog features outside Icarus's support,
 use your simulator of choice with these sources; the ORFS profile is
 independent of the simulation tool.
+
+## Reuse a design with your own testbench
+
+You do not have to edit or copy a profile to try a new testbench. Keep the
+DUT source list from the design and override only the testbench side:
+
+```bash
+mkdir -p build/my-tests
+cp designs/counter/tb/counter_tb.v build/my-tests/my_counter_tb.v
+printf '%s\n' build/my-tests/my_counter_tb.v > build/my-tests/sim.f
+bash tools/run_sim.sh counter build/my-tests/counter.vvp \
+  --sim-f build/my-tests/sim.f --top counter_tb --seed 7 --timeout 60
+```
+
+Expect the usual Counter PASS line. In the copied bench, try changing
+the first expected increment from `1` to `2` and rerun: the mismatch
+should exit nonzero. The DUT and its original testbench stay in place.
+
+| Option | Effect |
+| --- | --- |
+| `--rtl FILE` | Replace `rtl.f` with another source list. |
+| `--sim-f FILE` | Replace `sim.f`; testbench files plus any `+incdir+`/`+define+` options. |
+| `--top MODULE` | Replace `sim.top` with the testbench top module. |
+| `--define NAME[=V]` | Add an Icarus preprocessor define; repeatable. |
+| `--seed N` | Define `SEED=N` and append `+seed=N` for the testbench. |
+| `--timeout SEC` | Kill a hung simulation; `SIM_TIMEOUT` sets the default. |
+| `--compile-only` | Build the `.vvp` without running it. |
+
+File-list paths and the entries inside them are relative to the
+repository root; absolute paths also work. `--top` takes a Verilog
+module name. Put a `--` before any simulator argument that would
+otherwise be parsed as a runner option.
+
+## Shared sources across profiles
+
+Profiles are self-contained entry points, but some deliberately reuse RTL.
+`warp4` imports VerCore's ALU and register file; `warp2x4` and
+`bankedwarp` also import Warp4's decode/core. A change to
+`designs/vercore/rtl/` therefore affects four profiles. CI compiles every
+profile on each push, so run `make sim-all` (or at least the dependent
+profiles) after editing shared RTL. See the
+[verification status table](STATUS.md) for what each profile has actually
+been through.
 
 ## What stays shared and what changes
 
@@ -87,9 +142,10 @@ independent of the simulation tool.
   VerCore's architecture drawing and stage-colored placement map are
   specific to its five-stage pipeline.
 
-ORFS defaults to `/root/ORFS-may`; set `ORFS_ROOT` to use a different
-checkout. `OPENROAD_EXE`, `OPENSTA_EXE`, `YOSYS_EXE`, and `PYTHON_EXE`
-can override the pinned tool defaults. Use paths without spaces for
+Set `ORFS_ROOT` to the checkout you want to use; the runner also looks
+under `~/ORFS-may`, `~/ORFS`, `/opt/ORFS`, and the historical `/root/ORFS-may`.
+`OPENROAD_EXE`, `OPENSTA_EXE`, `YOSYS_EXE`, and `PYTHON_EXE`
+can override tool discovery. Use paths without spaces for
 inputs passed through ORFS Make/Yosys. Outputs normally land under
 `$ORFS_ROOT/flow/{results,reports,logs}/<platform>/<nickname>/<variant>/`
 where the default variant is `base`. The combined log is

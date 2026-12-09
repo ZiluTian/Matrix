@@ -1,0 +1,12 @@
+{
+  "name": "RTL playground",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "flow",
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/work",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/work,type=bind,consistency=cached",
+  "postCreateCommand": "bash tools/bootstrap.sh --sim"
+}

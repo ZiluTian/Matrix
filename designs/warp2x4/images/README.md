@@ -27,6 +27,9 @@ not represent cell area or a placed layout.
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the pre-route database.
+
 ![Warp2x4 physical placement with area labels for both warps, scratchpad, and issue arbiter](physical_floorplan.png)
 
 The areas come from the pre-route `3_place.odb` of the ASAP7 flow.

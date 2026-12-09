@@ -42,6 +42,9 @@ names were flattened during synthesis stay gray and are not assigned
 to a warp. The measured groups total **8,930.64 µm²**; filler, tap,
 and endcap cells are excluded. See
 [how the areas were measured](images/README.md#physical-floorplan).
+The published physical example stops at placement.
+The plotter reads [`placement_groups.json`](placement_groups.json) to
+identify the two warps, scratchpad, and arbiter state.
 
 ## Worked example: follow one branch
 

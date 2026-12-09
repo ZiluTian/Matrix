@@ -19,6 +19,9 @@ The figure shows logical connections in
 
 ## Physical floorplan
 
+The [measured area table](placement_areas.csv) lists the cell counts
+and areas exported from the post-route database.
+
 ![TPU physical placement after routing, showing measured areas for identifiable MAC rows and input skew registers](physical_floorplan.png)
 
 This image was rendered from the TPU's `6_final.odb` after routing.

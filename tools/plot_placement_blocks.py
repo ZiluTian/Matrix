@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
-"""Plot real placed cell boxes, grouped by retained RTL names and cell type."""
+"""Plot real placed cell boxes, grouped by retained RTL names and cell type.
+
+Grouping rules come from ``designs/<profile>/placement_groups.json`` when it
+exists, so a new design can describe its own logic groups without editing
+this shared script. The built-in rules below are the fallback for profiles
+that predate the JSON file.
+"""
 import argparse
+import csv
 from collections import defaultdict
+import json
 from pathlib import Path
 import re
 
@@ -13,7 +21,8 @@ from matplotlib.collections import PatchCollection
 from matplotlib.patches import Rectangle
 
 
-COLORS = ("#3b82f6", "#16a34a", "#f97316", "#a855f7", "#e11d48", "#0891b2", "#a16207")
+COLORS = ("#3b82f6", "#16a34a", "#f97316", "#a855f7", "#e11d48",
+          "#0891b2", "#a16207", "#4f46e5", "#be123c", "#15803d")
 PROFILES = {
     "counter": [("Counter state", r".*", r"DFF"),
                 ("Increment, enable, and reset", r".*", r".*")],
@@ -50,6 +59,22 @@ CLOCK = "Clock tree cells"
 UNATTRIBUTED = "Other / unattributed logic"
 
 
+def load_rules(profile):
+    """Return (label, name regex, master regex) tuples for one profile."""
+    repo = Path(__file__).resolve().parent.parent
+    config = repo / "designs" / profile / "placement_groups.json"
+    if config.is_file():
+        data = json.loads(config.read_text(encoding="utf-8"))
+        groups = data.get("groups")
+        if not groups:
+            raise ValueError(f"{config} has no 'groups' list")
+        return [(group["label"], group["name"], group["master"])
+                for group in groups]
+    if profile in PROFILES:
+        return PROFILES[profile]
+    return []
+
+
 def read_geometry(path, rules):
     boxes = defaultdict(list)
     areas = defaultdict(float)
@@ -79,11 +104,22 @@ def read_geometry(path, rules):
     return design, die, core, boxes, areas
 
 
-def render(profile, stage, source, output):
+def write_csv(path, boxes, areas):
+    with path.open("w", newline="", encoding="utf-8") as rows:
+        writer = csv.writer(rows)
+        writer.writerow(["group", "cells", "area_um2"])
+        for label in boxes:
+            writer.writerow([label, len(boxes[label]), f"{areas[label]:.4f}"])
+        writer.writerow(["total_shown", sum(len(v) for v in boxes.values()),
+                         f"{sum(areas.values()):.4f}"])
+
+
+def render(profile, stage, source, output, csv_path=None, platform="ASAP7"):
     rules = [(label, re.compile(name), re.compile(master))
-             for label, name, master in PROFILES[profile]]
+             for label, name, master in load_rules(profile)]
     design, die, core, boxes, areas = read_geometry(source, rules)
-    colors = {label: color for (label, _, _), color in zip(rules, COLORS)}
+    colors = {label: COLORS[index % len(COLORS)]
+              for index, (label, _, _) in enumerate(rules)}
     colors.update({CLOCK: "#64748b", UNATTRIBUTED: "#b1bbc9"})
 
     fig, (ax, legend) = plt.subplots(
@@ -106,8 +142,10 @@ def render(profile, stage, source, output):
     legend.axis("off")
     legend.text(0.02, 0.9, "Placed cell area by group", fontsize=13, weight="bold")
     legend.text(0.98, 0.84, "Cells       µm²", ha="right", color="#475569")
-    for index, label in enumerate(label for label in colors if label in boxes):
-        y = 0.78 - 0.067 * index
+    visible = [label for label in colors if label in boxes]
+    step = min(0.067, 0.56 / len(visible))
+    for index, label in enumerate(visible):
+        y = 0.78 - step * index
         legend.add_patch(Rectangle((0.02, y - 0.012), 0.035, 0.029,
                                    transform=legend.transAxes, color=colors[label]))
         legend.text(0.075, y, label, va="center", fontsize=10)
@@ -117,19 +155,27 @@ def render(profile, stage, source, output):
     legend.text(0.02, 0.15, f"Total shown: {sum(areas.values()):,.2f} µm²", weight="bold")
     legend.text(0.02, 0.09, "Sum of placed cell boxes; excludes filler, tap,\nand endcap cells.",
                 fontsize=9, color="#475569")
-    fig.suptitle(f"{design} · ASAP7 {stage} physical floorplan", fontsize=17, weight="bold")
+    fig.suptitle(f"{design} · {platform} {stage} physical floorplan", fontsize=17, weight="bold")
+    output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output)
     plt.close(fig)
+    if csv_path is not None:
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        write_csv(csv_path, boxes, areas)
+        print(f"wrote {csv_path}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("profile", choices=PROFILES)
+    parser.add_argument("profile", help="design profile name under designs/")
     parser.add_argument("stage", choices=("pre-route", "post-route"))
     parser.add_argument("geometry", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--csv", type=Path,
+                        help="also write per-group cell counts and areas as CSV")
+    parser.add_argument("--platform", default="ASAP7", help="technology name shown in the title")
     args = parser.parse_args()
-    render(args.profile, args.stage, args.geometry, args.output)
+    render(args.profile, args.stage, args.geometry, args.output, args.csv, args.platform)
 
 
 if __name__ == "__main__":

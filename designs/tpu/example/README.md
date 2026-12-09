@@ -128,8 +128,24 @@ python3 designs/tpu/example/run_pico_llm.py --evaluate
 
 Expect `Pico-LLM validation: 12/12 held-out continuations match`.
 Each match requires the exact sound token, the period, and `<eos>`.
+A second set of 12 prompts uses templates that never appear verbatim in
+training, such as `When it is quiet, a little cat can` and
+`Listen: a small cat can`. Every word is still in the vocabulary, so this
+is a **recombination** test; expect
+`Pico-LLM recombination stress: 12/12 unseen-template continuations match`.
+These templates were selected after inspecting this checkpoint's
+behavior and serve as a regression set, rather than a blind evaluation.
+The same command prints token accuracy and a majority-token baseline
+(`'<eos>'`, 24/72 = 33.3%) for comparison with the 72/72 model score.
+Add `--vvp build/tpu.vvp` to evaluate the same prompts through the tile
+and compare every matrix product and the generated logits with the CPU.
+
 This tests recombination of words and patterns in the synthetic
-corpus, not open-ended language ability or unfamiliar vocabulary.
+corpus, not open-ended language ability. An animal, sound, or word that
+never appears in training is outside the default checkpoint's vocabulary.
+The checkpoint records the reproducible setup:
+seed 7, 600 steps, 72 sentences, 558 targets, and a final loss of
+`0.554302` per target.
 
 To try a fresh training run with NumPy installed:
 
@@ -140,6 +156,22 @@ python3 designs/tpu/example/run_pico_llm.py --model build/tpu-model.json --evalu
 ```
 
 With the default settings expect a training loss of approximately
-`0.5543` per target and the same held-out completions. The checkpoint
-contains the vocabulary, context length, embeddings, and weight
-matrices. Training runs on the CPU; the tile is used for inference.
+`0.5543` per target and the same held-out completions. `--seed` defaults
+to 7, the seed behind the checked-in checkpoint. The checkpoint records
+its seed, step count, corpus size, and loss under `metadata`, so a
+regenerated model can be compared without guessing those values. Training
+runs on the CPU; the tile is used for inference.
+
+To see the closed-vocabulary limit directly, train a second checkpoint
+without any owl/hoot sentences:
+
+```bash
+python3 designs/tpu/example/train_pico_llm.py --hold-out owl --output build/tpu-no-owl.json
+python3 designs/tpu/example/run_pico_llm.py --model build/tpu-no-owl.json --evaluate
+```
+
+The four owl prompts are reported as outside the vocabulary and counted
+as misses. This illustrates a tokenizer boundary: the model cannot
+represent the held-out animal or produce its sound.
+With seed 7, the smaller checkpoint matches 18 of 24 continuations
+and 56 of 72 tokens, including the unsupported prompts in the denominator.

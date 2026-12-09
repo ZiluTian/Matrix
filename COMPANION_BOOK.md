@@ -33,13 +33,20 @@ from the design guides keep working.)*
 ### 2.1 Why WSL
 
 The work happens on a Windows machine, but every EDA tool involved is
-Linux-native. The solution: the repository lives on the Windows filesystem
-(`C:\Users\...\design_conductor_reprod`), and **all tool execution happens
-inside WSL Ubuntu 24.04** (running as root), invoked as:
+Linux-native. The original setup runs everything inside WSL Ubuntu 24.04
+as root:
 
 ```
 wsl -d Ubuntu-24.04 -u root -- bash <script>
 ```
+
+The [Dockerfile](Dockerfile) and [devcontainer](.devcontainer/devcontainer.json)
+are set up for an unprivileged `flow` user with the repository mounted
+at `/work`. The image checks the downloaded OpenROAD package digest and
+builds recorded ORFS and Yosys revisions. `tools/run_synth.sh` discovers ORFS and Yosys from
+`ORFS_ROOT`, `PATH`, `~/ORFS*`, and `/opt/ORFS` instead of assuming
+`/root`. Run `bash tools/bootstrap.sh --check` to see which tools a host
+is missing and the shortest fix.
 
 Two hard-won environment lessons:
 
@@ -123,8 +130,9 @@ bash tools/run_sim.sh <design> <out.vvp>     # needs only Icarus Verilog
 bash tools/run_synth.sh --design <design>    # needs the pinned ORFS toolchain
 ```
 
-`run_synth.sh` stages the profile's RTL and configuration into ORFS and
-captures the full log; `--design` selects the folder under `designs/`,
+`run_synth.sh` passes the profile's Make configuration directly to ORFS
+and captures the full log; it does not copy RTL or replace the ORFS
+user's `settings.mk`. `--design` selects the folder under `designs/`,
 defaulting to the design named in
 [`designs/default.profile`](designs/default.profile).
 
@@ -200,6 +208,23 @@ Each arrow is a place where work can be thrown away cheaply: a bug
 caught at the testbench stage costs minutes; the same bug caught
 post-route costs a full flow run plus a redesign cycle.
 
+### 5.4 What is not checked
+
+The gate chain above is still short of sign-off. Read the
+[per-design status table](designs/STATUS.md) before quoting a result:
+
+| Missing check | Consequence |
+| --- | --- |
+| LVS (layout vs schematic) | A layout can be DRC-clean and still connect the wrong nets. No profile in this repository has an archived LVS-clean result. |
+| Foundry DRC sign-off | OpenROAD's router DRC and a flat KLayout deck are not the same as a qualified foundry deck. Counter and VerCore archive nonzero marker counts. |
+| Activity-based power | VerCore has an estimate and static IR drop, not simulation-driven dynamic power. Other profiles have no power archive. |
+| Antenna and EM/IR sign-off | Router antenna checks are a floor, not a full electrical sign-off. |
+| Gate-level timing simulation | RTL simulation and extracted STA are separate; there is no SDF-annotated gate-level regression in the repository. |
+
+The Counter [equivalence lab](designs/counter/example/gate-level.md) closes
+one narrower gap: it proves synthesis preserved the logic. That is not a
+substitute for LVS or timing sign-off.
+
 ---
 
 ## Appendix A: Reproduction Commands
@@ -208,13 +233,20 @@ Commands run from the repository root through WSL:
 
 ```bash
 # simulate any design (example: the counter)
-wsl -d Ubuntu-24.04 -u root -- bash tools/run_sim.sh counter build/counter.vvp
+make sim DESIGN=counter
+# equivalent without make:
+bash tools/run_sim.sh counter build/counter.vvp
 
 # physical design: full ORFS flow (synth..finish), or a single stage
-wsl -d Ubuntu-24.04 -u root -- bash tools/run_synth.sh --design counter    # all
-wsl -d Ubuntu-24.04 -u root -- bash tools/run_synth.sh --design counter synth  # one stage
-# full flow log: /root/ORFS-may/<design>_flow.log
-# results:       /root/ORFS-may/flow/results/asap7/<design>/base/
+make synth DESIGN=counter            # or: make synth DESIGN=counter STAGE=place
+bash tools/run_synth.sh --design counter
+bash tools/run_synth.sh --design counter synth
+# set ORFS_ROOT if the checkout is not ~/ORFS-may or /opt/ORFS
+# full flow log: $ORFS_ROOT/<design>_flow.log
+# results:       $ORFS_ROOT/flow/results/asap7/<nickname>/base/
+
+# grouped placement figure plus a CSV of the measured areas
+make floorplan DESIGN=counter
 
 # per-metal-layer images from a routed DEF
 wsl -d Ubuntu-24.04 -u root -- python3 tools/def_layer_images.py \

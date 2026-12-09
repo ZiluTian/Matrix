@@ -41,6 +41,9 @@ flattened during synthesis stay gray and are not assigned to a block.
 The measured groups total **9,537.54 µm²**; filler, tap, and endcap
 cells are excluded. See
 [how the areas were measured](images/README.md#physical-floorplan).
+The published physical example stops at placement.
+The plotter reads [`placement_groups.json`](placement_groups.json) to
+identify cores, coalescers, banks, and issue arbiters where names survive mapping.
 
 | Four lane addresses (bytes) | What the tile does |
 | --- | --- |

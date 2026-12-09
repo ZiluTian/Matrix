@@ -1,0 +1,10 @@
+group,cells,area_um2
+Other / unattributed logic,16238,1690.7843
+Clock tree cells,103,44.0024
+ID→EX registers,378,79.9130
+EX→MEM and MEM→WB registers,362,76.5304
+Decode / IF→ID registers,190,40.1679
+Instruction fetch / PC,64,13.5302
+Execute multiplier,358,120.0809
+Register file,1984,419.4374
+total_shown,19677,2484.4466

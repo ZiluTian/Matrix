@@ -98,6 +98,20 @@ The sources and detailed physical settings live in their own folders.
 | [`sim.f`](sim.f) | The Verilog header search path, 64 KiB RAM model, and CPU testbench. The Icarus runner adds these simulation inputs to `rtl.f`. |
 | [`sim.top`](sim.top) | The module `vercore_tb`. Icarus starts there so the RAM model and Spike-trace checker are included in the simulation. |
 | [`config.mk`](config.mk) | The entry point for `run_synth.sh --design vercore`. It imports the [ASAP7 settings](pnr/config/vercore_config.mk) for the hardware module `vercore` and points ORFS to [`pnr/config/vercore.sdc`](pnr/config/vercore.sdc) for timing. |
+| [`sim.requires-toolchain`](sim.requires-toolchain) | Marks the default testbench as needing program and trace inputs; CI passes its own tiny fixtures to exercise the CPU without GCC or Spike. |
+| [`placement_groups.json`](placement_groups.json) | The plotter reads these name patterns to identify pipeline registers, multiplier, and register-file cells in the measured floorplan. |
+
+From the repository root, the Icarus-only smoke test loads
+[`smoke.mem`](tb/smoke.mem) at reset PC `0x2000`. It checks the
+[`smoke.trace`](tb/smoke.trace) write `x5 = 1` and stores that value at the
+testbench's result address `0x10`:
+
+```bash
+bash tools/run_sim.sh vercore build/vercore-smoke.vvp --timeout 180 \
+  +hex=designs/vercore/tb/smoke.mem +trace=designs/vercore/tb/smoke.trace +max=100
+```
+
+Expect `RESULT: PASS`, one register write, and `mismatches=0`.
 
 Each tracked directory has a README that describes its contents, how to
 use them, and what to check. Run VerCore commands from the VerCore design directory

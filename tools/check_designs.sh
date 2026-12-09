@@ -34,8 +34,19 @@ for dir in designs/*/; do
     fi
 
     # 2. Simulation path.
-    [ -s "$dir/sim.f" ]   || bad "$name: sim.f missing or empty (no simulation path)"
+    [ -s "$dir/sim.f" ] || bad "$name: sim.f missing or empty (no simulation path)"
     [ -s "$dir/sim.top" ] || bad "$name: sim.top missing or empty (no simulation path)"
+
+    # 2b. Optional floorplan grouping rules must be valid JSON with a
+    #     nonempty 'groups' list, because the shared renderer reads them.
+    if [ -f "$dir/placement_groups.json" ]; then
+        python3 - "$dir/placement_groups.json" <<'PY' || bad "$name: placement_groups.json is invalid"
+import json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+groups = data["groups"]
+assert groups and all({"label", "name", "master"} <= set(g) for g in groups)
+PY
+    fi
 
     # 3. Physical-design path: config.mk present, and the ORFS essentials
     #    are set in the design's make config. VerCore keeps them in
@@ -79,6 +90,12 @@ for dir in designs/*/; do
         bad "$name: README.md missing"
     elif ! grep -Eq 'example/README\.md|\]\(example/' "$dir/README.md"; then
         bad "$name: README.md does not link example/README.md"
+    fi
+    if [ -f "$dir/README.md" ]; then
+        grep -Eq '^!\[.*\]\(images/physical_floorplan\.png\)' "$dir/README.md" ||
+            bad "$name: README.md does not embed the measured floorplan"
+        grep -E '^!\[.*\]\(images/' "$dir/README.md" | grep -qv 'physical_floorplan\.png' ||
+            bad "$name: README.md does not embed a logical diagram"
     fi
 done
 

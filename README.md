@@ -6,17 +6,20 @@
 Plug your own RTL into a shared simulation-to-GDS flow, or follow a
 guided path from an eight-bit counter to a five-stage RISC-V CPU, a
 SIMT GPU tile, and a tensor tile running Pico-LLM.
-Every design is a self-contained profile with a runnable
+Every design is a self-contained entry-point profile with a runnable
 worked example, and every number in the documentation traces to a file,
-a log, or a command you can rerun. Standalone RTL tests need Icarus
-Verilog; the physical-design flow adds the open-source ORFS toolchain.
+a log, or a command you can rerun. You can also keep the DUT and supply
+your own testbench with `run_sim.sh --sim-f`. Standalone RTL tests need
+Icarus Verilog; the physical-design flow adds the open-source ORFS
+toolchain.
 
-![VerCore standard cells placed on the ASAP7 7 nm platform](designs/vercore/pnr/images/final_placement.webp.png)
+![VerCore measured placement colored by pipeline logic group](designs/vercore/images/physical_floorplan.png)
 
 *The reproduced [Design Conductor](https://arxiv.org/abs/2603.08716v1)
-CPU placed on ASAP7. The same flow takes any design profile in
-[`designs/`](designs/README.md) through synthesis, placement, clock
-tree, routing, and GDS export.*
+CPU placed on ASAP7. The floorplan uses real placed cell coordinates and
+labels measured logic-group areas; the same flow takes any design profile in
+[`designs/`](designs/README.md) through synthesis, placement, clock tree,
+routing, and GDS export.*
 
 | Design | Start here |
 | --- | --- |
@@ -78,12 +81,16 @@ Simulation needs only Icarus Verilog (`sudo apt install iverilog` on
 Ubuntu or WSL). From the repository root:
 
 ```bash
+git lfs install && git lfs pull   # images and archived layouts are LFS
 bash tools/run_sim.sh counter build/counter.vvp
 ```
 
-The first command prints `counter: PASS (reset, hold, increment, wrap)`.
-Continuous integration reruns all four testbenches and the independent
-Python and GPGPU-Sim comparisons on every push.
+The runner prints `counter: PASS (reset, hold, increment, wrap)`.
+Continuous integration discovers every profile with a standalone
+testbench, simulates it, runs a VerCore smoke program, and reruns the independent
+Python and GPGPU-Sim comparisons on every push. See the
+[verification status table](designs/STATUS.md) for what each profile has
+actually been through.
 
 Physical design needs the [ORFS toolchain](tools/README.md) and the
 pinned environment in the [companion book](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
@@ -91,6 +98,19 @@ pinned environment in the [companion book](COMPANION_BOOK.md#2-setting-the-stage
 ```bash
 bash tools/run_synth.sh --design counter
 ```
+
+A `Dockerfile` and [devcontainer](.devcontainer/devcontainer.json) carry the
+same pinned, non-root environment if you would rather not install the tools
+on the host:
+
+```bash
+docker build --build-arg FLOW_UID="$(id -u)" -t rtl-playground .
+docker run --rm -it -v "$PWD:/work" rtl-playground
+```
+
+The [`Makefile`](Makefile) wraps the common commands: `make sim`,
+`make synth`, `make floorplan`, `make check`, and `make sim-all`. Run
+`make help` for the full list.
 
 It runs synthesis, floorplanning, placement, clock-tree synthesis,
 routing, and finishing. It writes a GDS and reports in the ORFS
@@ -122,11 +142,25 @@ I/O constraints. A GPU, accelerator, or other core uses the same two
 commands as the counter, with its own name and correctness checks. See
 the [full design profile guide](designs/README.md).
 
+To try a new testbench against an existing design without editing its
+profile, override only the testbench side:
+
+```bash
+bash tools/run_sim.sh warp4 build/warp4-mine.vvp \
+  --sim-f tests/warp4_add.f --top warp4_add_tb --seed 7 --timeout 60
+```
+
+`--rtl`, `--sim-f`, `--top`, `--define`, `--seed`, and `--timeout` are
+documented in the [profile guide](designs/README.md#reuse-a-design-with-your-own-testbench).
+
 | Location | Contents |
 | --- | --- |
-| [`designs/`](designs/README.md) | Self-contained design profiles. [`default.profile`](designs/default.profile) selects the default physical-design project. |
+| [`designs/`](designs/README.md) | Self-contained entry-point profiles. [`default.profile`](designs/default.profile) selects the default physical-design project. |
+| [`designs/STATUS.md`](designs/STATUS.md) | What each profile has actually been through: simulation, synthesis, place/route, DRC, STA, LVS. |
 | [`tools/`](tools/README.md) | Shared simulation, ORFS, ASAP7 DRC, and artifact-inspection tools, plus the profile scaffold. |
-| [`.github/workflows/`](.github/workflows/ci.yml) | Continuous integration that reruns every self-checking testbench on push. |
+| [`Makefile`](Makefile) | Thin convenience targets over the shared runners. |
+| [`Dockerfile`](Dockerfile), [`.devcontainer/`](.devcontainer/devcontainer.json) | Pinned, non-root toolchain for hosts without WSL or a manual install. |
+| [`.github/workflows/`](.github/workflows/ci.yml) | Continuous integration that discovers and simulates every standalone profile. |
 | `build/` | Ignored scratch space for shared tools; design-local builds also stay ignored. |
 
 ## Reference design: VerCore

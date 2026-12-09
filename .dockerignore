@@ -1,0 +1,13 @@
+.git
+.github
+build
+designs/*/build
+designs/*/sw/build
+designs/*/pnr/runs
+designs/*/results
+*.gds
+*.def
+*.spef
+*.vcd
+*.lyrdb
+*.vvp

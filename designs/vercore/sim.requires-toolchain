@@ -1,0 +1,8 @@
+VerCore's testbench needs a compiled RISC-V program image and a Spike
+commit-log trace, so it is excluded from the standalone Icarus matrix:
+
+  * Build the software with `riscv64-unknown-elf-gcc` and Spike.
+  * Run `bash designs/vercore/tools/run_all_tests.sh` from WSL.
+
+CI runs a hand-encoded smoke program and checks the MD5 K-table without
+the cross toolchain.

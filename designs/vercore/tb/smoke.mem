@@ -1,0 +1,5 @@
+// Little-endian instructions at RESET_PC (0x2000).
+@2000
+93 02 10 00 // addi x5, x0, 1
+23 28 50 00 // sw x5, 16(x0): publish PASS
+6f 00 00 00 // jal x0, 0: wait for the testbench

@@ -15,6 +15,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 INSN_LIMIT="${INSN_LIMIT:-2000000}"
 MAX_CYCLES="${MAX_CYCLES:-5000000}"
 
+for tool in riscv64-unknown-elf-gcc spike; do
+  command -v "$tool" >/dev/null || { echo "ERROR: $tool is required" >&2; exit 1; }
+done
+
 # Source location: the worked example lives in example/, the directed
 # suite in sw/tests/.
 if [ "$TEST" = hello ]; then
@@ -35,7 +39,7 @@ cd "$ROOT/sw/build"
 # afterwards); the tohost warning is harmless.
 spike --no-dm --disable-dtb --isa=rv32izmmul -m0:65536 \
       --instructions="$INSN_LIMIT" --log-commits --log="$TEST.commit.log" \
-      "$TEST.elf" 2>/dev/null || true
+      "$TEST.elf"
 awk '{print} /mem 0x00000010/{exit}' "$TEST.commit.log" > "$TEST.commit.trunc"
 mv "$TEST.commit.trunc" "$TEST.commit.log"
 

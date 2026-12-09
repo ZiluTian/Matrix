@@ -24,6 +24,8 @@ The colored boxes are actual cells on the 20 × 20 µm ASAP7 die.
 The eight state flip-flops occupy **2.92 µm²**, the increment and
 control group **4.29 µm²**, and clock-tree cells **0.31 µm²**.
 See [how the areas were measured](images/README.md#physical-floorplan).
+The plotter reads [`placement_groups.json`](placement_groups.json) to
+separate the state flip-flops from the increment and control logic.
 
 | Folder | Contents |
 | --- | --- |

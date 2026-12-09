@@ -25,6 +25,8 @@ the placed cells. On the 112.16 × 112.16 µm die, each lane occupies
 reliable lane or scratchpad name make up the **2,866.65 µm²** gray
 group. The plotted groups total **5,078.42 µm²** and exclude filler,
 tap, and endcap cells. See [how the areas were measured](images/README.md#physical-floorplan).
+The plotter reads [`placement_groups.json`](placement_groups.json) to
+identify the four lanes, warp control, and scratchpad.
 
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).

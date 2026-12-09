@@ -22,6 +22,8 @@ after synthesis make up the **1,091.52 µm²** gray area. The plotted
 groups total **1,410.85 µm²**; filler, tap, and endcap cells are
 excluded. The [figure guide](images/README.md#physical-floorplan)
 explains the areas.
+The plotter reads [`placement_groups.json`](placement_groups.json) to
+identify the four MAC rows, input skew registers, and controller state.
 
 Start with the [Pico-LLM worked example](example/README.md). The toy
 Transformer trains on 72 sentences and completes held-out phrasings

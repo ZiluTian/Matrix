@@ -1,0 +1,9 @@
+{
+  "groups": [
+    {"label": "Warp 0 · core", "name": "^warps\\[0\\][./]u_warp", "master": ".*"},
+    {"label": "Warp 1 · core", "name": "^warps\\[1\\][./]u_warp", "master": ".*"},
+    {"label": "Coalescers", "name": "u_coalesce", "master": ".*"},
+    {"label": "Shared-memory banks", "name": "^banks\\[", "master": ".*"},
+    {"label": "Issue arbiters", "name": "^arbitration\\[", "master": ".*"}
+  ]
+}

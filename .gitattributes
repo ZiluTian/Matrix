@@ -27,3 +27,4 @@ designs/tpu/pnr/runs/initial/6_final.v filter=lfs diff=lfs merge=lfs -text
 designs/**/*.f text eol=lf
 designs/**/*.top text eol=lf
 designs/default.profile text eol=lf
+Makefile text eol=lf

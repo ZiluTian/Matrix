@@ -1,11 +1,11 @@
-name: Design completeness and RTL simulation
+name: Design completeness, RTL simulation, and docs
 
-# Guards that every design profile is end-to-end complete (a simulation
-# path, a physical-design path, and a real worked example), then reruns
-# the self-checking testbenches behind every documented PASS line, plus
-# the independent Python and GPGPU-Sim reference comparisons.
-# Physical design (ORFS) is not run here; see COMPANION_BOOK.md
-# for the pinned toolchain needed for run_synth.sh.
+# Every push checks that each design profile is end-to-end complete, then
+# discovers profiles instead of hardcoding a list: any designs/<name>/ with
+# rtl.f, sim.f, and sim.top is compiled and simulated unless it opts out with
+# sim.requires-toolchain. VerCore runs a separate fixture-based smoke test
+# and its MD5 table is checked. Physical design (ORFS) is not run
+# here; the Dockerfile and COMPANION_BOOK.md pin that toolchain.
 
 on:
   push:
@@ -16,41 +16,93 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Every design profile is end-to-end complete
         run: bash tools/check_designs.sh
 
-  simulate:
-    needs: design-completeness
+  docs-and-tools:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Local Markdown links and anchors resolve
+        run: python3 tools/check_links.py
+      - name: Shell scripts parse
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          for script in tools/*.sh; do bash -n "$script"; done
+          shellcheck -S error tools/*.sh
+      - name: Python sources parse
+        run: |
+          find . -name '*.py' -not -path './.git/*' -not -path './build/*' -print0 \
+            | xargs -0 python3 -m py_compile
 
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      designs: ${{ steps.matrix.outputs.designs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        name: Discover standalone simulation profiles
+        run: |
+          designs=$(bash tools/list_sim_designs.sh | python3 -c \
+            'import json,sys; print(json.dumps([line.strip() for line in sys.stdin if line.strip()]))')
+          echo "designs=$designs" >> "$GITHUB_OUTPUT"
+          echo "Simulating: $designs"
+
+  simulate:
+    needs: discover
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        design: ${{ fromJSON(needs.discover.outputs.designs) }}
+    steps:
+      - uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Simulate ${{ matrix.design }}
+        env:
+          DESIGN: ${{ matrix.design }}
+        run: |
+          bash tools/run_sim.sh "$DESIGN" "build/$DESIGN.vvp" --timeout 600
 
-      - name: Counter
+  vercore-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Compile profiles that require external stimuli
+        run: |
+          for marker in designs/*/sim.requires-toolchain; do
+            profile=$(basename "$(dirname "$marker")")
+            if [[ "$profile" != vercore ]]; then
+              bash tools/run_sim.sh "$profile" "build/$profile.vvp" --compile-only
+            fi
+          done
+      - name: Execute the VerCore smoke program
+        run: |
+          test -s designs/vercore/tb/smoke.trace
+          bash tools/run_sim.sh vercore build/vercore.vvp --timeout 180 \
+            +hex=designs/vercore/tb/smoke.mem +trace=designs/vercore/tb/smoke.trace +max=100
+      - name: Check the MD5 K-table model
+        run: python3 designs/vercore/tools/check_md5_ktable.py
+
+  references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: GPGPU-Sim reference comparison
         run: |
           mkdir -p build
-          bash tools/run_sim.sh counter build/counter.vvp | tee build/counter.log
-          grep -F 'counter: PASS (reset, hold, increment, wrap)' build/counter.log
-
-      - name: Warp4
-        run: |
           bash tools/run_sim.sh warp4 build/warp4.vvp > build/warp4.log
-          grep -F 'warp4: PASS (vector add, mask, shared scratchpad, faults)' build/warp4.log
           python3 designs/warp4/tb/check_vectors.py build/warp4.log
-
-      - name: Warp2x4
-        run: |
-          bash tools/run_sim.sh warp2x4 build/warp2x4.vvp > build/warp2x4.log
-          grep -F 'warp2x4: PASS (divergence, join, independent issue, fault isolation)' build/warp2x4.log
-
-      - name: BankedWarp
-        run: |
-          bash tools/run_sim.sh bankedwarp build/bankedwarp.vvp > build/bankedwarp.log
-          grep -F 'bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)' build/bankedwarp.log
-
+          bash tools/run_sim.sh warp4 build/gpgpu-warp4.vvp +reference_rom > build/gpgpu-warp4.log
+          bash tools/run_sim.sh warp2x4 build/gpgpu-warp2x4.vvp +reference_rom > build/gpgpu-warp2x4.log
+          python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+            build/gpgpu-warp4.log build/gpgpu-warp2x4.log
       - name: TPU matrix tile and Pico-LLM
         run: |
           bash tools/run_sim.sh tpu build/tpu.vvp > build/tpu.log
@@ -59,12 +111,26 @@ jobs:
           python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp --prompt 'In the garden, the small dog can' > build/tpu-dog.log
           grep -Fx 'generated: purr . <eos>' build/tpu-cat.log
           grep -Fx 'generated: bark . <eos>' build/tpu-dog.log
-          python3 designs/tpu/example/run_pico_llm.py --evaluate > build/tpu-validation.log
+          python3 designs/tpu/example/run_pico_llm.py --evaluate --vvp build/tpu.vvp > build/tpu-validation.log
           grep -Fx 'Pico-LLM validation: 12/12 held-out continuations match' build/tpu-validation.log
+          grep -Fx 'Pico-LLM recombination stress: 12/12 unseen-template continuations match' build/tpu-validation.log
+          grep -Fx 'Pico-LLM RTL evaluation: 3240 tiles match CPU' build/tpu-validation.log
 
-      - name: GPGPU-Sim reference comparison
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: A new profile is discovered and passes immediately
         run: |
-          bash tools/run_sim.sh warp4 build/gpgpu-warp4.vvp +reference_rom > build/gpgpu-warp4.log
-          bash tools/run_sim.sh warp2x4 build/gpgpu-warp2x4.vvp +reference_rom > build/gpgpu-warp2x4.log
-          python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
-            build/gpgpu-warp4.log build/gpgpu-warp2x4.log
+          bash tools/new_design.sh 9-ci-smoke | tee build-scaffold.log
+          grep -F '9-ci-smoke: PASS' build-scaffold.log
+          bash tools/list_sim_designs.sh | grep -Fx 9-ci-smoke
+          printf '%s\n' designs/9-ci-smoke/tb/design_9_ci_smoke_tb.v > build/override.f
+          bash tools/run_sim.sh 9-ci-smoke build/override.vvp \
+            --sim-f build/override.f --top design_9_ci_smoke_tb --seed 7 --timeout 10
+      - name: Prove Counter equivalence
+        run: |
+          sudo apt-get install -y yosys
+          make equiv DESIGN=counter

@@ -11,6 +11,9 @@ if [[ ! "$NAME" =~ ^[a-zA-Z0-9_-]+$ ]]; then
 fi
 # Verilog module names cannot contain '-', so keep a sanitized module stem.
 MODULE="${NAME//-/_}"
+if [[ "$MODULE" =~ ^[0-9] ]]; then
+    MODULE="design_$MODULE"
+fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TARGET="$ROOT/designs/$NAME"
@@ -20,6 +23,16 @@ if [[ -e "$TARGET" ]]; then
 fi
 
 mkdir -p "$TARGET/rtl" "$TARGET/tb" "$TARGET/example"
+
+# Floorplan grouping rules. The shared renderer reads this instead of
+# hardcoding every design's logic groups.
+cat > "$TARGET/placement_groups.json" <<'EOF'
+{
+  "groups": [
+    {"label": "Your logic", "name": ".*", "master": ".*"}
+  ]
+}
+EOF
 
 # Hardware and testbench: copy the counter and rename the modules.
 sed "s/demo_counter/$MODULE/g" \
@@ -80,6 +93,7 @@ documentation and artifacts beside them.
 | [`sim.top`](sim.top) | `@MODULE@_tb`, the testbench module Icarus starts from. |
 | [`config.mk`](config.mk) | ORFS configuration for `run_synth.sh --design @NAME@`: top module `@MODULE@`, ASAP7, `@NAME@` output nickname, RTL list, timing file, and floorplan. |
 | [`constraint.sdc`](constraint.sdc) | Timing file selected by `config.mk`; the 1,000 ps period is an example, not a target. |
+| [`placement_groups.json`](placement_groups.json) | Floorplan grouping rules for `plot_placement_blocks.py`. Replace the placeholder with named instance patterns and optional cell-type filters. |
 
 ## Run and verify
 
@@ -92,6 +106,16 @@ bash tools/run_sim.sh @NAME@ build/@NAME@.vvp
 The placeholder prints `@NAME@: PASS (reset, hold, increment, wrap)`.
 Replace the testbench with self-checking stimulus for your design; a
 mismatch must exit nonzero.
+
+To reuse an existing design with a testbench kept outside its profile:
+
+```bash
+bash tools/run_sim.sh @NAME@ build/@NAME@-mine.vvp \
+  --sim-f tests/my_testbench.f --top my_testbench --seed 7
+```
+
+The DUT sources still come from `rtl.f`; `--sim-f` and `--top` replace only
+the testbench side. See the [profile guide](../README.md#reuse-a-design-with-your-own-testbench).
 
 For physical design with the [ORFS toolchain](../../tools/README.md):
 
@@ -124,8 +148,7 @@ sed -i "s/@NAME@/$NAME/g" "$TARGET/example/README.md"
 echo "Created designs/$NAME with placeholder RTL, testbench, and profile."
 if command -v iverilog > /dev/null; then
     echo "Self-check with the shared runner:"
-    bash "$ROOT/tools/run_sim.sh" "$NAME" "$ROOT/build/$NAME.vvp" || \
-        echo "WARNING: placeholder simulation failed; inspect the files above." >&2
+    bash "$ROOT/tools/run_sim.sh" "$NAME" "$ROOT/build/$NAME.vvp"
 else
     echo "Icarus Verilog not found; verify later with:"
     echo "  bash tools/run_sim.sh $NAME build/$NAME.vvp"
