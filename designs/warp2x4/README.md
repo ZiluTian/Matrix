@@ -50,6 +50,20 @@ The [tutorial](../../tools/gpgpu_sim/TUTORIAL.md#3-follow-a-branch-from-risc-v-t
 traces the divergent `BEQ` and both `join` instructions through that
 translation.
 
+## Files the runners read
+
+The shared runners look directly in `designs/warp2x4/` for the
+profile entry files. The file lists identify the local and reused
+sources; the hardware and simulation start at different modules.
+
+| File | What it contains and who uses it |
+| --- | --- |
+| [`rtl.f`](rtl.f) | The `dual_warp_tile` wrapper, the Warp4 core and decoder, and VerCore's ALU and register file. Icarus and ORFS use the same hardware list. |
+| [`sim.f`](sim.f) | The Warp4 and VerCore header directories and `tb/dual_warp_tb.v`. The Icarus runner adds this list to include the program ROM and assertions. |
+| [`sim.top`](sim.top) | `dual_warp_tb`, the module passed to Icarus as the starting point for the test. |
+| [`config.mk`](config.mk) | `run_synth.sh --design warp2x4` uses this ORFS configuration to select `dual_warp_tile`, ASAP7, and the `warp2x4` output nickname. It also supplies the RTL, header paths, floorplan, and timing file. |
+| [`constraint.sdc`](constraint.sdc) | The 2,000 ps clock period and 200 ps input/output delays used by ORFS for timing analysis. |
+
 ## Verify and build
 
 From the repository root in WSL, with Icarus:

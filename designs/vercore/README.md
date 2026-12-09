@@ -82,7 +82,20 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | [`results/`](results/) | Paper comparison, simulation artifacts, and waveforms |
 | [`pnr/`](pnr/) | ORFS configuration, timing constraints, physical-design runs, and layout images |
 | [`images/`](images/) | Architecture and logical floorplan figures |
+| [`BEGINNERS_GUIDE.md`](BEGINNERS_GUIDE.md) | First pass through the C program, instructions, pipeline, and layout. |
 | [`COMPANION_BOOK.md`](COMPANION_BOOK.md) | Tool setup, methodology, debugging, and detailed results |
+
+### Files the runners read
+
+The shared runners select VerCore by looking in `designs/vercore/`.
+The sources and detailed physical settings live in their own folders.
+
+| File | What it contains and who uses it |
+| --- | --- |
+| [`rtl.f`](rtl.f) | The CPU's synthesizable sources, including pipeline stages, register file, ALU, and multiplier. Both the Icarus runner and ORFS build from this list. |
+| [`sim.f`](sim.f) | The Verilog header search path, 64 KiB RAM model, and CPU testbench. The Icarus runner adds these simulation inputs to `rtl.f`. |
+| [`sim.top`](sim.top) | The module `vercore_tb`. Icarus starts there so the RAM model and Spike-trace checker are included in the simulation. |
+| [`config.mk`](config.mk) | The entry point for `run_synth.sh --design vercore`. It imports the [ASAP7 settings](pnr/config/vercore_config.mk) for the hardware module `vercore` and points ORFS to [`pnr/config/vercore.sdc`](pnr/config/vercore.sdc) for timing. |
 
 Each tracked directory has a README that describes its contents, how to
 use them, and what to check. Run VerCore commands from the VerCore design directory

@@ -83,3 +83,22 @@ missing, put it alongside the source or result it explains. Keep
 historical notes only where they help interpret a retained artifact;
 use Git history for session history. Update links and file maps, then
 verify that the obsolete file and its references are gone.
+
+## Explain files beside the folders
+
+List the tracked files immediately inside each design directory
+(`git ls-files ':(glob)designs/*/*'` from the repository root).
+Compare that inventory against each design README. Except for the
+README itself, every retained loose file must have a local link and an
+explanation of what it contains, why the design needs it, who or what
+reads it, and through which command or workflow. Give the actual values
+for that design, such as the simulation and synthesis top module names
+or the timing target. A link to a generic guide or a grouped list of
+filenames does not replace this explanation.
+
+For tool-discovered files, inspect the caller before reorganizing.
+Explain why the file is at the design root and how the tool locates it.
+Distinguish the simulation source list and testbench top from the
+synthesis top and timing constraints; run the commands or inspect the
+call chain to verify the description. Treat a missing explanation as a
+review finding, even if the file is valid and intentionally retained.

@@ -32,6 +32,20 @@ respective port and alternate when both request it.
 The [memory waveform](images/README.md#memory-waveform) shows the actual grants, bank
 masks, and replay cycles from the testbench.
 
+## Files the runners read
+
+The shared runners look directly in `designs/bankedwarp/` for the
+profile entry files. The RTL list brings in the reused VerCore and
+Warp4 modules alongside the new banked-memory RTL.
+
+| File | What it contains and who uses it |
+| --- | --- |
+| [`rtl.f`](rtl.f) | The tile, coalescer, Warp4 control and decode logic, and VerCore's ALU and register file. Icarus and ORFS use this shared hardware list. |
+| [`sim.f`](sim.f) | Header search paths and `tb/banked_warp_tb.v`. The simulation runner adds it so Icarus includes the testbench and can resolve the reused instruction headers. |
+| [`sim.top`](sim.top) | `banked_warp_tb`, the entry module Icarus runs to drive the host and instruction interfaces and check the bank grants. |
+| [`config.mk`](config.mk) | `run_synth.sh --design bankedwarp` passes these settings to ORFS: hardware top `banked_warp_tile`, ASAP7, `bankedwarp` output nickname, sources, floorplan, and timing file. |
+| [`constraint.sdc`](constraint.sdc) | Timing constraints selected in `config.mk`: a 2,000 ps clock period and 200 ps input/output delays for the physical flow. |
+
 ## Run the worked test
 
 From the repository root in WSL with Icarus Verilog:

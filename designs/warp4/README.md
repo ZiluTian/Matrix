@@ -34,8 +34,21 @@ branches and a second warp.
 | [`example/`](example/README.md) | Annotated kernel, scratchpad map, and lane-by-lane results. |
 | [`results/`](results/README.md) | Recorded simulation output and Python cross-check. |
 | [`pnr/`](pnr/README.md) | ASAP7 artifact recipes, timing checks, and instructions for inspecting the routed layout. |
-| `rtl.f`, `sim.f`, `sim.top` | Sources and testbench entry point. `rtl.f` also includes VerCore's `rv32_alu` and `regfile` modules. |
-| [`config.mk`](config.mk), [`constraint.sdc`](constraint.sdc) | ASAP7 physical-design profile for `gpu_warp_tile`; clock target 2,000 ps. |
+| [`BEGINNERS_GUIDE.md`](BEGINNERS_GUIDE.md) | First tour of SIMT, the lane mask, and what happens at each clock edge. |
+
+## Files the runners read
+
+The shared runners look directly in `designs/warp4/` for the profile
+entry files. Those files select the code in `rtl/`, `tb/`, and the
+reused parts of VerCore.
+
+| File | What it contains and who uses it |
+| --- | --- |
+| [`rtl.f`](rtl.f) | The stand-alone warp tile, shared warp core and decoder, and VerCore's `rv32_alu` and `regfile`. Both Icarus and ORFS compile these hardware sources. |
+| [`sim.f`](sim.f) | Header search paths for Warp4 and VerCore, plus `tb/warp4_tb.v`. The simulation runner adds it so Icarus can find the instruction definitions and the testbench. |
+| [`sim.top`](sim.top) | `warp4_tb`, the testbench module Icarus starts from. That module drives and checks the tile. |
+| [`config.mk`](config.mk) | `run_synth.sh --design warp4` gives this file to ORFS. It selects the hardware top `gpu_warp_tile`, ASAP7, the `warp4` output nickname, the RTL and include paths, and the floorplan and timing settings. |
+| [`constraint.sdc`](constraint.sdc) | Timing constraints selected in `config.mk`: a 2,000 ps clock period and 200 ps input/output delays. ORFS uses these for physical design and timing analysis. |
 
 ## Run and verify in simulation
 

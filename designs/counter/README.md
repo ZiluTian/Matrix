@@ -29,6 +29,21 @@ VerCore's `sw/` holds CPU workloads and runtime code, and its local
 is driven entirely by its testbench and uses the repository's
 [shared tools](../../tools/README.md).
 
+## Files beside the folders
+
+These files describe the **counter profile**: the inputs the shared
+tools need to build and test this design. The launchers look directly
+in `designs/counter/` for the profile entry files; the lists point to
+the actual code in `rtl/` and `tb/`.
+
+| File | What it contains and who uses it |
+| --- | --- |
+| [`rtl.f`](rtl.f) | A file list containing `designs/counter/rtl/demo_counter.v`. Icarus and synthesis both use it so they build the same hardware. Paths are relative to the repository root. |
+| [`sim.f`](sim.f) | A file list containing `designs/counter/tb/counter_tb.v`. Icarus adds it to the hardware list so the simulation has a clock, stimulus, and assertions. Synthesis does not use it. |
+| [`sim.top`](sim.top) | The single module name `counter_tb`. The runner passes it as `iverilog -s counter_tb` so the simulation starts at the testbench that instantiates `demo_counter`. |
+| [`config.mk`](config.mk) | `run_synth.sh --design counter` passes this Make configuration to OpenROAD Flow Scripts (ORFS). It selects `demo_counter` as the hardware top, ASAP7 as the technology, and `counter` as the output directory nickname. It also supplies `rtl.f`, the timing file, and die/core dimensions. |
+| [`constraint.sdc`](constraint.sdc) | The timing file selected by `config.mk`. The physical flow uses it to analyze the 1,000 ps `clk` period and the 100 ps input and output delays. The testbench generates its own clock independently. |
+
 ## Run and verify
 
 From the repository root in WSL, run this with Icarus Verilog:

@@ -2,8 +2,10 @@
 
 A **design profile** tells the shared scripts which RTL to compile, which
 testbench to run, and how to constrain the hardware.
-[`default.profile`](default.profile) selects VerCore for commands without
-`--design`. The [counter](counter/README.md) is a worked example
+[`default.profile`](default.profile) contains `vercore`.
+[`run_synth.sh`](../tools/run_synth.sh) reads it only when `--design`
+is omitted. [`run_sim.sh`](../tools/run_sim.sh) always takes a design
+name as its first argument. The [counter](counter/README.md) is a worked example
 that uses the same tools without any RISC-V software or CPU interfaces.
 
 From the repository root in WSL:
@@ -23,7 +25,14 @@ and any software, reports, or example-specific tools beside them. Use
 repository-relative paths in the file lists. The
 [VerCore folder](vercore/README.md) shows the same structure on a larger design.
 
-The runners use the profile files below. Documentation folders such as
+Keep the profile entry files directly in `designs/<name>/`. The
+simulation runner reads `rtl.f`, `sim.f`, and `sim.top` there. The
+physical-design runner looks there for `config.mk`, which can point
+to timing files in any folder; VerCore keeps its settings in `pnr/config/`.
+The file lists point to the RTL and testbench sources in their own folders.
+Every design README should explain its own profile files.
+
+Documentation folders such as
 `spec/`, `example/`, `images/`, `results/`, and `pnr/` describe each design
 and its artifacts. Add `sw/` when the design runs software workloads and
 a design-local `tools/` when it needs scripts beyond the
@@ -33,7 +42,7 @@ a design-local `tools/` when it needs scripts beyond the
 | --- | --- |
 | `rtl.f` | Synthesizable source files in compilation order, one repository-relative path per line. Use a plain list without flags or comments so Icarus and ORFS can consume the same files. Include packages before the modules that use them. |
 | `config.mk` | Native ORFS configuration. Set `DESIGN_NAME` to the top RTL module, `DESIGN_NICKNAME` to the output-directory name, `PLATFORM` to the technology, and `SDC_FILE` to your constraints. The counter shows how to load `rtl.f` into `VERILOG_FILES`. Set floorplan, include directories, synthesis defines, and any macro views here. Use `RTL_DEPENDENCIES` for extra inputs such as headers in nested directories. |
-| `constraint.sdc` | Actual clock ports and periods, I/O timing assumptions, and any justified timing exceptions. The counter's 1,000 ps ASAP7 period is only an example. |
+| `constraint.sdc` | Timing constraints read from the path in `SDC_FILE`. Describe the clock ports and periods, I/O timing assumptions, and any justified timing exceptions. The counter's 1,000 ps ASAP7 period is only an example. |
 | `sim.f` | Testbench and simulation-only models. Icarus options such as `+incdir+path` and `+define+NAME` can go here. |
 | `sim.top` | The testbench's top module name. It can differ from `DESIGN_NAME`. |
 
