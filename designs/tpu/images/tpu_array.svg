@@ -50,6 +50,6 @@
       <text x="258" y="313">C[2,0]</text><text x="392" y="313">C[2,1]</text><text x="526" y="313">C[2,2]</text><text x="660" y="313">C[2,3]</text>
       <text x="258" y="380">C[3,0]</text><text x="392" y="380">C[3,1]</text><text x="526" y="380">C[3,2]</text><text x="660" y="380">C[3,3]</text>
     </g>
-    <text x="420" y="452" font-size="14">The purple cell is the query dot product traced in the mini-LLM example.</text>
+    <text x="420" y="452" font-size="14">The purple cell is the query dot product traced in the Pico-LLM example.</text>
   </g>
 </svg>

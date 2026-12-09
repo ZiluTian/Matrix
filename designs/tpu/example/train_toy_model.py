@@ -1,14 +1,14 @@
-"""Train the example's tiny decoder on two sentences (requires NumPy)."""
+"""Train the Pico-LLM decoder on the bundled corpus (requires NumPy)."""
 import argparse
 import json
 from pathlib import Path
 
 import numpy as np
 
+from corpus import tokenize, training_sentences
 
-VOCAB = ["<bos>", "the", "cat", "dog", "can", "purr", "bark", ".", "<eos>"]
-CORPUS = ["<bos> the cat can purr . <eos>", "<bos> the dog can bark . <eos>"]
-CONTEXT, WIDTH, HIDDEN = 4, 4, 8
+
+CONTEXT, WIDTH, HIDDEN = 8, 8, 16
 
 
 def softmax(values):
@@ -16,70 +16,89 @@ def softmax(values):
     return exp / exp.sum(axis=-1, keepdims=True)
 
 
-def example_gradient(weights, ids, target, gradients):
-    x = weights["token"][ids] + weights["position"][:len(ids)]
+def linear_gradient(inputs, output_gradients):
+    # Sum outer products over every position of every example.
+    return np.einsum("bti,btj->ij", inputs, output_gradients)
+
+
+def batch_gradient(weights, ids, last, targets):
+    batch = np.arange(len(ids))
+    scale = WIDTH**-0.5
+    x = weights["token"][ids] + weights["position"]
     q, k, v = (x @ weights[name] for name in ("wq", "wk", "wv"))
-    causal = np.tri(len(ids), dtype=bool)
-    attention = softmax(np.where(causal, q @ k.T / np.sqrt(WIDTH), -1e9))
+    causal = np.tri(CONTEXT, dtype=bool)
+    attention = softmax(np.where(causal, q @ k.swapaxes(-1, -2) * scale, -np.inf))
     mixed = attention @ v
     hidden = x + mixed @ weights["wo"]
     pre_relu = hidden @ weights["w1"]
     activated = np.maximum(pre_relu, 0)
     final = hidden + activated @ weights["w2"]
-    probability = softmax(final[-1] @ weights["head"])
-    loss = -np.log(max(probability[target], 1e-300))
+    probability = softmax(final[batch, last] @ weights["head"])
+    loss = -np.log(np.maximum(probability[batch, targets], 1e-300)).mean()
 
-    # Differentiate only the last token prediction. Earlier tokens can
-    # still receive gradients through keys and values in causal attention.
-    probability[target] -= 1
-    gradients["head"] += np.outer(final[-1], probability)
+    # Score only the last real position of each padded prefix.
+    # Earlier positions receive gradients through causal attention.
+    probability[batch, targets] -= 1
+    probability /= len(ids)
+    gradients = {"head": final[batch, last].T @ probability}
     d_final = np.zeros_like(final)
-    d_final[-1] = probability @ weights["head"].T
-    gradients["w2"] += activated.T @ d_final
+    d_final[batch, last] = probability @ weights["head"].T
+    gradients["w2"] = linear_gradient(activated, d_final)
     d_pre_relu = (d_final @ weights["w2"].T) * (pre_relu > 0)
-    gradients["w1"] += hidden.T @ d_pre_relu
+    gradients["w1"] = linear_gradient(hidden, d_pre_relu)
     d_hidden = d_final + d_pre_relu @ weights["w1"].T
-    gradients["wo"] += mixed.T @ d_hidden
+    gradients["wo"] = linear_gradient(mixed, d_hidden)
     d_mixed = d_hidden @ weights["wo"].T
-    d_attention = d_mixed @ v.T
-    d_v = attention.T @ d_mixed
-    d_scores = attention * (d_attention - (attention * d_attention).sum(axis=1, keepdims=True))
-    d_scores /= np.sqrt(WIDTH)
-    d_q, d_k = d_scores @ k, d_scores.T @ q
+    d_attention = d_mixed @ v.swapaxes(-1, -2)
+    d_v = attention.swapaxes(-1, -2) @ d_mixed
+    d_scores = attention * (d_attention - (attention * d_attention).sum(axis=-1, keepdims=True))
+    d_scores *= scale
+    d_q, d_k = d_scores @ k, d_scores.swapaxes(-1, -2) @ q
     d_x = d_hidden.copy()
     for name, derivative in (("wq", d_q), ("wk", d_k), ("wv", d_v)):
-        gradients[name] += x.T @ derivative
+        gradients[name] = linear_gradient(x, derivative)
         d_x += derivative @ weights[name].T
+    gradients["token"] = np.zeros_like(weights["token"])
     np.add.at(gradients["token"], ids, d_x)
-    gradients["position"][:len(ids)] += d_x
-    return loss
+    gradients["position"] = d_x.sum(axis=0)
+    return loss, gradients
 
 
 def train(steps):
     rng = np.random.default_rng(7)
-    shapes = {"token": (len(VOCAB), WIDTH), "position": (CONTEXT, WIDTH),
+    sentences = [tokenize(line) for line in training_sentences()]
+    vocab = ["<bos>", "<eos>"] + sorted({token for line in sentences for token in line})
+    tokens = {word: i for i, word in enumerate(vocab)}
+    prefixes, targets = [], []
+    for sentence in sentences:
+        ids = [tokens["<bos>"]] + [tokens[token] for token in sentence] + [tokens["<eos>"]]
+        for end in range(1, len(ids)):
+            prefixes.append(ids[max(0, end - CONTEXT):end])
+            targets.append(ids[end])
+    last = np.array([len(prefix) - 1 for prefix in prefixes])
+    # Right padding is after the scored position, hence invisible through
+    # the causal mask. Use the BOS id to avoid a separate padding token.
+    batch = np.array([prefix + [tokens["<bos>"]] * (CONTEXT - len(prefix)) for prefix in prefixes])
+    targets = np.array(targets)
+
+    shapes = {"token": (len(vocab), WIDTH), "position": (CONTEXT, WIDTH),
               **{name: (WIDTH, WIDTH) for name in ("wq", "wk", "wv", "wo")},
-              "w1": (WIDTH, HIDDEN), "w2": (HIDDEN, WIDTH), "head": (WIDTH, len(VOCAB))}
+              "w1": (WIDTH, HIDDEN), "w2": (HIDDEN, WIDTH), "head": (WIDTH, len(vocab))}
     weights = {name: rng.normal(0, 0.35, size=shape) for name, shape in shapes.items()}
     moment = {name: np.zeros_like(value) for name, value in weights.items()}
     velocity = {name: np.zeros_like(value) for name, value in weights.items()}
-    samples = []
-    for sentence in CORPUS:
-        ids = [VOCAB.index(word) for word in sentence.split()]
-        samples.extend((ids[max(0, end-CONTEXT):end], ids[end]) for end in range(1, len(ids)))
-
     for step in range(1, steps + 1):
-        grads = {name: np.zeros_like(value) for name, value in weights.items()}
-        loss = sum(example_gradient(weights, ids, target, grads) for ids, target in samples)
+        loss, grads = batch_gradient(weights, batch, last, targets)
         for name, value in weights.items():
-            gradient = grads[name] / len(samples)
+            gradient = grads[name]
             moment[name] = 0.9 * moment[name] + 0.1 * gradient
             velocity[name] = 0.999 * velocity[name] + 0.001 * gradient**2
             first = moment[name] / (1 - 0.9**step)
             second = velocity[name] / (1 - 0.999**step)
             value -= 0.025 * first / (np.sqrt(second) + 1e-8)
-    print(f"Training loss per target: {loss / len(samples):.6f}")
-    return {"vocab": VOCAB, "context_length": CONTEXT,
+    print(f"Trained on {len(sentences)} sentences, {len(prefixes)} next-token targets, "
+          f"{len(vocab)} tokens; loss per target: {loss:.6f}")
+    return {"vocab": vocab, "context_length": CONTEXT,
             "weights": {name: value.round(7).tolist() for name, value in weights.items()}}
 
 

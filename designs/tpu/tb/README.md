@@ -12,7 +12,7 @@ The same compiled testbench accepts `+matrix_in=PATH` and
 file starts with decimal `K` and has `K` lines of two hexadecimal
 32-bit words (`a_column_i b_row_i`) after it. The output file holds
 16 hexadecimal accumulator words in row-major order. The
-[mini-LLM driver](../example/run_mini_llm.py) writes and reads these
+[Pico-LLM driver](../example/run_pico_llm.py) writes and reads these
 files in a temporary directory and checks the products. See the
 [recorded simulator output](../results/README.md) for the expected
 pass lines.

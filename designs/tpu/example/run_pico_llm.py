@@ -1,10 +1,12 @@
-"""Run a quantized tiny Transformer with CPU or simulated TPU matmuls."""
+"""Run Pico-LLM with CPU or simulated TPU matrix multiplications."""
 import argparse
 import json
 import math
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+from corpus import tokenize, validation_cases
 
 
 TILE = 4
@@ -114,7 +116,7 @@ def decoder_logits(model, context, matmul):
 
 def generate(model, prompt, steps, matmul):
     vocab = model["vocab"]
-    history = [vocab.index("<bos>")] + [vocab.index(word) for word in prompt.split()]
+    history = [vocab.index("<bos>")] + [vocab.index(word) for word in tokenize(prompt)]
     continuation, predictions = [], []
     for _ in range(steps):
         logits = decoder_logits(model, history[-model["context_length"]:], matmul)
@@ -127,16 +129,33 @@ def generate(model, prompt, steps, matmul):
     return continuation, predictions
 
 
+def evaluate(model):
+    cases = validation_cases()
+    matches = 0
+    for prompt, expected in cases:
+        actual, _ = generate(model, prompt, len(expected), cpu_matmul)
+        matches += actual == expected
+        print(f"{prompt} → {' '.join(actual)} (expected: {' '.join(expected)})")
+    print(f"Pico-LLM validation: {matches}/{len(cases)} held-out continuations match")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=Path(__file__).with_name("model.json"))
     parser.add_argument("--vvp", type=Path, help="use the compiled TPU testbench and check against CPU")
-    parser.add_argument("--prompt", default="the cat can", help="space-separated vocabulary tokens")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prompt", default="At night, a little cat can", help="prompt text using the model's vocabulary")
+    mode.add_argument("--evaluate", action="store_true", help="score held-out continuations on the quantized CPU model")
     parser.add_argument("--steps", type=int, default=3)
     parser.add_argument("--show-logits", action="store_true", help="print all vocabulary scores at each step")
     args = parser.parse_args()
     model = json.loads(args.model.read_text(encoding="utf-8"))
-    if args.steps < 1 or any(word not in model["vocab"] for word in args.prompt.split()):
+    if args.evaluate:
+        if args.vvp:
+            parser.error("--evaluate uses the CPU; use --prompt with --vvp to check a particular case in RTL")
+        evaluate(model)
+        return
+    if args.steps < 1 or any(word not in model["vocab"] for word in tokenize(args.prompt)):
         parser.error("give a positive step count and a prompt using tokens: " + " ".join(model["vocab"]))
 
     reference = generate(model, args.prompt, args.steps, cpu_matmul)
@@ -146,10 +165,10 @@ def main():
             result = generate(model, args.prompt, args.steps, backend)
         if result != reference:
             raise RuntimeError("RTL and CPU logits or generated tokens differ")
-        print(f"mini-LLM: PASS ({backend.calls} RTL tiles; INT32 products and final logits match CPU)")
+        print(f"Pico-LLM: PASS ({backend.calls} RTL tiles; INT32 products and final logits match CPU)")
     else:
         result = reference
-        print("mini-LLM: CPU reference only")
+        print("Pico-LLM: CPU reference only")
     print(f"prompt: {args.prompt}")
     print("generated: " + " ".join(result[0]))
     if args.show_logits:

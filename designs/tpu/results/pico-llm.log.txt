@@ -1,0 +1,27 @@
+Pico-LLM: PASS (135 RTL tiles; INT32 products and final logits match CPU)
+prompt: At night, a little cat can
+generated: purr . <eos>
+step 1 logits: <bos>=-12.306 <eos>=18.725 ,=-12.543 .=22.267 :=-16.834 ?=23.948 a=10.581 able=-12.630 at=-7.236 bark=18.872 bee=-23.482 bird=-24.694 buzz=26.609 can=4.667 cat=-23.941 dog=-24.668 duck=-22.060 garden=-32.521 hoot=19.780 in=-8.562 is=-16.700 it=-10.341 likes=-5.956 listen=-6.264 little=-35.343 night=-1.355 owl=-28.262 purr=33.577 quack=27.494 quiet=-32.295 sing=12.915 small=-31.431 the=1.050 to=5.340 when=-9.134 yes=-4.892
+step 2 logits: <bos>=-54.920 <eos>=34.799 ,=-62.609 .=45.792 :=-12.194 ?=25.095 a=34.960 able=-43.958 at=-6.146 bark=-17.908 bee=-31.736 bird=-31.904 buzz=-0.743 can=-5.617 cat=-32.232 dog=-33.035 duck=-30.515 garden=-91.885 hoot=8.924 in=-10.109 is=-63.379 it=-65.217 likes=-38.706 listen=-0.830 little=-72.223 night=-23.823 owl=-35.901 purr=22.742 quack=27.840 quiet=-79.132 sing=-17.447 small=-39.225 the=31.064 to=-67.737 when=-4.864 yes=0.576
+step 3 logits: <bos>=-67.352 <eos>=68.479 ,=-55.267 .=53.237 :=3.026 ?=0.511 a=33.978 able=-47.194 at=-16.269 bark=-36.757 bee=-25.315 bird=-25.253 buzz=-5.082 can=-29.891 cat=-25.874 dog=-26.376 duck=-23.919 garden=-120.109 hoot=-15.701 in=-27.134 is=-89.381 it=-90.901 likes=-60.548 listen=-10.984 little=-55.113 night=8.592 owl=-28.913 purr=13.226 quack=26.746 quiet=-91.059 sing=-23.042 small=-34.211 the=50.515 to=-88.029 when=-12.556 yes=-17.339
+
+Pico-LLM: PASS (135 RTL tiles; INT32 products and final logits match CPU)
+prompt: In the garden, the small dog can
+generated: bark . <eos>
+step 1 logits: <bos>=11.604 <eos>=9.665 ,=41.589 .=7.304 :=-59.948 ?=18.087 a=-11.447 able=10.451 at=-8.109 bark=68.348 bee=-29.118 bird=-35.760 buzz=54.555 can=50.565 cat=-30.471 dog=-29.268 duck=-24.222 garden=-12.431 hoot=29.365 in=-13.226 is=29.064 it=14.755 likes=36.005 listen=-17.169 little=-32.804 night=2.452 owl=-40.649 purr=42.785 quack=18.034 quiet=-16.142 sing=47.092 small=-45.895 the=-7.382 to=55.977 when=-25.331 yes=-22.678
+step 2 logits: <bos>=-61.198 <eos>=38.122 ,=-69.131 .=48.698 :=-9.138 ?=24.136 a=37.685 able=-46.622 at=-6.298 bark=-24.937 bee=-31.828 bird=-31.924 buzz=-4.556 can=-7.681 cat=-32.336 dog=-33.366 duck=-30.541 garden=-99.894 hoot=6.094 in=-10.216 is=-70.369 it=-74.005 likes=-43.638 listen=-0.841 little=-75.010 night=-24.088 owl=-36.510 purr=18.991 quack=28.128 quiet=-84.144 sing=-21.637 small=-37.974 the=35.638 to=-77.415 when=-4.385 yes=1.023
+step 3 logits: <bos>=-70.344 <eos>=72.311 ,=-55.746 .=55.695 :=0.856 ?=-0.307 a=34.747 able=-50.672 at=-17.732 bark=-37.867 bee=-25.025 bird=-25.052 buzz=-5.627 can=-31.288 cat=-25.620 dog=-26.265 duck=-23.456 garden=-124.763 hoot=-17.362 in=-29.106 is=-93.297 it=-94.052 likes=-64.333 listen=-11.959 little=-56.331 night=8.802 owl=-29.234 purr=13.981 quack=26.301 quiet=-96.188 sing=-24.984 small=-35.634 the=52.374 to=-91.567 when=-13.967 yes=-19.018
+
+At night, a little cat can → purr . <eos> (expected: purr . <eos>)
+In the garden, the small cat can → purr . <eos> (expected: purr . <eos>)
+At night, a little dog can → bark . <eos> (expected: bark . <eos>)
+In the garden, the small dog can → bark . <eos> (expected: bark . <eos>)
+At night, a little bird can → sing . <eos> (expected: sing . <eos>)
+In the garden, the small bird can → sing . <eos> (expected: sing . <eos>)
+At night, a little duck can → quack . <eos> (expected: quack . <eos>)
+In the garden, the small duck can → quack . <eos> (expected: quack . <eos>)
+At night, a little bee can → buzz . <eos> (expected: buzz . <eos>)
+In the garden, the small bee can → buzz . <eos> (expected: buzz . <eos>)
+At night, a little owl can → hoot . <eos> (expected: hoot . <eos>)
+In the garden, the small owl can → hoot . <eos> (expected: hoot . <eos>)
+Pico-LLM validation: 12/12 held-out continuations match

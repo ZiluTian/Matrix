@@ -18,9 +18,11 @@ run. The named cells in each MAC row retain RTL hierarchy; gray cells
 no longer have a group-specific name after synthesis. The
 [figure guide](images/README.md#physical-floorplan) explains the areas.
 
-Start with the [mini-LLM worked example](example/README.md). A trained
-toy Transformer completes `the cat can` as `purr .` and `the dog can`
-as `bark .`. The RTL computes all of its matrix products. A Python host
+Start with the [Pico-LLM worked example](example/README.md). The toy
+Transformer trains on 72 sentences and completes held-out phrasings
+such as `At night, a little cat can` with `purr .`. It passed all 12
+held-out completion checks on the quantized CPU model. For the two
+RTL prompts, the tile computes every matrix product. A Python host
 handles the surrounding inference, including embeddings, quantization,
 causal softmax, ReLU, and token selection. This is a small educational
 accelerator tile, with no Google binary interface or attached memory.
@@ -53,9 +55,9 @@ From the repository root in WSL with Icarus Verilog and Python 3:
 
 ```bash
 bash tools/run_sim.sh tpu build/tpu.vvp
-python3 designs/tpu/example/run_mini_llm.py --vvp build/tpu.vvp
+python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp --prompt 'At night, a little cat can'
 ```
 
-Expect `tpu: PASS` and `mini-LLM: PASS`. The second command runs all
+Expect `tpu: PASS` and `Pico-LLM: PASS`. The second command runs all
 of the prompt's matrix tiles through Icarus and checks their integer
 results and the model's final logits against a CPU calculation.
