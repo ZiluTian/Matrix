@@ -103,6 +103,27 @@ files and headers to the pinned ORFS Makefile. The `install_*`,
 are for setting up or debugging the toolchain; the normal flow runs
 through `run_sim.sh` and `run_synth.sh`.
 
+On a Linux host without root or Docker, [`install_linux.sh`](install_linux.sh)
+installs the whole pinned physical-design toolchain into a user-space prefix
+(`~/.local/share/rtl-toolchain` by default): micromamba fetches a prebuilt
+Yosys 0.71+ and the OpenROAD runtime libraries, the pinned OpenROAD deb is
+extracted with `dpkg-deb -x` (no root), and ORFS is cloned at the pinned
+commit. It writes an `env.sh` that sets `ORFS_ROOT`, `OPENROAD_EXE`,
+`OPENSTA_EXE`, `YOSYS_EXE`, and the library paths that
+[`run_synth.sh`](run_synth.sh) reads:
+
+```bash
+bash tools/install_linux.sh                 # install everything (no sudo)
+source ~/.local/share/rtl-toolchain/env.sh  # activate the toolchain
+bash tools/bootstrap.sh --check             # confirm every tool resolves
+bash tools/run_synth.sh --design counter    # RTL through GDS
+```
+
+`--sim` installs only the simulation check; `--check` reports status without
+installing. The `install_openroad.sh`, `build_yosys.sh`, and
+`install_klayout.sh` scripts assume a root shell (WSL/container) and use
+`apt-get`; `install_linux.sh` is the no-sudo, no-Docker equivalent.
+
 Continuous integration (`.github/workflows/ci.yml`) discovers every
 profile with a standalone testbench and simulates it, runs a VerCore smoke
 program (the full regression needs GCC and Spike), checks the Pico-LLM RTL

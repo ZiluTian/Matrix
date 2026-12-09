@@ -59,6 +59,40 @@ Two hard-won environment lessons:
   setup; anything that must survive between steps goes into the repo tree
   or a named path like `/root/...`.
 
+### 2.1a Installing on a plain Linux host (no sudo, no Docker)
+
+The WSL root setup and the Dockerfile both assume you can install system
+packages. On a shared Linux server where you have neither root nor Docker,
+[`tools/install_linux.sh`](tools/install_linux.sh) reproduces the same
+pinned toolchain entirely in user space:
+
+```bash
+bash tools/install_linux.sh                  # install under ~/.local/share/rtl-toolchain
+source ~/.local/share/rtl-toolchain/env.sh   # set ORFS_ROOT and the tool paths
+bash tools/bootstrap.sh --check              # confirm every tool resolves
+bash tools/run_synth.sh --design counter     # RTL through GDS
+```
+
+It needs no root because it never installs system packages. Instead it:
+
+- fetches [micromamba](https://mamba.readthedocs.io/), a single static
+  binary, and uses it to pull a prebuilt **Yosys 0.71+** and the OpenROAD
+  **runtime libraries** (Qt5, yaml-cpp, tclreadline, readline) from
+  conda-forge into a prefix;
+- downloads the pinned **OpenROAD deb** from VaultLink with a resume-aware
+  loop (the backend is slow) and extracts it with `dpkg-deb -x` — no root —
+  because the deb already bundles its OR-Tools and absl libraries;
+- clones **ORFS** and checks out the pinned commit;
+- writes an `env.sh` that exports `ORFS_ROOT`, `OPENROAD_EXE`,
+  `OPENSTA_EXE`, `YOSYS_EXE`, and the `LD_LIBRARY_PATH`/`LD_PRELOAD` the
+  extracted OpenROAD needs (it links tclreadline but not readline, so the
+  conda readline must be preloaded for its `rl_*` symbols to resolve).
+
+`--sim` installs only the simulation check, and `--check` reports status
+without installing. The result is the same flow
+[`run_synth.sh`](tools/run_synth.sh) drives on WSL, on a host that started
+with nothing but `git`, `curl`, and `dpkg-deb`.
+
 ### 2.2 The toolchain
 
 **Frontend / verification:**
