@@ -6,13 +6,13 @@ the shared tools select a project by name.
 
 | Design | Start here |
 | --- | --- |
+| [VerCore](designs/vercore/README.md) | Five-stage RV32I + Zmmul CPU and reproduction of the [Design Conductor paper](https://arxiv.org/abs/2603.08716v1). Start with the [C-to-pipeline worked example](designs/vercore/example/README.md), Spike and CoreMark tests, and [archived v1/v2 reports](designs/vercore/pnr/runs/README.md). |
 | [Counter](designs/counter/README.md) | Eight-bit example with [simulation results](designs/counter/results/README.md) and an [archived ASAP7 run through GDS](designs/counter/pnr/runs/smoke/README.md). Start here to learn the profile format. |
 | [Warp4](designs/warp4/README.md) | Four-lane SIMT tile using VerCore's integer ALU and register-file RTL. See the [logical floorplan and beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) and the [worked vector-add kernel](designs/warp4/example/README.md). |
 | [Warp2x4](designs/warp2x4/README.md) | Two four-lane warps with divergent RISC-V branches, explicit reconvergence, and round-robin issue. |
 
 For both GPU designs, the [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
 shows how to translate the test kernels to PTX and verify their lane outputs.
-| [VerCore](designs/vercore/README.md) | RISC-V reproduction of the [Design Conductor paper](https://arxiv.org/abs/2603.08716v1). Includes the [C-to-pipeline worked example](designs/vercore/example/README.md), Spike and CoreMark tests, and [v1/v2 reports](designs/vercore/pnr/runs/README.md). |
 
 ## Run a design
 
@@ -56,6 +56,10 @@ counter, with its own name and correctness checks. See the
 | `build/` | Ignored scratch space for shared tools; design-local builds also stay ignored. |
 
 ## Reference design: VerCore
+
+VerCore is the [default physical-design profile](designs/default.profile).
+Its integer ALU and register-file RTL are also reused in the Warp4 and
+Warp2x4 execution lanes.
 
 ![Five-stage VerCore pipeline and testbench memory](designs/vercore/images/vercore_pipeline.png)
 
