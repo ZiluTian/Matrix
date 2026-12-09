@@ -9,24 +9,41 @@ and shares a 128-byte scratchpad.
 
 ![Warp2x4 logical floorplan: two fetch ports, two four-lane warps, one issue arbiter, and a shared scratchpad](images/warp2x4_tile.svg)
 
-See [how to read the figure](images/README.md).
-The [SIMT waveform](images/README.md#simt-waveform-branch-split-join-and-a-waiting-warp)
-shows both warps' active masks and when warp 1 executes while warp 0 waits.
+See [how to read the figure](images/README.md) and the
+[worked example](#worked-example-follow-one-branch) behind the `x4`
+values at the bottom.
 
-**Within one warp:** In the worked kernel, lane 0 takes the branch and
-sets `x4=10`; the core then runs lanes 1–3 on the other path, setting
-their `x4=20`. The `join` instructions bring the lanes back to the
-same PC with the original active mask. This is **reconvergence**. Each
-lane still keeps its own `x4`.
+## Worked example: follow one branch
 
-**Between warps:** The round-robin arbiter (the logic that chooses
-which warp runs) alternates when both are ready. If only one is ready
-because the other's fetch is delayed, the ready warp can keep running.
-One load or store visits four lane slots, so the other warp can issue
-between those slots.
+Follow warp 0 in the [testbench program](tb/README.md). Each lane first
+sets `x1` to its lane number times four, so the four lanes hold
+`[0, 4, 8, 12]`. All four then execute `beq x1,x0,+12` at PC `0x08`.
+`BEQ` means “branch if equal,” and `x0` always reads as zero. Only lane 0
+matches. The table follows the order the hardware executes the paths.
 
-[BankedWarp](../bankedwarp/README.md) keeps these two warps and adds
-parallel, coalesced accesses to a four-bank shared scratchpad.
+| Step | Active lanes (mask) | What executes |
+| --- | --- | --- |
+| Taken path at `0x14` | Lane 0 (`0001`) | `addi x4,x0,10` writes decimal `10` to lane 0's `x4`. The `join` at `0x18` switches to the lanes saved for the other path. |
+| Deferred path at `0x0c` | Lanes 1–3 (`1110`) | `addi x4,x0,20` writes decimal `20` to each of their `x4` registers. The `join` at `0x10` brings all four lanes to `0x1c`. |
+| Continue together at `0x1c` | Lanes 0–3 (`1111`) | `sw x4,32(x1)` stores the four results to byte addresses `32`, `36`, `40`, and `44`. |
+
+The constants `10` and `20` come from the two `addi` instructions in
+this test. Each lane has its own copy of `x4`, so the four stored
+results are **`[10, 20, 20, 20]`**. **Reconvergence** means the lanes
+share the next instruction again; their register values stay separate.
+The simulation prints the values in hex: `0000000a` and `00000014`.
+
+## What the other warp does
+
+The round-robin arbiter alternates when both warps are ready. In the
+same test, warp 0 waits for its first taken-path instruction. Warp 1
+runs its own copy of the branch example and finishes while warp 0
+waits. The [SIMT waveform](images/README.md#simt-waveform-branch-split-join-and-a-waiting-warp)
+shows both lane masks and warp 1's grants during that wait.
+
+One load or store visits four lane slots, and the other warp can
+execute between slots. [BankedWarp](../bankedwarp/README.md) keeps the
+two warps and adds parallel accesses to a four-bank scratchpad.
 
 ## RISC-V and GPU instructions
 

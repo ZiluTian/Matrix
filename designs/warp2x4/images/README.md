@@ -10,8 +10,13 @@ Read the diagram in three steps:
    two execute requests and grants at most one. Each warp still has
    its own active mask, saved branch state, and four ALU/register lanes.
 3. **Share the scratchpad.** The granted warp can use the one memory
-   port. The host can initialize or inspect this memory while both
+port. The host can initialize or inspect this memory while both
    warps are idle.
+
+The note at the bottom shows the result of the
+[worked `BEQ` example](../README.md#worked-example-follow-one-branch):
+the branch arms write the constants `10` and `20`; the four lane
+registers retain those values after the join.
 
 [`warp2x4_tile.svg`](warp2x4_tile.svg) is the editable source. Compare
 the two warp instances and arbiter against
