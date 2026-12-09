@@ -14,11 +14,30 @@ hardware. Give them one concrete example they can follow from input
 through hardware to an observable result. Technical detail should be
 proportional to the design; a small design still needs a complete example.
 
+## Required worked-example folder
+
+Every current design profile must have a tracked
+`designs/<name>/example/README.md` linked directly from its design
+README. On a new design, add it together with the RTL and testbench.
+On a whole-repository review, enumerate the profiles from the
+`designs/*/rtl.f` manifests and verify this exact path and link for
+each one. A walkthrough embedded in the design README or a
+`tb/README.md` does not satisfy the folder requirement.
+
+The example must walk an actual runnable case: identify the stimulus
+or program and where it lives; trace its numbers through registers,
+instructions, addresses, waves, or reports as appropriate; and run a
+command that lets the reader observe the result. Keep the source in
+its existing location and link to it; do not duplicate a test program
+just to put it in `example/`. If the guide is missing or only a stub,
+write or complete it before marking the design reviewed.
+
 ## Write and check each design independently
 
 1. Start at the design's README as a first-time reader. Define the first
    unfamiliar terms near the example. Give the reader a runnable worked
-   example, or link to it in the sentence that first invokes it.
+   example, and link to its `example/README.md` in the sentence that
+   first invokes it.
 2. For every concrete example value, show where it comes from. Link to the
    source C, testbench inputs, ROM word, or register assignment. Follow
    the data through the relevant RTL, edge, address, lane mask, or grant.

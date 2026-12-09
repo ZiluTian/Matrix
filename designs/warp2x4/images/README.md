@@ -10,11 +10,11 @@ Read the diagram in three steps:
    two execute requests and grants at most one. Each warp still has
    its own active mask, saved branch state, and four ALU/register lanes.
 3. **Share the scratchpad.** The granted warp can use the one memory
-port. The host can initialize or inspect this memory while both
+   port. The host can initialize or inspect this memory while both
    warps are idle.
 
 The note at the bottom shows the result of the
-[worked `BEQ` example](../README.md#worked-example-follow-one-branch):
+[worked `BEQ` example](../example/README.md):
 the branch arms write the constants `10` and `20`; the four lane
 registers retain those values after the join.
 
@@ -45,7 +45,8 @@ effect at the next rising edge; PC and mask changes appear after it.
 
 The illustrated window is from the first `BEQ` launch. Later in the
 file, `faults` also shows the mismatched-join test. For the expected
-lane data after the join, see the [worked test](../tb/README.md).
+lane data after the join, see the
+[readback table](../example/README.md#4-reproduce-and-read-the-outputs).
 
 From the repository root, `git lfs pull` retrieves the archived trace.
 To regenerate it without changing the archive:

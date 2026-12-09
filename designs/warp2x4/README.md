@@ -10,28 +10,17 @@ and shares a 128-byte scratchpad.
 ![Warp2x4 logical floorplan: two fetch ports, two four-lane warps, one issue arbiter, and a shared scratchpad](images/warp2x4_tile.svg)
 
 See [how to read the figure](images/README.md) and the
-[worked example](#worked-example-follow-one-branch) behind the `x4`
+[worked example](example/README.md) behind the `x4`
 values at the bottom.
 
 ## Worked example: follow one branch
 
-Follow warp 0 in the [testbench program](tb/README.md). Each lane first
-sets `x1` to its lane number times four, so the four lanes hold
-`[0, 4, 8, 12]`. All four then execute `beq x1,x0,+12` at PC `0x08`.
-`BEQ` means “branch if equal,” and `x0` always reads as zero. Only lane 0
-matches. The table follows the order the hardware executes the paths.
-
-| Step | Active lanes (mask) | What executes |
-| --- | --- | --- |
-| Taken path at `0x14` | Lane 0 (`0001`) | `addi x4,x0,10` writes decimal `10` to lane 0's `x4`. The `join` at `0x18` switches to the lanes saved for the other path. |
-| Deferred path at `0x0c` | Lanes 1–3 (`1110`) | `addi x4,x0,20` writes decimal `20` to each of their `x4` registers. The `join` at `0x10` brings all four lanes to `0x1c`. |
-| Continue together at `0x1c` | Lanes 0–3 (`1111`) | `sw x4,32(x1)` stores the four results to byte addresses `32`, `36`, `40`, and `44`. |
-
-The constants `10` and `20` come from the two `addi` instructions in
-this test. Each lane has its own copy of `x4`, so the four stored
-results are **`[10, 20, 20, 20]`**. **Reconvergence** means the lanes
-share the next instruction again; their register values stay separate.
-The simulation prints the values in hex: `0000000a` and `00000014`.
+Start with [`example/`](example/README.md) to step through the real
+testbench program. Only lane 0 has a zero byte offset, so it takes
+`BEQ` and executes `addi x4,x0,10`. Lanes 1–3 execute
+`addi x4,x0,20`. After `join`, all four lanes execute the same store
+instruction and write `[10, 20, 20, 20]` to separate addresses. This
+return to a shared instruction is **reconvergence**.
 
 ## What the other warp does
 
@@ -70,8 +59,8 @@ bash tools/run_sim.sh warp2x4 build/warp2x4.vvp
 ```
 
 Look for `warp 1 finished with warp 0 stalled` and then `warp2x4: PASS`.
-The [worked test](tb/README.md) shows the masks and explains how the
-test proves one warp finishes while the other waits. The
+The [worked example](example/README.md#4-reproduce-and-read-the-outputs)
+shows the ROM, register values, waveform, and host readback. The
 [RTL guide](rtl/README.md) links to the scheduler and explains the
 ports and branch encoding.
 

@@ -1,0 +1,96 @@
+# Worked example: run a branch, rejoin, and store four results
+
+Both warps run a short program from the
+[testbench ROM](../tb/dual_warp_tb.v#L123-L143). A lane writes `10` if
+its byte offset is zero and `20` otherwise. The warp then stores all
+four lane results. The test also holds back one of warp 0's instruction
+fetches so you can watch warp 1 finish independently.
+
+## 1. Find the inputs and program
+
+There is no input array to initialize. The first instruction supplies
+lane IDs `0`, `1`, `2`, and `3`. The next instruction shifts these IDs
+left by two, giving byte offsets `[0, 4, 8, 12]` in each lane's `x1`.
+The branch compares each lane's `x1` with `x0`, which always reads zero.
+
+This is **warp 0's** program in ROM address order. Warp 1 starts at
+`0x100`, so add `0x100` to each PC for warp 1. The branch and join
+offsets stay the same. The one different instruction is the store:
+warp 1 uses `sw x4,64(x1)` (`0x0440a023`) at PC `0x11c`.
+
+| Warp 0 PC | Instruction word | Instruction and effect |
+| --- | --- | --- |
+| `0x00` | `0x0000008b` | `lane_id x1`: each lane gets its own ID. |
+| `0x04` | `0x00209093` | `slli x1,x1,2`: convert each ID to a byte offset. |
+| `0x08` | `0x00008663` | `beq x1,x0,+12`: if equal, go to `0x14`; otherwise, go to `0x0c`. |
+| `0x0c` | `0x01400213` | `addi x4,x0,20`: the fall-through path assigns decimal `20`. |
+| `0x10` | `0x00c0300b` | `join +12`: name `0x1c` as the common continuation. |
+| `0x14` | `0x00a00213` | `addi x4,x0,10`: the taken path assigns decimal `10`. |
+| `0x18` | `0x0040300b` | `join +4`: also name `0x1c` as the common continuation. |
+| `0x1c` | `0x0240a023` | `sw x4,32(x1)`: store each lane's `x4` at a different byte address. |
+| `0x20` | `0x0000200b` | `halt`: mark this warp complete. |
+
+`BEQ` and `ADDI` use standard RISC-V encodings. `lane_id`, `join`, and
+`halt` are [local SIMT instructions](../rtl/README.md).
+
+## 2. Follow the lane mask in execution order
+
+A four-bit mask says which lanes execute; the rightmost bit is lane 0.
+The instructions above are listed by address, but the hardware runs
+the **taken** path first:
+
+| Step | Active mask | What happens to the lane registers |
+| --- | --- | --- |
+| Compare `x1` with zero at `0x08` | `1111` | Only lane 0 matches. The core saves the other lanes' mask and their next PC (`0x0c`). |
+| Run the taken path at `0x14` | `0001` | Lane 0 writes `10` to its `x4`. At `0x18`, the first `join` saves the common continuation address and switches to the deferred path. |
+| Run the deferred path at `0x0c` | `1110` | Lanes 1–3 write `20` to their own copies of `x4`. At `0x10`, the second `join` checks the matching continuation address and restores the original mask. |
+| Continue together at `0x1c` | `1111` | All four lanes execute `SW` and store `[10, 20, 20, 20]`. |
+
+This is **reconvergence**: the lanes share a PC again, and their
+registers keep the different results. The state machine that saves the
+path and restores the mask is in [`warp_core.v`](../../warp4/rtl/warp_core.v).
+
+## 3. Watch the other warp keep running
+
+The testbench [holds warp 0's fetch response](../tb/dual_warp_tb.v#L138-L151)
+at PC `0x14`, before lane 0 can run its `addi`. In the
+[annotated waveform](../images/README.md#simt-waveform-branch-split-join-and-a-waiting-warp),
+watch these three events:
+
+1. At **95 ns**, warp 0 takes the branch and waits for the instruction
+   at `0x14`. `fetch_wait=01` means warp 0 is waiting.
+2. By **255 ns**, warp 1 has run both paths, stored its results, and
+   halted. `completed=10` while `fetch_wait=01` is the direct evidence
+   that warp 1 finished while warp 0 waited.
+3. The testbench releases the fetch. At **335 ns**, warp 0's second
+   `join` restores `warp0_mask=1111` at PC `0x1c`.
+
+The execute grant selects **which warp** may advance on an edge. The
+active mask selects **which lanes** inside that warp take part.
+
+## 4. Reproduce and read the outputs
+
+From the repository root in WSL, with Icarus Verilog installed:
+
+```bash
+mkdir -p build
+bash tools/run_sim.sh warp2x4 build/warp2x4-example.vvp \
+  +reference_rom +simt_vcd=build/warp2x4-example.vcd > build/warp2x4-example.log
+grep -E '^rom beq |^branch case=beq |^warp 1 finished|^warp2x4: PASS' build/warp2x4-example.log
+```
+
+The `rom beq` lines show the instruction words. The `branch case=beq`
+lines show actual values read back through the host port:
+
+| Lane | `x1` byte offset | Warp 0 destination | Warp 1 destination | Printed word |
+| --- | --- | --- | --- | --- |
+| 0 | `0` | `0x20` | `0x40` | `0000000a` (decimal `10`) |
+| 1 | `4` | `0x24` | `0x44` | `00000014` (decimal `20`) |
+| 2 | `8` | `0x28` | `0x48` | `00000014` |
+| 3 | `12` | `0x2c` | `0x4c` | `00000014` |
+
+Expect `warp 1 finished with warp 0 stalled at PC=00000014 (10 bypass grants)`
+and `warp2x4: PASS (divergence, join, independent issue, fault isolation)`.
+The `PASS` line also covers the uniform branch, `BNE`, and bad-join
+cases described in the [testbench guide](../tb/README.md). To inspect
+your own trace, open `build/warp2x4-example.vcd` in GTKWave.

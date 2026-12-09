@@ -26,7 +26,7 @@ at synthesis or layout.
 | [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? |
 | [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? |
 | [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? |
-| [4. Warp2x4: follow a split and join](designs/warp2x4/tb/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
+| [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
 | [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? |
 
 The counter is the smallest example of state changing on a clock edge.
