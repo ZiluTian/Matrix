@@ -1,7 +1,9 @@
-name: RTL simulation checks
+name: Design completeness and RTL simulation
 
-# Reruns the self-checking testbenches behind every documented PASS line,
-# plus the independent Python and GPGPU-Sim reference comparisons.
+# Guards that every design profile is end-to-end complete (a simulation
+# path, a physical-design path, and a real worked example), then reruns
+# the self-checking testbenches behind every documented PASS line, plus
+# the independent Python and GPGPU-Sim reference comparisons.
 # Physical design (ORFS) is not run here; see COMPANION_BOOK.md
 # for the pinned toolchain needed for run_synth.sh.
 
@@ -10,7 +12,16 @@ on:
   pull_request:
 
 jobs:
+  design-completeness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every design profile is end-to-end complete
+        run: bash tools/check_designs.sh
+
   simulate:
+    needs: design-completeness
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

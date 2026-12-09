@@ -28,7 +28,7 @@ Every design lives in `designs/<name>/` and follows the same
 | `sim.f` | Extra testbench sources the simulation runner adds. |
 | `sim.top` | The testbench module the simulator starts from. |
 | `config.mk` | Physical-design settings: top module, technology, floorplan, and the timing-constraint file. |
-| `constraint.sdc` | Timing requirements: the clock period and budgets for signals entering and leaving the design. |
+| `constraint.sdc` | Timing requirements: the clock period and budgets for signals entering and leaving the design. See [define the constraint file](#define-the-constraint-file). |
 | `example/README.md` | A runnable worked example: input, hardware trace, and the observable result. Required for every design. |
 
 Two shared runners consume the contract from the repository root:
@@ -162,6 +162,72 @@ report router DRC counts, and some still carry [KLayout marker
 counts](designs/counter/pnr/runs/smoke/README.md) — a flagged marker is
 one rule flagging one location. Producing GDS does not imply
 manufacturing sign-off.
+
+### Define the constraint file
+
+The physical-design flow never guesses how fast your design must run or
+how long signals take to arrive from outside it. It reads those facts
+from the **constraint file** (`constraint.sdc`, an **SDC** — Synopsys
+Design Constraints — file). Every timing number in §6 is only as honest
+as this file: loosen the clock and a hard design looks fast; tighten it
+and a comfortable design looks broken. The tool trusts the constraint,
+so the constraint is the engineer's responsibility.
+
+Four questions decide a good SDC, and the repository's three examples
+answer them at increasing sophistication:
+
+1. **What clock period must the design meet?** This is the target
+   frequency turned into picoseconds (ORFS/ASAP7 times in ps). The
+   [counter](designs/counter/constraint.sdc) targets `period 1000`
+   (1000 MHz, a smoke target chosen to expose violations),
+   [warp4](designs/warp4/constraint.sdc) targets `period 2000`
+   (500 MHz), and [VerCore](designs/vercore/pnr/config/vercore.sdc)
+   targets `period 676` — the paper's reported 1.48 GHz. The period is a
+   *requirement you choose*, matched to the design's real purpose; the
+   flow reports whether the gates meet it and what minimum period is
+   actually achievable.
+2. **How long do inputs take to arrive and outputs to settle?** A design
+   does not see the whole clock period: a signal from a neighbouring
+   block is already late arriving, and the next block needs your output
+   settled early. `set_input_delay` and `set_output_delay` reserve that
+   margin. The simple counter and warp4 files reserve a fixed slice
+   (`100` and `200` ps); VerCore reserves a *fraction of the period*
+   (`clk_io_pct 0.2`, 20%), which scales correctly if the clock changes.
+3. **Which corner?** A **corner** fixes the process, voltage, and
+   temperature assumptions. ORFS's default ASAP7 corner is best-case
+   fast; the same netlist is slower at worst-case. State the corner your
+   target applies to, because the frequency you can promise moves with
+   it.
+4. **How does the clock reach the registers?** Before clock-tree
+   synthesis there is no real clock network, so the flow models clock
+   arrival with `set_clock_latency`. VerCore reserves ~12% of the period
+   for it. Ignoring this pretends the clock arrives for free and reports
+   timing that placement and CTS will not honour.
+
+Common practices the examples demonstrate:
+
+- **Budget I/O as a fraction of the period** (`clk_io_pct`), not a fixed
+  number, so a retargeted clock keeps a consistent margin. The fixed
+  `set_input_delay 100` in the counter is fine for a fixed-target smoke
+  run but would need revisiting if the period changed.
+- **Model the pre-CTS clock** with a separate ideal I/O clock and
+  `set_clock_latency`, so I/O-to-register paths are checked against a
+  realistic arrival rather than an ideal one. VerCore's SDC creates a
+  `vclk_core_clock` for exactly this.
+- **Use ORFS-style variables** (`set clk_period`, `set clk_io_pct`, then
+  `expr`) so one change retimes the whole file. Compare the three-line
+  counter SDC with VerCore's parameterised one.
+- **Constrain what the design actually owns.** VerCore synthesises the
+  core only; the cache model is testbench-side and stays out of the
+  SDC, so the area and timing describe the paper's "ex-cache" core.
+
+A useful discipline: after any run, check that the reported minimum
+period is *below* your target with real margin, and that the worst path
+is one you recognise. If every path is clean but the clock feels too
+easy, the constraint is too loose — tighten it and re-run. A constraint
+that every path passes comfortably is not a constraint; it is a
+description. See the [results guide](designs/vercore/pnr/REPORTS.md) for
+reading the slack numbers the constraint produces.
 
 ## 6. Interpret the timing and area numbers
 
