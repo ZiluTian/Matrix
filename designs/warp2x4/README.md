@@ -30,6 +30,19 @@ See [how to read the figure](images/README.md) and the
 [worked example](example/README.md) behind the `x4`
 values at the bottom.
 
+### Physical floorplan
+
+![Warp2x4 placement colored by two warp groups, scratchpad, and issue arbiter, with measured cell areas](images/physical_floorplan.png)
+
+This view comes from the pre-route `3_place.odb` on a
+**147.91 × 147.91 µm** die. The cells under each warp name total
+**1,740.33 µm²**, the shared scratchpad **373.25 µm²**, and the two
+round-robin arbiter state cells **0.42 µm²**. Cells whose hierarchy
+names were flattened during synthesis stay gray and are not assigned
+to a warp. The measured groups total **8,930.64 µm²**; filler, tap,
+and endcap cells are excluded. See
+[how the areas were measured](images/README.md#physical-floorplan).
+
 ## Worked example: follow one branch
 
 Start with [`example/`](example/README.md) to step through the real

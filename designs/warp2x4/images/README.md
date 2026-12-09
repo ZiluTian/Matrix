@@ -25,6 +25,25 @@ the two warp instances and arbiter against
 The boxes show circuit organization. Their sizes and positions do
 not represent cell area or a placed layout.
 
+## Physical floorplan
+
+![Warp2x4 physical placement with area labels for both warps, scratchpad, and issue arbiter](physical_floorplan.png)
+
+The areas come from the pre-route `3_place.odb` of the ASAP7 flow.
+Blue marks cells under `warps[0]`, green under `warps[1]`, orange the
+`scratchpad`, and purple the two `prefer_warp1` arbiter state cells.
+Gray holds cells whose hierarchy names were flattened during synthesis,
+so they cannot be assigned reliably. Positions are actual placer
+output; the RTL does not reserve a region for each warp. The dashed
+line is the core boundary. The measured groups total **8,930.64 µm²**
+and exclude filler, tap, and endcap cells.
+
+Use the [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=warp2x4`, `stage=3_place`, and `label=pre-route`.
+The [uncolored placement](physical_placement.png) shows the same
+database without grouping. CTS and routing have not run at this
+stage, so there is no clock-tree group yet.
+
 ## SIMT waveform: branch split, join, and a waiting warp
 
 ![Warp2x4 waveform showing warp 1 finishing while warp 0 waits, then warp 0 reconverging](warp2x4_simt.svg)
