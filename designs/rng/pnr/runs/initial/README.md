@@ -13,6 +13,7 @@ floorplan inputs from the [RNG profile](../../../config.mk).
 | Standard-cell area | 54.14 µm² |
 | Die dimensions | 40 × 40 µm |
 | OpenROAD detailed-route violations | 0 |
+| Flat KLayout ASAP7 DRC | 2,870 markers |
 
 The 500 MHz constraint was met. The minimum period is the timing
 tool's estimate for this particular routed layout.
@@ -31,6 +32,11 @@ the [logical datapath](../../../images/README.md).
 | [`6_final.v`](6_final.v), [`6_final.sdc`](6_final.sdc), [`6_final.spef`](6_final.spef) | Finished logical netlist, applied constraints, and extracted parasitics. |
 | [`6_finish.rpt`](6_finish.rpt), [`6_report.json`](6_report.json) | Final timing and area metrics. Look for `setup violation count`, `hold violation count`, `core_clock period_min`, and `finish__design__instance__area__stdcell`. |
 | [`5_route_drc.rpt`](5_route_drc.rpt) | The detailed-router report is empty because the final router violation count was zero. |
+| [`6_drc_count.rpt`](6_drc_count.rpt), [`6_drc.lyrdb`](6_drc.lyrdb) | KLayout 0.28.16 ran the ASAP7 deck in flat mode on the archived GDS. Open the database in KLayout's marker browser to see the rules and locations. |
+
+OpenROAD's router and the independent KLayout deck check different
+rules. The zero router count and 2,870 KLayout markers describe
+different checks on this layout.
 
 From the repository root in WSL:
 
@@ -42,9 +48,11 @@ grep -E '^(wns max|tns max|core_clock period_min|setup violation count|hold viol
   "$flow/reports/asap7/rng/base/6_finish.rpt"
 archive=designs/rng/pnr/runs/initial
 python3 tools/def_layer_images.py "$archive/6_final.def" build/rng-layers --title RNG
+bash tools/run_gds_drc.sh "$archive/6_final.gds" build/rng-drc
 ```
 
 The flow writes the final GDS and DEF to `results/asap7/rng/base/`
-under the ORFS flow directory. The last command reads the archived
-DEF and writes the combined `metal_all.png` and individual layer
-PNGs under `build/rng-layers/`.
+under the ORFS flow directory. The image command reads the archived
+DEF and writes `metal_all.png` and individual layer PNGs under
+`build/rng-layers/`. The DRC command checks the archived GDS and
+writes a fresh marker database and count under `build/rng-drc/`.
