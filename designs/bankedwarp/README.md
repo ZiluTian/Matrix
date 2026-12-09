@@ -29,6 +29,19 @@ See [how to read the logical floorplan](images/README.md#logical-floorplan).
 The [worked split-line load](example/README.md) follows four words
 from host initialization through the two bank batches to host readback.
 
+### Physical floorplan
+
+![BankedWarp placement colored by named warp cores, shared-memory banks, and issue arbiters, with measured cell areas](images/physical_floorplan.png)
+
+This is the pre-route `3_place.odb` of the ASAP7 flow, drawn at the
+real cell coordinates on a 152.89 × 152.89 µm die. Each warp's named
+core cells occupy **1,741.17 µm²**, the shared banks **373.25 µm²**,
+and the six issue-arbiter cells **1.27 µm²**. Cells whose names were
+flattened during synthesis stay gray and are not assigned to a block.
+The measured groups total **9,537.54 µm²**; filler, tap, and endcap
+cells are excluded. See
+[how the areas were measured](images/README.md#physical-floorplan).
+
 | Four lane addresses (bytes) | What the tile does |
 | --- | --- |
 | `0, 4, 8, 12` | One batch: all four banks take part. Warp2x4 would use four execute grants for the same access. |

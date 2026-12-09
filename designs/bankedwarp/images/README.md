@@ -22,6 +22,24 @@ illustrative. Match them to
 [`banked_warp_tile.v`](../rtl/banked_warp_tile.v) and
 [`coalesce_line.v`](../rtl/coalesce_line.v).
 
+## Physical floorplan
+
+![BankedWarp physical placement with area labels for warp cores, shared banks, and issue arbiters](physical_floorplan.png)
+
+The areas come from the pre-route `3_place.odb` of the ASAP7 flow.
+Blue and green identify cells whose retained names place them under
+`warps[0]` and `warps[1]`, purple marks `banks[...]`, and red marks
+the `arbitration[...]` issue state. The gray group holds cells whose
+hierarchy names were flattened during synthesis, so they cannot be
+assigned reliably. Positions are actual placer output; no region was
+reserved for a warp or a bank. The dashed line is the core boundary.
+
+Use the [shared placement command](../../../tools/README.md#color-placement-by-logic-block)
+with `profile=bankedwarp`, `stage=3_place`, and `label=pre-route`.
+The [uncolored placement](physical_placement.png) shows the same
+database without grouping. CTS and routing have not run at this
+stage, so there is no clock-tree group yet.
+
 ## Memory waveform
 
 ![BankedWarp memory waveform: concurrent load and store, split-line coalescing, and four same-bank batches](bankedwarp_memory.svg)
