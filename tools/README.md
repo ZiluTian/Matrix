@@ -11,10 +11,11 @@ DAC 2019.
 
 | Tool | Example | What to check |
 | --- | --- | --- |
+| [`new_design.sh`](new_design.sh) | `bash tools/new_design.sh my_accel` | Scaffolds `designs/my_accel/` from the counter template with placeholder RTL, a self-checking testbench, and the profile files, then proves the placeholder with the simulation runner. |
 | [`run_sim.sh`](run_sim.sh) | `bash tools/run_sim.sh counter build/counter.vvp` | Builds the simulation from the profile's RTL and testbench, then runs it. `counter` prints `PASS`; append `--compile-only` to stop at the `.vvp`. |
 | [`run_synth.sh`](run_synth.sh) | `bash tools/run_synth.sh --design counter synth` | Runs synthesis. Look for `1_2_yosys.v`. Omit the target to run through GDS export; look for `6_final.gds` and `6_finish.rpt`. |
 | [`run_gds_drc.sh`](run_gds_drc.sh) | `bash tools/run_gds_drc.sh /root/ORFS-may/flow/results/asap7/counter/base/6_final.gds build/counter-drc` | Runs the ASAP7 deck in flat mode on the selected layout. Open the `.lyrdb` marker database and compare the item total with `6_drc_count.rpt`. |
-| [`def_layer_images.py`](def_layer_images.py) | `python3 tools/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF and each via is marked on both connected layers. |
+| [`def_layer_images.py`](def_layer_images.py) | `python3 tools/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF, and each via is drawn on both connected layers. |
 | [`flow_stage_times.py`](flow_stage_times.py) | `python3 tools/flow_stage_times.py /root/ORFS-may/counter_flow.log` | Extracts the elapsed time of each ORFS stage and prints a `TOTAL` line. |
 | [`vcd_list.py`](vcd_list.py), [`vcd_changes.py`](vcd_changes.py), [`vcd_slice.py`](vcd_slice.py) | `python3 tools/vcd_list.py build/test.vcd clk` | Inspect signal declarations and transitions, or extract a time window from a VCD. Windows use the input file's timestamp units; check its `$timescale`. |
 
@@ -28,6 +29,10 @@ files and headers to the pinned ORFS Makefile. The `install_*`,
 `build_yosys.sh`, and the compatibility and package-discovery scripts
 are for setting up or debugging the toolchain; the normal flow runs
 through `run_sim.sh` and `run_synth.sh`.
+
+Continuous integration (`.github/workflows/ci.yml`) reruns the
+self-checking testbenches of counter, Warp4, Warp2x4, and BankedWarp,
+plus the Python and GPGPU-Sim reference comparisons, on every push.
 
 Design-specific build and reference tools live with their design.
 For Spike, CoreMark, and the VerCore diagram generators, see

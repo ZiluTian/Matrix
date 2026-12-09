@@ -18,12 +18,13 @@ bash tools/run_synth.sh --design counter        # synthesis through final GDS
 
 ## Add an accelerator, GPU block, or another core
 
-Start with `designs/counter/` and create a new folder, such as
-`designs/my_accel/`. Give it a unique profile name and ORFS design
-nickname. Put the design's hardware in `rtl/`, its verification in `tb/`,
-and any software, reports, or example-specific tools beside them. Use
-repository-relative paths in the file lists. The
-[VerCore folder](vercore/README.md) shows the same structure on a larger design.
+Run `bash tools/new_design.sh my_accel` to scaffold `designs/my_accel/`
+from the counter template, or copy `designs/counter/` yourself. Give the
+design a unique profile name and ORFS design nickname. Put the design's
+hardware in `rtl/`, its verification in `tb/`, and any software,
+reports, or example-specific tools beside them. Use repository-relative
+paths in the file lists. The [VerCore folder](vercore/README.md) shows
+the same structure on a larger design.
 
 Keep the profile entry files directly in `designs/<name>/`. The
 simulation runner reads `rtl.f`, `sim.f`, and `sim.top` there. The

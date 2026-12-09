@@ -5,6 +5,19 @@ branch divergence, and reconvergence. It replaces the one-lane-at-a-time
 memory port with four banks of **shared memory**: either warp can read
 or write the same 128-byte scratchpad.
 
+## A first tour: why one port is not enough
+
+A single-port memory serves one 32-bit word per clock edge, so four
+lanes reading four consecutive words would need four edges. Four banks
+remove that limit: each bank owns one word per 16-byte line, and one
+edge can serve a whole line. Trouble starts when two active lanes need
+the *same bank* in *different lines* — a **conflict** — because one bank
+has one port per row. The tile answers conflicts with separate batches,
+called **replays**, and the coalescer packs each batch with as many
+banks as the addresses allow. Loads and stores use different ports, so
+one warp can read while the other writes on the same edge. The worked
+example below follows one split-line load through its two batches.
+
 Think of a **bank** as a small memory with its own read and write port.
 Four consecutive 32-bit words go to four different banks. A
 **coalescer** groups active lanes that address the same aligned

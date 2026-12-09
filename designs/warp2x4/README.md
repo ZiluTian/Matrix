@@ -7,6 +7,23 @@ four lanes. Each group has its own instruction address (PC), active
 mask, and lane registers. The tile grants one execute slot per clock
 and shares a 128-byte scratchpad.
 
+## A first tour: disagreement inside one warp
+
+When the lanes of a warp disagree about a branch, the hardware cannot
+follow both paths at once. It executes the taken path with only the
+taking lanes marked active, saves the other lanes' mask and program
+counter, and then executes the saved path. The `join` instruction names
+the address where the two paths become common again; when both paths
+reach it, the saved mask is restored and every lane advances together.
+This save-and-restore is **reconvergence**.
+
+The second question is which warp runs when both want the single
+execute slot. The round-robin arbiter alternates grants, so a warp that
+is waiting for a slow instruction fetch does not block the other warp.
+The [worked example](example/README.md) follows both ideas through a
+real branch, and the [annotated waveform](images/README.md#simt-waveform-branch-split-join-and-a-waiting-warp)
+shows the waiting warp's evidence.
+
 ![Warp2x4 logical floorplan: two fetch ports, two four-lane warps, one issue arbiter, and a shared scratchpad](images/warp2x4_tile.svg)
 
 See [how to read the figure](images/README.md) and the

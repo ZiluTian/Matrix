@@ -1,8 +1,21 @@
-# Modular RTL-to-GDS flow
+# RTL playground: run it, understand it, lay it out
 
-This repository runs simulation and physical design for independent RTL
-projects. Each project owns its RTL, testbench, constraints, and results;
-the shared tools select a project by name.
+[![RTL simulation checks](https://github.com/ZiluTian/design_conductor_reprod/actions/workflows/ci.yml/badge.svg)](https://github.com/ZiluTian/design_conductor_reprod/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+Plug your own RTL into a shared simulation-to-GDS flow, or follow a
+guided path from an eight-bit counter to a five-stage RISC-V CPU to a
+SIMT GPU tile. Every design is a self-contained profile with a runnable
+worked example, and every number in the documentation traces to a file,
+a log, or a command you can rerun. Simulation needs only Icarus
+Verilog; the physical-design flow adds the open-source ORFS toolchain.
+
+![VerCore standard cells placed on the ASAP7 7 nm platform](designs/vercore/pnr/images/final_placement.webp.png)
+
+*The reproduced [Design Conductor](https://arxiv.org/abs/2603.08716v1)
+CPU placed on ASAP7. The same flow takes any design profile in
+[`designs/`](designs/README.md) through synthesis, placement, clock
+tree, routing, and GDS export.*
 
 | Design | Start here |
 | --- | --- |
@@ -20,36 +33,63 @@ shows how to translate the test kernels to PTX and verify their lane outputs.
 
 If you know basic programming and binary numbers, start with simulation.
 Read one worked example, predict an output, and check it before looking
-at synthesis or layout.
+at synthesis or layout. Every row below runs with Icarus Verilog alone;
+only VerCore's C tests need the RISC-V toolchain, and its archived
+results let you read the whole story without installing anything.
 
-| Read in this order | Question to answer |
-| --- | --- |
-| [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? |
-| [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? |
-| [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? |
-| [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
-| [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? |
-| [RNG: another small clocked design](designs/rng/example/README.md) | How do three XORs turn a seed of `1` into `0x00042021`, and why does reseeding replay the sequence? |
+| Read in this order | Question to answer | What you need |
+| --- | --- | --- |
+| [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? | Icarus Verilog |
+| [2. VerCore: follow an instruction](designs/vercore/BEGINNERS_GUIDE.md) | How does a C load become a memory read and then a register write? | Icarus; RISC-V tools for the C tests |
+| [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? | Icarus Verilog |
+| [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? | Icarus Verilog |
+| [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? | Icarus Verilog |
+| [RNG: another small clocked design](designs/rng/example/README.md) | How do three XORs turn a seed of `1` into `0x00042021`, and why does reseeding replay the sequence? | Icarus Verilog |
 
 The counter is the smallest example of state changing on a clock edge.
 VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic
 and register logic for four threads that execute the same instruction
 together. Warp2x4 adds branch paths and a choice of which warp runs next.
 
+## What you will learn here
+
+| Concept | Where it is taught |
+| --- | --- |
+| Clock edges, reset, and registered state | [Counter example](designs/counter/example/README.md) |
+| Five-stage pipeline, hazards, forwarding, flushes | [VerCore beginner's guide](designs/vercore/BEGINNERS_GUIDE.md) |
+| Multiplier arithmetic: Booth recoding, carry-save trees | [VerCore guide §2](designs/vercore/BEGINNERS_GUIDE.md#how-the-multiplier-avoids-a-long-chain-of-additions) and [multiplier RTL](designs/vercore/rtl/riscv_zmmul_mul.v) |
+| Bare metal, ELF images, linker scripts | [VerCore worked example §1–2](designs/vercore/example/README.md) |
+| Simulation versus static timing: CPI, slack, Fmax | [VerCore results](designs/vercore/README.md#results-at-a-glance) and [report walkthrough](designs/vercore/pnr/REPORTS.md) |
+| RTL to GDS: synthesis, floorplan, CTS, routing, DRC | [VerCore P&R guide](designs/vercore/pnr/README.md) and the [counter smoke run](designs/counter/pnr/runs/smoke/README.md) |
+| SIMT: warps, lanes, and active masks | [Warp4 beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) |
+| Branch divergence, reconvergence, warp arbitration | [Warp2x4 README](designs/warp2x4/README.md) and [worked example](designs/warp2x4/example/README.md) |
+| Memory banks, conflicts, and coalescing | [BankedWarp README](designs/bankedwarp/README.md) and [worked example](designs/bankedwarp/example/README.md) |
+| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) |
+| Reading waveforms and layout reports as evidence | [Waveform guides](designs/warp4/images/README.md#simt-in-a-simulation-waveform), [layer views](designs/vercore/pnr/images/layers/README.md) |
+
 ## Run a design
 
-From the repository root in WSL, with
-[Icarus and ORFS configured](tools/README.md):
+Simulation needs only Icarus Verilog (`sudo apt install iverilog` on
+Ubuntu or WSL). From the repository root:
 
 ```bash
 bash tools/run_sim.sh counter build/counter.vvp
-bash tools/run_synth.sh --design counter
 ```
 
 The first command prints `counter: PASS (reset, hold, increment, wrap)`.
-The second runs synthesis, floorplanning, placement, clock-tree synthesis,
-routing, and finishing. It writes a GDS and reports in the ORFS workspace
-under the design's own name.
+Continuous integration reruns all four testbenches and the independent
+Python and GPGPU-Sim comparisons on every push.
+
+Physical design needs the [ORFS toolchain](tools/README.md) and the
+pinned environment in the [companion book](designs/vercore/COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
+
+```bash
+bash tools/run_synth.sh --design counter
+```
+
+It runs synthesis, floorplanning, placement, clock-tree synthesis,
+routing, and finishing. It writes a GDS and reports in the ORFS
+workspace under the design's own name.
 
 For the VerCore worked example and its archived inputs:
 
@@ -63,18 +103,25 @@ VerCore's software tools are needed only for its CPU tests.
 
 ## Plug in your own RTL
 
-Copy the [counter profile](designs/counter/) under `designs/<name>/`.
-Point `rtl.f` at your sources, set the hardware top and technology in
-`config.mk`, and supply your clock and I/O constraints. Add a testbench
-and set `sim.f` and `sim.top` if you want to use the shared Icarus runner.
-A GPU, accelerator, or other core uses the same two commands as the
-counter, with its own name and correctness checks. See the
-[full design profile guide](designs/README.md).
+Scaffold a new profile from the counter in one command:
+
+```bash
+bash tools/new_design.sh my_accel
+```
+
+It creates `designs/my_accel/` with placeholder RTL, a self-checking
+testbench, and the profile files, then proves the placeholder with the
+shared runner. Replace the hardware and testbench with your design, set
+the top module and technology in `config.mk`, and supply your clock and
+I/O constraints. A GPU, accelerator, or other core uses the same two
+commands as the counter, with its own name and correctness checks. See
+the [full design profile guide](designs/README.md).
 
 | Location | Contents |
 | --- | --- |
 | [`designs/`](designs/README.md) | Self-contained design profiles. [`default.profile`](designs/default.profile) selects the default physical-design project. |
-| [`tools/`](tools/README.md) | Shared simulation, ORFS, ASAP7 DRC, and artifact-inspection tools. |
+| [`tools/`](tools/README.md) | Shared simulation, ORFS, ASAP7 DRC, and artifact-inspection tools, plus the profile scaffold. |
+| [`.github/workflows/`](.github/workflows/ci.yml) | Continuous integration that reruns every self-checking testbench on push. |
 | `build/` | Ignored scratch space for shared tools; design-local builds also stay ignored. |
 
 ## Reference design: VerCore
@@ -88,5 +135,9 @@ Warp2x4 execution lanes.
 ![VerCore module-level area diagram](designs/vercore/images/floorplan_modules.png)
 
 See [how to read the figures](designs/vercore/images/README.md), the
-[beginner’s guide](designs/vercore/BEGINNERS_GUIDE.md), and the
-[timing-report walkthrough](designs/vercore/pnr/REPORTS.md).
+beginner's guide, and the [timing-report walkthrough](designs/vercore/pnr/REPORTS.md).
+
+## License
+
+Apache-2.0, see [LICENSE](LICENSE). The vendored CoreMark sources under
+`designs/vercore/sw/coremark/` are the EEMBC benchmark, also Apache-2.0.
