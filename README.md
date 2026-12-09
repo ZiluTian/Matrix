@@ -8,6 +8,7 @@ the shared tools select a project by name.
 | --- | --- |
 | [VerCore](designs/vercore/README.md) | Five-stage RV32I + Zmmul CPU and reproduction of the [Design Conductor paper](https://arxiv.org/abs/2603.08716v1). Start with the [C-to-pipeline worked example](designs/vercore/example/README.md), Spike and CoreMark tests, and [archived v1/v2 reports](designs/vercore/pnr/runs/README.md). |
 | [Counter](designs/counter/README.md) | Eight-bit example with [simulation results](designs/counter/results/README.md) and an [archived ASAP7 run through GDS](designs/counter/pnr/runs/smoke/README.md). Start here to learn the profile format. |
+| [RNG](designs/rng/README.md) | Seedable 32-bit xorshift pseudorandom generator with a [worked seed-to-output example](designs/rng/example/README.md). |
 | [Warp4](designs/warp4/README.md) | Four-lane SIMT tile using VerCore's integer ALU and register-file RTL. See the [logical floorplan and beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) and the [worked vector-add kernel](designs/warp4/example/README.md). |
 | [Warp2x4](designs/warp2x4/README.md) | Two four-lane warps with divergent RISC-V branches, explicit reconvergence, and round-robin issue. |
 | [BankedWarp](designs/bankedwarp/README.md) | Two four-lane warps with line coalescing, four shared-memory banks, and simultaneous load and store batches. |
@@ -28,6 +29,7 @@ at synthesis or layout.
 | [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? |
 | [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? |
 | [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? |
+| [RNG: another small clocked design](designs/rng/example/README.md) | How do three XORs turn a seed of `1` into `0x00042021`, and why does reseeding replay the sequence? |
 
 The counter is the smallest example of state changing on a clock edge.
 VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic

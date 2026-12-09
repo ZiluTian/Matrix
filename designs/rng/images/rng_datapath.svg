@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 305" role="img" aria-labelledby="title desc">
+  <title id="title">Xorshift32 logical datapath</title>
+  <desc id="desc">The current 32-bit state feeds three shift-and-XOR blocks. A selector chooses the transformed word, a normalized seed, the reset value one, or the current state. The register captures the selected value on a rising clock edge.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="844" height="289" rx="16" fill="#f8fafc" stroke="#94a3b8"/>
+  <g fill="#dbeafe" stroke="#2563eb">
+    <rect x="72" y="82" width="142" height="46" rx="8"/>
+    <rect x="243" y="82" width="142" height="46" rx="8"/>
+    <rect x="414" y="82" width="142" height="46" rx="8"/>
+  </g>
+  <rect x="610" y="76" width="198" height="58" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <rect x="610" y="175" width="198" height="52" rx="8" fill="#d1fae5" stroke="#047857"/>
+  <g fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M214 105 H237"/>
+    <path d="M385 105 H408"/>
+    <path d="M556 105 H604"/>
+    <path d="M709 58 V70"/>
+    <path d="M709 134 V169"/>
+    <path d="M610 201 H42 V105 H66"/>
+    <path d="M709 227 V251"/>
+  </g>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#0f172a">
+    <text x="335" y="41" font-size="20" font-weight="700">Xorshift32 logical datapath</text>
+    <text x="709" y="50" font-size="13">reset · seed load · enable</text>
+    <g font-family="monospace" font-size="16">
+      <text x="143" y="111">x XOR (x &lt;&lt; 13)</text>
+      <text x="314" y="111">x XOR (x &gt;&gt; 17)</text>
+      <text x="485" y="111">x XOR (x &lt;&lt; 5)</text>
+    </g>
+    <text x="709" y="99" font-size="15" font-weight="700">Select next state</text>
+    <text x="709" y="120" font-size="12">1 · seed (or 1) · next · hold</text>
+    <text x="709" y="197" font-size="15" font-weight="700">32-bit state register</text>
+    <text x="709" y="217" font-size="12">captures on the rising edge</text>
+    <text x="320" y="189" font-size="13">current word feeds back to the shift logic</text>
+    <text x="709" y="270" font-family="monospace" font-size="15">random_word</text>
+  </g>
+</svg>

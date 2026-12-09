@@ -1,0 +1,15 @@
+reset priority     00000001
+default step 1     00042021
+default step 2     04080601
+hold               04080601
+resume             9dcca8c5
+load seed          12345678
+seeded step 1      87985aa5
+seeded step 2      155b24a3
+reload while held  12345678
+replay step 1      87985aa5
+replay step 2      155b24a3
+zero seed          00000001
+after zero seed    00042021
+rng: PASS (reset, known sequence, hold, reseed, zero seed)
+designs/rng/tb/rng_tb.v:63: $finish called at 130000 (1ps)
