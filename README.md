@@ -1,186 +1,112 @@
-# Matrix: RTL playground
+# Matrix Lab
 
 [![RTL simulation checks](https://github.com/ZiluTian/Matrix/actions/workflows/ci.yml/badge.svg)](https://github.com/ZiluTian/Matrix/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Plug your own RTL into a shared simulation-to-GDS flow, or follow a
-guided path from an eight-bit counter to a five-stage RISC-V CPU, a
-SIMT GPU tile, and a tensor tile running Pico-LLM.
-Every design is a self-contained entry-point profile with a runnable
-worked example, and every number in the documentation traces to a file,
-a log, or a command you can rerun. You can also keep the DUT and supply
-your own testbench with `run_sim.sh --sim-f`. Standalone RTL tests need
-Icarus Verilog; the physical-design flow adds the open-source ORFS
-toolchain.
+Start with a matrix multiply you can check by hand. Run it on a **4 × 4
+tensor tile** in RTL simulation, count the clock cycles, then reuse the
+same tile to run **Pico-LLM**, a tiny trained Transformer. Matrix uses that
+same workflow to test designs ranging from a counter to GPU warps and a
+RISC-V CPU: give the hardware an input, predict the result, and check
+what it actually does.
 
-![VerCore measured placement colored by pipeline logic group](designs/vercore/images/physical_floorplan.png)
+[Try the matrix lab](#1-run-a-matrix-multiply) ·
+[Run Pico-LLM](#2-run-pico-llm) ·
+[Try other RTL designs](#3-try-other-rtl-designs)
 
-*The reproduced [Design Conductor](https://arxiv.org/abs/2603.08716v1)
-CPU placed on ASAP7. The floorplan uses real placed cell coordinates and
-labels measured logic-group areas; the same flow takes any design profile in
-[`designs/`](designs/README.md) through synthesis, placement, clock tree,
-routing, and GDS export.*
+![Logical view of the 4 × 4 tensor tile: A moves right, B moves down, and each cell accumulates one dot product](designs/tpu/images/tpu_array.svg)
 
-| Design | Start here |
-| --- | --- |
-| [VerCore](designs/vercore/README.md) | Five-stage RV32I + Zmmul CPU and reproduction of the [Design Conductor paper](https://arxiv.org/abs/2603.08716v1). Start with the [C-to-pipeline worked example](designs/vercore/example/README.md), Spike and CoreMark tests, and [archived v1/v2 reports](designs/vercore/pnr/runs/README.md). |
-| [Counter](designs/counter/README.md) | Eight-bit example with [simulation results](designs/counter/results/README.md) and an [archived ASAP7 run through GDS](designs/counter/pnr/runs/smoke/README.md). Start here to learn the profile format. |
-| [RNG](designs/rng/README.md) | Seedable 32-bit xorshift pseudorandom generator with a [worked seed-to-output example](designs/rng/example/README.md). |
-| [Warp4](designs/warp4/README.md) | Four-lane SIMT tile using VerCore's integer ALU and register-file RTL. See the [logical floorplan and beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) and the [worked vector-add kernel](designs/warp4/example/README.md). |
-| [Warp2x4](designs/warp2x4/README.md) | Two four-lane warps with divergent RISC-V branches, explicit reconvergence, and round-robin issue. |
-| [BankedWarp](designs/bankedwarp/README.md) | Two four-lane warps with line coalescing, four shared-memory banks, and simultaneous load and store batches. |
-| [TPU](designs/tpu/README.md) | Signed INT8 systolic matrix tile with a [Pico-LLM worked example](designs/tpu/example/README.md) running a trained toy Transformer. |
+## 1. Run a matrix multiply
 
-Compare the three GPU profiles in the [warp tile guide](designs/GPU_GUIDE.md).
-The [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md) shows the PTX reference
-path used for Warp4 and Warp2x4. For the TPU, the
-[matrix profiling lab](designs/tpu/example/MATMUL_LAB.md) accepts your own
-matrix and measures its launches in RTL.
-
-See the [open-source hardware review](docs/OPEN_SOURCE_HARDWARE_REVIEW.md)
-for the projects that informed these labs and what to build next.
-
-## A first pass through the designs
-
-If you know basic programming and binary numbers, start with simulation.
-The [beginner's guide](BEGINNERS_GUIDE.md) teaches the shared ideas —
-RTL, simulation, CUDA-to-PTX compilation, and the physical-design flow —
-using the smallest designs as examples. Read one worked example, predict
-an output, and check it before looking at synthesis or layout. The
-standalone RTL tests use Icarus Verilog; VerCore's C tests and the TPU's
-Pico-LLM use the additional tools listed below.
-
-| Read in this order | Question to answer | What you need |
-| --- | --- | --- |
-| [1. Counter: follow a clock edge](designs/counter/example/README.md) | Why does an eight-bit value become zero on the 256th enabled tick? | Icarus Verilog |
-| [2. VerCore: follow an instruction](designs/vercore/VERCORE_REPRODUCTION.md) | How does a C load become a memory read and then a register write? | Icarus; RISC-V tools for the C tests |
-| [3. Warp4: follow four lanes](designs/warp4/example/README.md) | How can one `add` produce four different results, and what changes when a lane is masked off? | Icarus Verilog |
-| [4. Warp2x4: follow a split and join](designs/warp2x4/example/README.md) | Why do lanes in the same warp take different paths, and which warp can run while the other waits? | Icarus Verilog |
-| [5. BankedWarp: follow four memory addresses](designs/bankedwarp/example/README.md) | Which addresses let four lanes access memory together, and which require separate batches? | Icarus Verilog |
-| [RNG: another small clocked design](designs/rng/example/README.md) | How do three XORs turn a seed of `1` into `0x00042021`, and why does reseeding replay the sequence? | Icarus Verilog |
-| [6. TPU: run Pico-LLM](designs/tpu/example/README.md) | How do the same matrix cells help predict `purr` or `bark` for sentence forms the model did not train on? | Icarus Verilog and Python 3 |
-
-The counter is the smallest example of state changing on a clock edge.
-VerCore introduces a CPU pipeline. Warp4 reuses VerCore's arithmetic
-and register logic for four threads that execute the same instruction
-together. Warp2x4 adds branch paths and a choice of which warp runs next.
-
-## What you will learn here
-
-| Concept | Where it is taught |
-| --- | --- |
-| Clock edges, reset, and registered state | [Counter example](designs/counter/example/README.md) and [beginner's guide §2](BEGINNERS_GUIDE.md#2-read-rtl-as-state-and-logic) |
-| Five-stage pipeline, hazards, forwarding, flushes | [VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md) |
-| Multiplier arithmetic: Booth recoding, carry-save trees | [VerCore reproduction guide §2.3](designs/vercore/VERCORE_REPRODUCTION.md#23-the-multiplier) and [multiplier RTL](designs/vercore/rtl/riscv_zmmul_mul.v) |
-| Bare metal, ELF images, linker scripts | [VerCore worked example §1–2](designs/vercore/example/README.md) |
-| Simulation versus static timing: CPI, slack, Fmax | [VerCore results](designs/vercore/README.md#results-at-a-glance) and [report walkthrough](designs/vercore/pnr/REPORTS.md) |
-| RTL to GDS: synthesis, floorplan, CTS, routing, DRC | [Beginner's guide §5](BEGINNERS_GUIDE.md#5-turn-rtl-into-a-layout), [VerCore P&R guide](designs/vercore/pnr/README.md), and the [counter smoke run](designs/counter/pnr/runs/smoke/README.md) |
-| SIMT: warps, lanes, and active masks | [Warp4 beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) |
-| Branch divergence, reconvergence, warp arbitration | [Warp2x4 README](designs/warp2x4/README.md) and [worked example](designs/warp2x4/example/README.md) |
-| Memory banks, conflicts, and coalescing | [BankedWarp README](designs/bankedwarp/README.md) and [worked example](designs/bankedwarp/example/README.md) |
-| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md) and the CUDA-to-PTX sections of the [Warp4](designs/warp4/example/README.md#follow-the-kernel-from-cuda-to-ptx), [Warp2x4](designs/warp2x4/example/README.md#follow-the-kernel-from-cuda-to-ptx), and [BankedWarp](designs/bankedwarp/example/README.md#follow-the-kernel-from-cuda-to-ptx) examples |
-| Reading waveforms and layout reports as evidence | [Waveform guides](designs/warp4/images/README.md#simt-in-a-simulation-waveform), [layer views](designs/vercore/pnr/images/layers/README.md) |
-
-## Run a design
-
-Simulation needs only Icarus Verilog (`sudo apt install iverilog` on
-Ubuntu or WSL). From the repository root:
+Use a Bash shell on Linux or WSL with Python 3 and Icarus Verilog
+(`sudo apt install python3 iverilog` on Ubuntu).
 
 ```bash
-git lfs install && git lfs pull   # images and archived layouts are LFS
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/ZiluTian/Matrix.git
+cd Matrix
+bash tools/run_sim.sh tpu build/tpu.vvp
+python3 designs/tpu/example/run_matmul.py designs/tpu/example/edge_tiles.json \
+  --vvp build/tpu.vvp --profile build/matmul.csv
+```
+
+The testbench prints `tpu: PASS`. The matrix runner then multiplies
+a [5 × 3 input by a 3 × 5 input](designs/tpu/example/edge_tiles.json)
+across four hardware launches and checks every output against a CPU
+reference. The first output row is `[-24, -28, 14, -13, 378]`.
+`build/matmul.csv` shows **9 busy cycles per launch**: three accepted
+input beats and six cycles for the operands to finish moving through
+the array.
+
+In the [matrix profiling lab](designs/tpu/example/MATMUL_LAB.md), bring
+your own signed 8-bit matrices or insert two idle cycles per tile.
+Predict which numbers change: the matrix result stays the same, while
+each launch takes 11 busy cycles.
+
+## 2. Run Pico-LLM
+
+Reuse the compiled `build/tpu.vvp` from the first experiment:
+
+```bash
+python3 designs/tpu/example/run_pico_llm.py --vvp build/tpu.vvp \
+  --prompt 'At night, a little cat can'
+```
+
+```text
+Pico-LLM: PASS (135 RTL tiles; INT32 products and final logits match CPU)
+prompt: At night, a little cat can
+generated: purr . <eos>
+```
+
+Python handles tokenization, quantization, and the rest of the model;
+the simulated tensor tile computes the matrix products. The
+[Pico-LLM walkthrough](designs/tpu/example/README.md) traces a dot
+product from the model to the hardware and explains how the next token
+is picked. The bundled checkpoint was trained on 72 synthetic
+sentences, so the demo uses a small vocabulary of familiar words.
+
+## 3. Try other RTL designs
+
+The same runner selects a design by name. Try changing `counter` to
+`warp4`, `warp2x4`, or `bankedwarp` in both arguments:
+
+```bash
 bash tools/run_sim.sh counter build/counter.vvp
 ```
 
-The runner prints `counter: PASS (reset, hold, increment, wrap)`.
-Continuous integration discovers every profile with a standalone
-testbench, simulates it, runs a VerCore smoke program, and reruns the independent
-Python and GPGPU-Sim comparisons on every push. See the
-[verification status table](designs/STATUS.md) for what each profile has
-actually been through.
-
-Physical design needs the [ORFS toolchain](tools/README.md) and the
-pinned environment in the [companion book](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools):
-
-```bash
-bash tools/run_synth.sh --design counter
-```
-
-A `Dockerfile` and [devcontainer](.devcontainer/devcontainer.json) carry the
-same pinned, non-root environment if you would rather not install the tools
-on the host:
-
-```bash
-docker build --build-arg FLOW_UID="$(id -u)" -t rtl-playground .
-docker run --rm -it -v "$PWD:/work" rtl-playground
-```
-
-The [`Makefile`](Makefile) wraps the common commands: `make sim`,
-`make synth`, `make floorplan`, `make check`, and `make sim-all`. Run
-`make help` for the full list.
-
-It runs synthesis, floorplanning, placement, clock-tree synthesis,
-routing, and finishing. It writes a GDS and reports in the ORFS
-workspace under the design's own name.
-
-For the VerCore worked example and its archived inputs:
-
-```bash
-git lfs pull
-bash designs/vercore/tools/run_test.sh hello
-```
-
-Expect `RESULT: PASS`, 29 cycles, and zero register-write mismatches.
-VerCore's software tools are needed only for its CPU tests.
-
-## Plug in your own RTL
-
-Scaffold a new profile from the counter in one command:
-
-```bash
-bash tools/new_design.sh my_accel
-```
-
-It creates `designs/my_accel/` with placeholder RTL, a self-checking
-testbench, and the profile files, then proves the placeholder with the
-shared runner. Replace the hardware and testbench with your design, set
-the top module and technology in `config.mk`, and supply your clock and
-I/O constraints. A GPU, accelerator, or other core uses the same two
-commands as the counter, with its own name and correctness checks. See
-the [full design profile guide](designs/README.md).
-
-To try a new testbench against an existing design without editing its
-profile, override only the testbench side:
-
-```bash
-bash tools/run_sim.sh warp4 build/warp4-mine.vvp \
-  --sim-f tests/warp4_add.f --top warp4_add_tb --seed 7 --timeout 60
-```
-
-`--rtl`, `--sim-f`, `--top`, `--define`, `--seed`, and `--timeout` are
-documented in the [profile guide](designs/README.md#reuse-a-design-with-your-own-testbench).
-
-| Location | Contents |
+| Design | What to test |
 | --- | --- |
-| [`designs/`](designs/README.md) | Self-contained entry-point profiles. [`default.profile`](designs/default.profile) selects the default physical-design project. |
-| [`designs/STATUS.md`](designs/STATUS.md) | What each profile has actually been through: simulation, synthesis, place/route, DRC, STA, LVS. |
-| [`tools/`](tools/README.md) | Shared simulation, ORFS, ASAP7 DRC, and artifact-inspection tools, plus the profile scaffold. |
-| [`Makefile`](Makefile) | Thin convenience targets over the shared runners. |
-| [`Dockerfile`](Dockerfile), [`.devcontainer/`](.devcontainer/devcontainer.json) | Pinned, non-root toolchain for hosts without WSL or a manual install. |
-| [`.github/workflows/`](.github/workflows/ci.yml) | Continuous integration that discovers and simulates every standalone profile. |
-| `build/` | Ignored scratch space for shared tools; design-local builds also stay ignored. |
+| [Counter](designs/counter/example/README.md) | Predict the clock edge when an 8-bit count wraps to zero. |
+| [Warp4](designs/warp4/example/README.md) | Run a vector add and check which lanes write when one is masked off. |
+| [Warp2x4](designs/warp2x4/example/README.md) | Stall one warp's instruction fetch and watch the other finish. |
+| [BankedWarp](designs/bankedwarp/example/README.md) | Predict why four addresses require two memory batches. |
+| [VerCore](designs/vercore/example/README.md) | Follow a small C program into a five-stage RISC-V pipeline. The full example uses GCC and Spike. |
+| [RNG](designs/rng/example/README.md) | Replay a known pseudorandom sequence from a fixed seed. |
 
-## Reference design: VerCore
+The [warp tile guide](designs/GPU_GUIDE.md) compares the three GPU
+designs side by side. Use [the profile guide](designs/README.md#reuse-a-design-with-your-own-testbench)
+to supply your own testbench, or run `bash tools/new_design.sh my_accel`
+to start a profile for your own RTL.
 
-VerCore is the [default physical-design profile](designs/default.profile).
-Its integer ALU and register-file RTL are also reused in the Warp4 and
-Warp2x4 execution lanes.
+## From RTL to layout
 
-![Five-stage VerCore pipeline and testbench memory](designs/vercore/images/vercore_pipeline.png)
+The [physical-design archive for the tensor tile](designs/tpu/pnr/README.md)
+shows how the same RTL maps to placed standard cells and routed metal
+on ASAP7. The measured floorplan labels the logic groups whose names
+survived synthesis.
 
-![VerCore module-level area diagram](designs/vercore/images/floorplan_modules.png)
+![Measured post-route placement of the tensor tile, with named cell groups and measured areas](designs/tpu/images/physical_floorplan.png)
 
-See [how to read the figures](designs/vercore/images/README.md), the
-beginner's guide, and the [timing-report walkthrough](designs/vercore/pnr/REPORTS.md).
+Use `git lfs pull` if you skipped downloading the archived physical
+artifacts. For your own run, see [toolchain setup](tools/README.md#install-or-check-the-toolchain).
+The [verification status table](designs/STATUS.md) shows which checks
+and physical results are available for each design.
+
+## Further reading
+
+- [Beginner’s guide](BEGINNERS_GUIDE.md) — follow signals from RTL to layout.
+- [Shared tools](tools/README.md) — simulation, profiling, visualization, and verification.
+- [Companion book](COMPANION_BOOK.md) — toolchain and physical-design flow.
+- [Open-source hardware review](docs/OPEN_SOURCE_HARDWARE_REVIEW.md) — the projects that informed the labs.
 
 ## License
 
