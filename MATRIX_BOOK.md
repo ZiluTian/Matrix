@@ -227,11 +227,20 @@ microarchitecture:
 | 0 | 1 | `count + 8'd1` | increment; wraps 255 → 0 |
 | 0 | 0 | `count` | hold |
 
-Reset is **synchronous** — sampled on the rising clock edge, not an
-asynchronous pin — which is why synthesis maps the state to plain `DFFHQx4`
-flops with the reset folded into the next-state logic. (A flip-flop is the
-one-bit memory cell that holds `count`; "plain" here means it has no
-asynchronous reset pin.)
+Reset is **synchronous**: it takes effect on a rising clock edge. The
+next-state logic selects zero when `reset` is high, and the flip-flops
+capture that zero on the edge.
+
+The [synthesis report](designs/counter/pnr/runs/smoke/synth_stat.txt)
+calls each storage cell `DFFHQx4_ASAP7_75t_R`, shortened here to
+`DFFHQx4`. It is a **one-bit D flip-flop**: on the rising edge of `CLK`,
+it samples its data input `D` and updates its output `Q`. Between
+rising edges, `Q` holds the stored bit. The `x4` suffix identifies the
+cell's output-drive variant, which affects how it drives the connected
+logic; it still stores just one bit. The cell has no reset or enable
+pin. The logic in front of `D` implements the table above, including hold
+by feeding the current value back. Eight cells store the eight bits
+of `count`.
 
 ![Counter datapath: count feeds an incrementer and next-value selection logic, then is stored in an eight-bit register](designs/counter/images/counter_datapath.svg)
 
