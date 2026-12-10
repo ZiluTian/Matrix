@@ -3,7 +3,7 @@
 This page documents how [`tpu_tile`](rtl/tpu_tile.v) is built: the
 4×4 output-stationary array, the input skew lines that make the
 systolic timing work, the beat/drain control, and the resources. The
-[user overview](../README.md) explains what a matrix-multiply unit is
+[user overview](README.md) explains what a matrix-multiply unit is
 for; the [matmul lab](example/MATMUL_LAB.md) runs one end to end.
 
 ## Module hierarchy
@@ -145,7 +145,7 @@ from beat `k = 0`:
 
 ## Related pages
 
-- [Design overview](../README.md) — what the tile computes.
+- [Design overview](README.md) — what the tile computes.
 - [RTL guide](rtl/README.md) — module contracts.
 - [Matmul lab](example/MATMUL_LAB.md) — the runnable end-to-end case.
 - [Results](results/README.md) — recorded simulation and profiling output.

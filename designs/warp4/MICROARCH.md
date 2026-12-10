@@ -3,7 +3,7 @@
 This page documents how [`gpu_warp_tile`](rtl/gpu_warp_tile.v) is built:
 its module hierarchy, control FSM, lane datapath, memory and host
 protocols, and what the archived synthesis run mapped it to. The
-[user-facing overview](../README.md) explains what SIMT means; the
+[user-facing overview](README.md) explains what SIMT means; the
 [worked example](example/README.md) traces a runnable kernel; this page
 is the reference for *how the hardware is arranged*. All signal names
 below are the actual names in [`rtl/warp_core.v`](rtl/warp_core.v) and
@@ -174,7 +174,7 @@ write counts in the
 
 ## Related pages
 
-- [Design overview](../README.md) — what the tile is for.
+- [Design overview](README.md) — what the tile is for.
 - [RTL and interface guide](rtl/README.md) — instruction encodings and ports.
 - [Worked example](example/README.md) — the runnable kernel, end to end.
 - [Warp2x4 microarchitecture](../warp2x4/MICROARCH.md) — the same core,

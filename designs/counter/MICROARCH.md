@@ -3,7 +3,7 @@
 The whole design is [13 lines of Verilog](rtl/demo_counter.v); this
 page collects its microarchitecture facts in one place so every design
 in the repository has the same documentation set. The
-[design overview](../README.md) and the [worked example](example/README.md)
+[design overview](README.md) and the [worked example](example/README.md)
 carry the narrative; here is the structure.
 
 ## Module hierarchy
@@ -70,7 +70,7 @@ all 258 checks, reset through wrap.
 
 ## Related pages
 
-- [Design overview](../README.md) — narrative and figures.
+- [Design overview](README.md) — narrative and figures.
 - [Worked example](example/README.md) — edge-by-edge table and the
   gate-level equivalence lab.
 - [Physical-design archive](pnr/runs/smoke/README.md) — the routed

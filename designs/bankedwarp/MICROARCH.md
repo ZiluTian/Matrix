@@ -4,8 +4,9 @@ This page documents how [`banked_warp_tile`](rtl/banked_warp_tile.v)
 extends [Warp2x4](../warp2x4/MICROARCH.md) with parallel memory: three
 grant arbiters, the coalescer, the four-bank scratchpad, and the host
 port fix that closed the v1 timing violations. The
-[user overview](../README.md) explains banks and conflicts; the
-[worked example](example/README.md) follows one split-line load.
+[user overview](README.md#a-first-tour-why-one-port-is-not-enough)
+explains banks and conflicts; the [worked example](example/README.md)
+follows one split-line load.
 
 ## Module hierarchy
 
@@ -75,7 +76,7 @@ A load's `served_o` clears those lanes from the core's
 `pending_lanes_q` (`remaining_lanes = pending & ~served`); the
 instruction stays in `EXECUTE` until all active lanes are served.
 Lanes left on other rows are served by a later grant — that is the
-**replay** the [overview](../README.md) describes. In the archived
+**replay** the [overview](README.md) describes. In the archived
 trace the split-line load `12, 16, 20, 24` produces bank masks
 `0b1000` (bank 3, row 0) then `0b0111` (banks 0–2, row 1), exactly the
 two batches the [worked example](example/README.md) predicts.
