@@ -3,6 +3,93 @@
 This table is the single place to answer "how far has each profile actually
 been taken?" It records the CI simulation paths and archived physical evidence.
 
+## How to read this table
+
+Every column is a stage of the physical-design flow; every cell is the
+check that decides whether that stage's output may be trusted. The words
+below are used in the table and the bullets that follow, so they are
+defined here first. The Matrix Book's [Background
+section](../MATRIX_BOOK.md#background-what-every-rung-assumes) tells the
+full story; this is the ledger's quick reference.
+
+**The flow — what the stage columns mean**
+
+- **Simulation** (the first column) runs the design's testbench — code that
+  drives the hardware and checks its outputs — under CI, the software that
+  re-runs every check on each push. "yes" means the testbench passed;
+  VerCore's "fixture smoke in CI" means a small precompiled program (a
+  *fixture*) runs there as a quick *smoke test*. The physical-design stages
+  below happen only after this gate.
+- **Synthesis** turns the RTL (the "what it does on each clock edge"
+  description) into a *netlist*: the library's actual logic cells and the
+  wires between them.
+- **Place** decides where every cell physically sits on the die.
+- **CTS** (clock-tree synthesis) builds the buffer network that carries
+  the clock to every register, so it arrives at (nearly) the same moment.
+- **Route** connects the placed cells with real metal wires.
+- **GDS** is the finished layout geometry — the file a foundry would turn
+  into masks. **DEF** holds the placed-and-routed geometry; **SPEF** holds
+  the *extracted parasitics* (wire resistance and capacitance).
+  *Extraction* is the step that measures those wire numbers from the
+  routed layout.
+
+**The checks — what the evidence columns prove**
+
+- **DRC** (design rule check) verifies the layout obeys the process's
+  geometry rules (no overlaps, minimum spacing, …). "router 0" = the
+  detailed router found zero violations; "flat KLayout markers" = a
+  separate geometry check on the streamed GDS, run with KLayout, the
+  layout viewer. One flagged marker = one rule flagging one location.
+- **LVS** (layout versus schematic) verifies the drawn layout actually
+  matches the circuit. It has not been run for any profile here.
+- **Extracted STA** (static timing analysis) computes delays along timing
+  paths from the library's timing models and the constraints, without
+  running the design. "Extracted" = it uses the routed, parasitic-
+  extracted layout, so it is the first *real* timing verdict.
+
+**Timing words in the cells**
+
+- **Setup / hold**: the two timing checks. Setup asks whether data arrives
+  *early enough* before a register's clock edge; hold asks whether the old
+  data *stays* long enough after it. "0 setup/hold" = zero violations.
+- **Slack** is a path's timing margin — how much later it could be and
+  still meet the clock. Negative = missed. **WNS** (worst negative slack)
+  is the worst single path; **TNS** (total negative slack) sums all
+  negative slacks.
+- **Min period** is the shortest clock period the design meets; its
+  reciprocal is the **MHz estimate** (Fmax). "@ 1,000 ps" = a 1,000 ps
+  (1 GHz) clock target.
+- **Slew** is how fast a signal rises or falls; a **slew violation** is a
+  transition too slow (a signal-quality issue). **DRV** (design rule
+  violation) is any flagged timing/electrical rule (max slew, max
+  capacitance, max fanout — how many gates one signal drives, …).
+  **Skew** is the difference in clock arrival time between two registers.
+
+**Power and IR**
+
+- **Vectorless power** is OpenROAD's `report_power` estimate that assumes
+  a typical switching activity without replaying a real simulation trace
+  ("vectorless" = no input vectors). It is an estimate, not a measurement.
+- **Dynamic power** is spent charging and discharging capacitance as
+  signals switch (activity-dependent); **static (leakage) power** is spent
+  even when idle.
+- **IR drop** is voltage lost as current ("I") flows through the power
+  grid's resistance ("R"), sagging a supply rail below its nominal value.
+  **Static IR** here = the worst steady-state (DC) rail drop, as a
+  percentage of the 0.77 V nominal supply.
+
+**Other words**
+
+- **Utilization** = cell area ÷ available core area. **Sign-off** = the
+  complete, foundry-qualified checks that certify a design for
+  manufacture; nothing in this table is sign-off ready. **Antenna** and
+  **EM** (electromigration) are fabrication charge-collection and wire-wear
+  effects the router only partially checks.
+- (VerCore only) **GCC** = the cross-compiler for RISC-V (an open CPU
+  instruction set), **Spike** = the reference ISA (instruction set
+  architecture) simulator, an **ELF image** = a compiled program, and the
+  **MD5 K-table** = a known-answer test table for the multiply extension.
+
 Legend: **yes** = archived result in the repository; **text archive** =
 the run is archived as text reports, but its large binaries (GDS, DEF,
 SPEF) are not committed here and are regenerated by the flow command;
@@ -28,11 +115,17 @@ SPEF) are not committed here and are regenerated by the flow command;
   timing; the Extracted STA column is the timing evidence.
 - **LVS** has not been run for any profile. The layouts are DRC-checked to
   different degrees, but none is LVS-clean or sign-off ready.
-- **Power / IR** is recorded for every profile. Power is OpenROAD's
-  vectorless estimate (`report_power` in the finish report), not
-  activity-based dynamic power. Static IR is the worst power-grid rail
-  drop as a percentage of the 0.77 V supply, archived for every profile
-  except Counter, whose run predates the power-grid archive.
+- **Power / IR** is recorded for every profile, as an estimate. The Power
+  figure is OpenROAD's `report_power` *vectorless* estimate: it assumes a
+  typical switching activity and blends **dynamic power** (spent charging
+  and discharging capacitance as signals switch) with **static leakage**,
+  without replaying a real simulation trace. Treat it as an
+  order-of-magnitude comparison between designs, not a measured
+  consumption. The IR figure is *static IR*: the worst DC drop across the
+  power grid's rails, as a percentage of the 0.77 V nominal supply — how
+  far the supply sags under load. It is archived for every profile except
+  Counter, whose run predates the power-grid archive. Neither number is
+  sign-off grade; the definitions above say why.
 - **Antenna**: VerCore's archive records zero router antenna violations.
   That result does not establish foundry antenna, EM, or IR sign-off.
 - **Flow logs**: every profile except Counter has its full OpenROAD flow
