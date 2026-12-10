@@ -54,9 +54,9 @@ path and restores the mask is in [`warp_core.v`](../../warp4/rtl/warp_core.v).
 
 The RTL's explicit save-and-restore has a CUDA counterpart: a
 divergent `if` in a kernel. The
-[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md)
+[GPGPU-Sim tutorial](../../../tools/benchmarks/gpgpu_sim/TUTORIAL.md)
 translates this exact ROM into PTX (via
-[`translate.py`](../../../tools/gpgpu_sim/translate.py)) and runs it on
+[`translate.py`](../../../tools/benchmarks/gpgpu_sim/translate.py)) and runs it on
 a GPU simulator. The generated branch body for warp 0 — one label per
 PC, `beq_0_r<N>` is register `x<N>`:
 
@@ -145,7 +145,7 @@ read the same run as disassembly and cycle accounting. One command
 simulates with a waveform trace and profiles it:
 
 ```bash
-bash tools/run_profile.sh warp2x4
+bash tools/benchmarks/run_profile.sh warp2x4
 ```
 
 The profiler disassembles the ROM rows the testbench printed and

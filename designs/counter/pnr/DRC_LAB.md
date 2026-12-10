@@ -9,7 +9,7 @@ classify the top rule instead of treating the count as a pass/fail bit.
 ## 1. Summarize the archive
 
 ```bash
-python3 tools/drc_summary.py designs/counter/pnr/runs/smoke/6_drc.lyrdb --top 10
+python3 tools/verification/drc_summary.py designs/counter/pnr/runs/smoke/6_drc.lyrdb --top 10
 ```
 
 Archived result:
@@ -67,8 +67,8 @@ not one.
 ## 5. Reproduce
 
 ```bash
-bash tools/run_gds_drc.sh designs/counter/pnr/runs/smoke/6_final.gds build/counter-drc
-python3 tools/drc_summary.py build/counter-drc/6_drc.lyrdb --top 10
+bash tools/verification/run_gds_drc.sh designs/counter/pnr/runs/smoke/6_final.gds build/counter-drc
+python3 tools/verification/drc_summary.py build/counter-drc/6_drc.lyrdb --top 10
 ```
 
 Use the same KLayout version as the archive (0.28.16) when comparing

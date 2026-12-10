@@ -7,11 +7,11 @@
 # It does not replace gate-level simulation with the ASAP7 library; it does
 # answer "did synthesis change the logic?" without needing the PDK.
 #
-# Usage: bash tools/check_equiv.sh [counter]
+# Usage: bash tools/verification/check_equiv.sh [counter]
 # Requires: Yosys (YOSYS_EXE overrides discovery).
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 DESIGN="${1:-counter}"
 PROFILE="designs/$DESIGN"
@@ -39,7 +39,7 @@ if [[ -z "$YOSYS" ]]; then
     done
 fi
 if [[ -z "$YOSYS" || ! -x "$YOSYS" ]]; then
-    echo "ERROR: Yosys not found; set YOSYS_EXE or run tools/bootstrap.sh --check" >&2
+    echo "ERROR: Yosys not found; set YOSYS_EXE or run tools/install/bootstrap.sh --check" >&2
     exit 1
 fi
 

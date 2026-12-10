@@ -50,13 +50,13 @@ floorplan:
 > mkdir -p build
 > PLACEMENT_ODB="$(FLOW)/flow/results/$(PLATFORM)/$(ORFS_NICKNAME)/$(FLOW_VARIANT)/$(PLACE_STAGE).odb" \
 >   PLACEMENT_TSV="build/$(DESIGN)-placed-boxes.tsv" \
->   $${OPENROAD_EXE:-openroad} -no_init -exit tools/placement_geometry.tcl
-> python3 tools/plot_placement_blocks.py $(DESIGN) $(STAGE_LABEL) \
+>   $${OPENROAD_EXE:-openroad} -no_init -exit tools/visualization/placement_geometry.tcl
+> python3 tools/visualization/plot_placement_blocks.py $(DESIGN) $(STAGE_LABEL) \
 >   "build/$(DESIGN)-placed-boxes.tsv" "build/$(DESIGN)-physical-floorplan.png" \
 >   --platform "$(PLATFORM)" --csv "build/$(DESIGN)-placement-areas.csv"
 
 sim-all:
-> @status=0; for p in $$(bash tools/list_sim_designs.sh); do \
+> @status=0; for p in $$(bash tools/verification/list_sim_designs.sh); do \
 >   echo "== $$p =="; bash tools/run_sim.sh "$$p" "build/$$p.vvp" || status=1; \
 > done; exit $$status
 
@@ -68,20 +68,20 @@ compile-all:
 > done; exit $$status
 
 check:
-> bash tools/check_designs.sh
-> python3 tools/check_links.py
-> @for script in tools/*.sh; do bash -n "$$script" || exit; done
+> bash tools/verification/check_designs.sh
+> python3 tools/verification/check_links.py
+> @find tools -type f -name '*.sh' -exec bash -c 'for script; do bash -n "$$script" || exit; done' bash {} +
 > @find . -name '*.py' -not -path './.git/*' -not -path './build/*' -print0 \
 >   | xargs -0 python3 -m py_compile
 
 equiv:
-> bash tools/check_equiv.sh $(DESIGN)
+> bash tools/verification/check_equiv.sh $(DESIGN)
 
 asm-selftest:
-> python3 tools/warp_asm.py --self-test
+> python3 tools/benchmarks/warp_asm.py --self-test
 
 profile:
-> bash tools/run_profile.sh $(DESIGN)
+> bash tools/benchmarks/run_profile.sh $(DESIGN)
 
 lint:
 > verilator --lint-only --timing --top-module "$$(tr -d '\r\n' < designs/$(DESIGN)/sim.top)" \

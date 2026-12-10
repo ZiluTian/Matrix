@@ -2,9 +2,9 @@
 # bootstrap.sh - check (and explain how to fix) the host toolchain.
 #
 # Usage:
-#   bash tools/bootstrap.sh --sim     # simulation only (Icarus + Python)
-#   bash tools/bootstrap.sh --check   # simulation + physical design (default)
-#   bash tools/bootstrap.sh --print   # print resolved paths for run_synth.sh
+#   bash tools/install/bootstrap.sh --sim     # simulation only (Icarus + Python)
+#   bash tools/install/bootstrap.sh --check   # simulation + physical design (default)
+#   bash tools/install/bootstrap.sh --print   # print resolved paths for run_synth.sh
 #
 # The script never installs anything and never needs root. It reports what
 # is missing and the shortest known fix, so a fresh Ubuntu 24.04 host or the
@@ -20,7 +20,6 @@ for arg in "$@"; do
     esac
 done
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
 warn=0
 
@@ -95,7 +94,7 @@ else
         # The pinned May-2026 ORFS uses read_verilog -defer -sv; apt's 0.33
         # cannot parse it. Require the 0.40+ source build.
         if [[ "$YOSYS_VERSION" =~ Yosys\ 0\.([0-9]+) ]] && (( BASH_REMATCH[1] < 40 )); then
-            bad yosys "found $YOSYS_VERSION; the pinned ORFS needs 0.40+ (run tools/build_yosys.sh)"
+            bad yosys "found $YOSYS_VERSION; the pinned ORFS needs 0.40+ (run tools/install/build_yosys.sh)"
         fi
         [[ "$YOSYS_VERSION" == *bc7e35f27* ]] ||
             note yosys "archived runs used bc7e35f27"
@@ -106,7 +105,7 @@ else
     if command -v klayout >/dev/null || python3 -c 'import klayout' >/dev/null 2>&1; then
         ok klayout "$(python3 -c 'import klayout; print(klayout.__version__)' 2>/dev/null || echo present)"
     else
-        note klayout "only needed for GDS export/DRC: bash tools/install_klayout.sh"
+        note klayout "only needed for GDS export/DRC: bash tools/install/install_klayout.sh"
     fi
 fi
 

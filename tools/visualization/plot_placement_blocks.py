@@ -61,7 +61,7 @@ UNATTRIBUTED = "Other / unattributed logic"
 
 def load_rules(profile):
     """Return (label, name regex, master regex) tuples for one profile."""
-    repo = Path(__file__).resolve().parent.parent
+    repo = Path(__file__).resolve().parents[2]
     config = repo / "designs" / profile / "placement_groups.json"
     if config.is_file():
         data = json.loads(config.read_text(encoding="utf-8"))

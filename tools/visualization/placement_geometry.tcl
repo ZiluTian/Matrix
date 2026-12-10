@@ -1,6 +1,6 @@
 # Export die/core bounds and placed instance boxes from an OpenROAD database.
 # Usage: PLACEMENT_ODB=path.odb PLACEMENT_TSV=path.tsv \
-#   openroad -no_init -exit tools/placement_geometry.tcl
+#   openroad -no_init -exit tools/visualization/placement_geometry.tcl
 read_db $::env(PLACEMENT_ODB)
 set block [ord::get_db_block]
 set output [open $::env(PLACEMENT_TSV) w]

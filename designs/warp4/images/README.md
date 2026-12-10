@@ -66,6 +66,6 @@ gtkwave build/warp4_simt.vcd
 ```
 
 Expect the usual `warp4: PASS`. Without GTKWave, use
-`python3 tools/vcd_changes.py build/warp4_simt.vcd add_execute 0 2000000`
+`python3 tools/visualization/vcd_changes.py build/warp4_simt.vcd add_execute 0 2000000`
 to find the two pulses. This VCD uses picosecond timestamps, so
 `485000` in the command's output means `485 ns`.

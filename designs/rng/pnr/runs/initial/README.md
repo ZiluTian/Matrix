@@ -47,8 +47,8 @@ flow="${ORFS_ROOT:-/root/ORFS-may}/flow"
 grep -E '^(wns max|tns max|core_clock period_min|setup violation count|hold violation count)' \
   "$flow/reports/asap7/rng/base/6_finish.rpt"
 archive=designs/rng/pnr/runs/initial
-python3 tools/def_layer_images.py "$archive/6_final.def" build/rng-layers --title RNG
-bash tools/run_gds_drc.sh "$archive/6_final.gds" build/rng-drc
+python3 tools/visualization/def_layer_images.py "$archive/6_final.def" build/rng-layers --title RNG
+bash tools/verification/run_gds_drc.sh "$archive/6_final.gds" build/rng-drc
 ```
 
 The flow writes the final GDS and DEF to `results/asap7/rng/base/`

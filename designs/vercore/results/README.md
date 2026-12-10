@@ -76,7 +76,7 @@ cycles at the 10 ns TB clock.)
 Probe signal transitions anywhere with:
 
 ```bash
-python3 ../../tools/vcd_changes.py build/t_mul.vcd result_q 940000 1200000
+python3 ../../tools/visualization/vcd_changes.py build/t_mul.vcd result_q 940000 1200000
 ```
 
 ### 2.2 Time windows (readable zooms)
@@ -86,9 +86,9 @@ slicer carries over each signal's last pre-window value so signals show
 their true held value at the window start instead of `x`:
 
 ```bash
-python3 ../../tools/vcd_slice.py build/t_mul.vcd build/w_gtkwave_t_mul_window.vcd \
+python3 ../../tools/visualization/vcd_slice.py build/t_mul.vcd build/w_gtkwave_t_mul_window.vcd \
     940000 1200000     # case {0,0}: four zero-product muls
-python3 ../../tools/vcd_slice.py build/t_mul.vcd build/w_gtkwave_t_mul_products.vcd \
+python3 ../../tools/visualization/vcd_slice.py build/t_mul.vcd build/w_gtkwave_t_mul_products.vcd \
     2000000 2300000    # directed cases with real products
 ```
 

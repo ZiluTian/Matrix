@@ -63,8 +63,8 @@ protocols, and synthesized resources, linked from the design README.
 | `constraint.sdc` | Timing constraints read from the path in `SDC_FILE`. Describe the clock ports and periods, I/O timing assumptions, and any justified timing exceptions. The counter's 1,000 ps ASAP7 period is only an example. |
 | `sim.f` | Testbench and simulation-only models. Icarus options such as `+incdir+path` and `+define+NAME` can go here. |
 | `sim.top` | The testbench's top module name. It can differ from `DESIGN_NAME`. |
-| `placement_groups.json` | Optional floorplan grouping rules: a `groups` list of `{label, name, master}` regexes used by `tools/plot_placement_blocks.py`. Without rules, unattributed cells stay gray. |
-| `sim.requires-toolchain` | Optional marker. Its presence tells `tools/list_sim_designs.sh` and CI that the full testbench needs a cross-compiler, ISS, or data fixture, so it is compiled but not run in the standalone matrix. VerCore uses it for GCC/Spike. |
+| `placement_groups.json` | Optional floorplan grouping rules: a `groups` list of `{label, name, master}` regexes used by `tools/visualization/plot_placement_blocks.py`. Without rules, unattributed cells stay gray. |
+| `sim.requires-toolchain` | Optional marker. Its presence tells `tools/verification/list_sim_designs.sh` and CI that the full testbench needs a cross-compiler, ISS, or data fixture, so it is compiled but not run in the standalone matrix. VerCore uses it for GCC/Spike. |
 
 Then run:
 

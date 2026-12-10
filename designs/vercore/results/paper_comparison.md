@@ -133,6 +133,6 @@ Note: VerCore's cache/memory model is testbench-side by construction
   `check_placement -fixed/-placeable`, required `estimate_parasitics
   -placement|-global_routing` flags, missing `grt::design_is_placed` /
   `est::parasitics_source`). A data-driven compat scan
-  (`../../tools/scan_openroad_compat.sh`, `../../tools/chk_or_cmds.sh`) quantified the
+  (`../../tools/diagnostics/scan_openroad_compat.sh`, `../../tools/diagnostics/chk_or_cmds.sh`) quantified the
   gaps; switching to the contemporary ORFS commit removed the need for any
   flow patching. The May-2026 run needs **zero modifications** to ORFS.

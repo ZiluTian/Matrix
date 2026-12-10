@@ -64,10 +64,10 @@ For synthesis, look for `1_2_yosys.v`; for a full run, check the routed
 DEF, final GDS, and `6_finish.rpt`. The
 [physical-design checks](../pnr/README.md#5-how-to-verify-correctness--exact-reproducible-steps)
 show how to verify routing and read the timing verdict. To see where a
-run spent time, run `python3 ../../tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`;
+run spent time, run `python3 ../../tools/benchmarks/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`;
 it prints elapsed seconds by stage and a `TOTAL` line.
 
-[`run_gds_drc.sh`](../../../tools/run_gds_drc.sh) checks the archived v2 GDS using the
+[`run_gds_drc.sh`](../../../tools/verification/run_gds_drc.sh) checks the archived v2 GDS using the
 ASAP7 KLayout deck in flat mode. It writes a report database and count
 under `build/drc-flat/`; the [archived result and interpretation](../pnr/runs/v2/README.md#read-the-final-gds-drc-report)
 explain the expected 24,363 markers. Pass an input GDS and an output
@@ -89,14 +89,14 @@ Matplotlib. These commands write scratch images; the
 | `python3 tools/arch_diagram.py build/vercore_pipeline.png` | Diagram labels and connections defined in the script → pipeline schematic. Check that testbench RAM is outside the core. |
 | `python3 tools/floorplan_modules.py /root/vercore_hier.v /root/ORFS-may/flow/platforms/asap7/lef build/floorplan_modules.png` | Hierarchical netlist and library dimensions → module area chart and area totals. The recorded total is about 2,463 µm². |
 | `python3 tools/floorplan_stages.py pnr/runs/v2/6_final.def build/floorplan_stages.png` | Placed DEF instances → coordinate map grouped by recognizable RTL names. |
-| `python3 ../../tools/def_layer_images.py pnr/runs/v2/6_final.def build/metal_layers` | Routed ASAP7 DEF → `metal_all.png` and one PNG per used layer. Expect M1–M7 renders and 215,617 via instances in the grid header. Use `--title NAME` to label another design. |
+| `python3 ../../tools/visualization/def_layer_images.py pnr/runs/v2/6_final.def build/metal_layers` | Routed ASAP7 DEF → `metal_all.png` and one PNG per used layer. Expect M1–M7 renders and 215,617 via instances in the grid header. Use `--title NAME` to label another design. |
 
 To inspect the archived multiplier run without simulating again:
 
 ```bash
-python3 ../../tools/vcd_list.py results/waveforms/t_mul.vcd result_q
-python3 ../../tools/vcd_changes.py results/waveforms/t_mul.vcd result_q 2000000 2300000
-python3 ../../tools/vcd_slice.py results/waveforms/t_mul.vcd build/mul_products.vcd 2000000 2300000
+python3 ../../tools/visualization/vcd_list.py results/waveforms/t_mul.vcd result_q
+python3 ../../tools/visualization/vcd_changes.py results/waveforms/t_mul.vcd result_q 2000000 2300000
+python3 ../../tools/visualization/vcd_slice.py results/waveforms/t_mul.vcd build/mul_products.vcd 2000000 2300000
 gtkwave build/mul_products.vcd
 ```
 
@@ -120,9 +120,9 @@ and [manual export instructions](../results/README.md#23-the-renders).
 | [`find_fail.sh`](find_fail.sh) | You need Spike's instructions just before the completion store. Pass a `.commit.log` as the argument; it prints context around the first store to `0x10`. The stored value distinguishes pass from fail. |
 | [`check_md5_ktable.py`](check_md5_ktable.py), [`host_md5/`](host_md5/README.md) | You suspect the MD5 constants or software rather than the CPU. Run `python3 tools/check_md5_ktable.py` for `K table OK` and `S table OK`; the host harness checks MD5 against `hashlib`. |
 | [`diag_coremark.sh`](diag_coremark.sh) | You are investigating a benchmark that fails to finish. It is a one-iteration diagnostic script using the original local setup, with a log at `/tmp/cm1.log`. Use `run_coremark_test.sh` for normal measurements. |
-| [`install_openroad.sh`](../../../tools/install_openroad.sh), [`install_klayout.sh`](../../../tools/install_klayout.sh), [`build_yosys.sh`](../../../tools/build_yosys.sh) | You are setting up the pinned environment. These scripts install software or build into the WSL installation, not the repository. Check the [expected versions](../../../COMPANION_BOOK.md#appendix-b-tool-versions) first. |
-| [`chk_or_cmds.sh`](../../../tools/chk_or_cmds.sh), [`chk_grt.sh`](../../../tools/chk_grt.sh), [`scan_openroad_compat.sh`](../../../tools/scan_openroad_compat.sh) | You are diagnosing missing Tcl commands or routing helpers in an OpenROAD binary. These inspect tool command support against ORFS scripts and assume the original ORFS paths. |
-| [`test_yosys_s_tcl.sh`](../../../tools/test_yosys_s_tcl.sh), [`yosys_wrap.sh`](../../../tools/yosys_wrap.sh) | You are diagnosing the ORFS-to-Yosys invocation. The first tries a small Tcl-driven build in `/tmp`; the second records environment and arguments in `/tmp/yosys_env_dump.txt` before invoking Yosys. |
+| [`install_openroad.sh`](../../../tools/install/install_openroad.sh), [`install_klayout.sh`](../../../tools/install/install_klayout.sh), [`build_yosys.sh`](../../../tools/install/build_yosys.sh) | You are setting up the pinned environment. These scripts install software or build into the WSL installation, not the repository. Check the [expected versions](../../../COMPANION_BOOK.md#appendix-b-tool-versions) first. |
+| [`chk_or_cmds.sh`](../../../tools/diagnostics/chk_or_cmds.sh), [`chk_grt.sh`](../../../tools/diagnostics/chk_grt.sh), [`scan_openroad_compat.sh`](../../../tools/diagnostics/scan_openroad_compat.sh) | You are diagnosing missing Tcl commands or routing helpers in an OpenROAD binary. These inspect tool command support against ORFS scripts and assume the original ORFS paths. |
+| [`test_yosys_s_tcl.sh`](../../../tools/diagnostics/test_yosys_s_tcl.sh), [`yosys_wrap.sh`](../../../tools/diagnostics/yosys_wrap.sh) | You are diagnosing the ORFS-to-Yosys invocation. The first tries a small Tcl-driven build in `/tmp`; the second records environment and arguments in `/tmp/yosys_env_dump.txt` before invoking Yosys. |
 | `probe_vaultlink.sh`, `probe_vaultlink2.sh` | Historical diagnostics for locating the OpenROAD package. Follow the [documented tool setup](../../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools) for a normal reproduction. |
 
 Python may create an ignored `__pycache__/` directory beside these

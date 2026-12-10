@@ -39,9 +39,9 @@ it with waveform dumping enabled:
 bash tools/run_test.sh t_mul
 vvp build/t_mul.vvp +hex=sw/build/t_mul.hex \
   +trace=sw/build/t_mul.trace +max=5000000 +vcd=build/t_mul.vcd
-python3 ../../tools/vcd_slice.py build/t_mul.vcd \
+python3 ../../tools/visualization/vcd_slice.py build/t_mul.vcd \
   build/w_gtkwave_t_mul_window.vcd 940000 1200000
-python3 ../../tools/vcd_slice.py build/t_mul.vcd \
+python3 ../../tools/visualization/vcd_slice.py build/t_mul.vcd \
   build/w_gtkwave_t_mul_products.vcd 2000000 2300000
 ```
 

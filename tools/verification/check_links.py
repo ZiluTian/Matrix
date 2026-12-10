@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that repository-local Markdown links and anchors resolve.
 
-Usage: python3 tools/check_links.py [--root PATH]
+Usage: python3 tools/verification/check_links.py [--root PATH]
 
 Tracked and unignored files are checked when the repository is a Git checkout;
 otherwise every Markdown file below the root is used. External URLs are
@@ -67,7 +67,7 @@ def local_target(root, source, link):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()
     root = args.root.resolve()
 

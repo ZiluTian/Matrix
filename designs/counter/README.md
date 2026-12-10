@@ -84,8 +84,8 @@ To reuse the ASAP7 layout tools on this design:
 
 ```bash
 results=/root/ORFS-may/flow/results/asap7/counter/base
-python3 tools/def_layer_images.py "$results/6_final.def" build/counter-layers --title Counter
-bash tools/run_gds_drc.sh "$results/6_final.gds" build/counter-drc
+python3 tools/visualization/def_layer_images.py "$results/6_final.def" build/counter-layers --title Counter
+bash tools/verification/run_gds_drc.sh "$results/6_final.gds" build/counter-drc
 ```
 
 The first command draws the layers into `build/counter-layers/`. The

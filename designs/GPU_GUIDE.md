@@ -22,7 +22,7 @@ mkdir -p build
 bash tools/run_sim.sh warp4 build/warp4-guide.vvp +reference_rom > build/warp4-guide.log
 bash tools/run_sim.sh warp2x4 build/warp2x4-guide.vvp +reference_rom > build/warp2x4-guide.log
 bash tools/run_sim.sh bankedwarp build/bankedwarp-guide.vvp +memory_vcd=build/bankedwarp-guide.vcd
-python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+python3 tools/benchmarks/gpgpu_sim/compare.py tools/benchmarks/gpgpu_sim/reference-results.txt \
   build/warp4-guide.log build/warp2x4-guide.log
 ```
 

@@ -80,6 +80,6 @@ gtkwave build/warp2x4_simt.vcd
 ```
 
 Expect `warp2x4: PASS`. Without GTKWave,
-`python3 tools/vcd_changes.py build/warp2x4_simt.vcd warp1_mask 90000 260000`
+`python3 tools/visualization/vcd_changes.py build/warp2x4_simt.vcd warp1_mask 90000 260000`
 lists the mask changes. The VCD uses picoseconds; divide by 1,000
 to convert to nanoseconds.

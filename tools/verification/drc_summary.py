@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Summarize a KLayout report database (.lyrdb) by DRC category.
 
-Usage: python3 tools/drc_summary.py PATH [--top N]
+Usage: python3 tools/verification/drc_summary.py PATH [--top N]
 
 The marker database is the machine-readable output of
-tools/run_gds_drc.sh. Counting by category turns "553 markers" into an
+tools/verification/run_gds_drc.sh. Counting by category turns "553 markers" into an
 actionable list: which rule fires, and how often.
 """
 import argparse

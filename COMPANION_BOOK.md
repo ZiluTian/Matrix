@@ -45,14 +45,14 @@ are set up for an unprivileged `flow` user with the repository mounted
 at `/work`. The image checks the downloaded OpenROAD package digest and
 builds recorded ORFS and Yosys revisions. `tools/run_synth.sh` discovers ORFS and Yosys from
 `ORFS_ROOT`, `PATH`, `~/ORFS*`, and `/opt/ORFS` instead of assuming
-`/root`. Run `bash tools/bootstrap.sh --check` to see which tools a host
+`/root`. Run `bash tools/install/bootstrap.sh --check` to see which tools a host
 is missing and the shortest fix.
 
 Two hard-won environment lessons:
 
 - **PowerShell mangles complex shell logic.** `$(...)`, nested quotes, and
   `$_` get eaten or reinterpreted on the way through. The rule adopted:
-  any non-trivial logic lives in a `tools/*.sh` file and is invoked through
+  any non-trivial logic lives in a shell script under `tools/` and is invoked through
   WSL; one-liners are kept trivial. Several debugging sessions were lost to
   this before the rule was adopted.
 - **WSL `/tmp` is not durable across separate `wsl` invocations** in this
@@ -63,13 +63,13 @@ Two hard-won environment lessons:
 
 The WSL root setup and the Dockerfile both assume you can install system
 packages. On a shared Linux server where you have neither root nor Docker,
-[`tools/install_linux.sh`](tools/install_linux.sh) reproduces the same
+[`tools/install/install_linux.sh`](tools/install/install_linux.sh) reproduces the same
 pinned toolchain entirely in user space:
 
 ```bash
-bash tools/install_linux.sh                  # install under ~/.local/share/rtl-toolchain
+bash tools/install/install_linux.sh                  # install under ~/.local/share/rtl-toolchain
 source ~/.local/share/rtl-toolchain/env.sh   # set ORFS_ROOT and the tool paths
-bash tools/bootstrap.sh --check              # confirm every tool resolves
+bash tools/install/bootstrap.sh --check              # confirm every tool resolves
 bash tools/run_synth.sh --design counter     # RTL through GDS
 ```
 
@@ -103,7 +103,7 @@ with nothing but `git`, `curl`, and `dpkg-deb`.
 | Spike | 1.1.1-dev | RISC-V ISA simulator; golden reference for trace comparison (`--log-commits`) |
 | Icarus Verilog | 12.0 | RTL simulation for every design: testbench + design, cycle/insn/CPI measurement |
 | Python 3 | 3.12 | Score math, trace post-processing, MD5 host harness |
-| CUDA + GPGPU-Sim 4.2.0 | 12.4.131 / pinned commit | Optional independent GPU check of the warp designs' kernels in PTX ([tutorial](tools/gpgpu_sim/TUTORIAL.md)) |
+| CUDA + GPGPU-Sim 4.2.0 | 12.4.131 / pinned commit | Optional independent GPU check of the warp designs' kernels in PTX ([tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md)) |
 
 **Backend / physical design:**
 
@@ -124,7 +124,7 @@ Tool acquisition notes:
 - Yosys had to be **built from master**: the ORFS synthesis scripts use
   `read_verilog -defer -sv` and (on master) `read_liberty -unit_delay`,
   neither of which exists in the distro's 0.33. The build is a CMake
-  build ([`tools/build_yosys.sh`](tools/build_yosys.sh)) with two traps
+  build ([`tools/install/build_yosys.sh`](tools/install/build_yosys.sh)) with two traps
   documented there: the vendored ABC submodule must be initialized, and
   `pkg-config` must be installed *before* configuring or CMake silently
   drops Tcl support (losing the `-c/--tcl-scriptfile` option the ORFS
@@ -201,7 +201,7 @@ next stage started. The gate descriptions below are shared by every
 design; VerCore's measured runtimes per stage are recorded in
 [its reproduction guide's Appendix D](designs/vercore/VERCORE_REPRODUCTION.md#appendix-d-stage-runtimes-and-correctness-gates)
 and are parseable from any flow log with
-[`tools/flow_stage_times.py`](tools/flow_stage_times.py).
+[`tools/benchmarks/flow_stage_times.py`](tools/benchmarks/flow_stage_times.py).
 
 ### 5.1 Front end: RTL → verified behavior
 
@@ -209,7 +209,7 @@ and are parseable from any flow log with
 | --- | --- | --- |
 | RTL compile | Icarus, inside `run_sim.sh` | Zero errors/warnings. Necessary but not sufficient — elaboration catches syntax mistakes only. |
 | Self-checking testbench | Icarus | The explicit `PASS` line, and what it proves: every assertion the testbench makes (output words, register snapshots, ordering, fault cases). A single wrong value fails the run. |
-| Independent oracle | Design-specific | VerCore compares every committed register write against Spike. The warp designs cross-check lane outputs against an independent Python checker and, optionally, a live GPGPU-Sim run in PTX ([tutorial](tools/gpgpu_sim/TUTORIAL.md)). |
+| Independent oracle | Design-specific | VerCore compares every committed register write against Spike. The warp designs cross-check lane outputs against an independent Python checker and, optionally, a live GPGPU-Sim run in PTX ([tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md)). |
 
 Rule adopted: **no RTL change is accepted until the design's own
 testbench passes.** VerCore additionally requires its full directed suite
@@ -283,7 +283,7 @@ bash tools/run_synth.sh --design counter synth
 make floorplan DESIGN=counter
 
 # per-metal-layer images from a routed DEF
-wsl -d Ubuntu-24.04 -u root -- python3 tools/def_layer_images.py \
+wsl -d Ubuntu-24.04 -u root -- python3 tools/visualization/def_layer_images.py \
     /root/ORFS-may/flow/results/asap7/counter/base/6_final.def \
     build/counter-layers
 
@@ -292,7 +292,7 @@ wsl -d Ubuntu-24.04 -u root -- bash designs/vercore/tools/run_all_tests.sh
 wsl -d Ubuntu-24.04 -u root -- bash designs/vercore/tools/run_coremark_test.sh 10 6000000
 
 # GPGPU-Sim comparison of the warp designs (needs CUDA + the simulator)
-wsl -d Ubuntu-24.04 -u root -- bash tools/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
+wsl -d Ubuntu-24.04 -u root -- bash tools/benchmarks/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
 ```
 
 ## Appendix B: Tool Versions

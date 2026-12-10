@@ -8,5 +8,5 @@
   "updateRemoteUserUID": true,
   "workspaceFolder": "/work",
   "workspaceMount": "source=${localWorkspaceFolder},target=/work,type=bind,consistency=cached",
-  "postCreateCommand": "bash tools/bootstrap.sh --sim"
+  "postCreateCommand": "bash tools/install/bootstrap.sh --sim"
 }

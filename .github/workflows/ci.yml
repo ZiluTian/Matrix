@@ -17,25 +17,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Every design profile is end-to-end complete
-        run: bash tools/check_designs.sh
+        run: bash tools/verification/check_designs.sh
 
   docs-and-tools:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Local Markdown links and anchors resolve
-        run: python3 tools/check_links.py
+        run: python3 tools/verification/check_links.py
       - name: Shell scripts parse
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck
-          for script in tools/*.sh; do bash -n "$script"; done
-          shellcheck -S error tools/*.sh
+          find tools -type f -name '*.sh' -exec bash -c 'for script; do bash -n "$script" || exit; done' bash {} +
+          find tools -type f -name '*.sh' -exec shellcheck -S error {} +
       - name: Python sources parse
         run: |
           find . -name '*.py' -not -path './.git/*' -not -path './build/*' -print0 \
             | xargs -0 python3 -m py_compile
       - name: Warp assembler encodings match the testbenches
-        run: python3 tools/warp_asm.py --self-test
+        run: python3 tools/benchmarks/warp_asm.py --self-test
 
   discover:
     runs-on: ubuntu-latest
@@ -46,7 +46,7 @@ jobs:
       - id: matrix
         name: Discover standalone simulation profiles
         run: |
-          designs=$(bash tools/list_sim_designs.sh | python3 -c \
+          designs=$(bash tools/verification/list_sim_designs.sh | python3 -c \
             'import json,sys; print(json.dumps([line.strip() for line in sys.stdin if line.strip()]))')
           echo "designs=$designs" >> "$GITHUB_OUTPUT"
           echo "Simulating: $designs"
@@ -103,11 +103,11 @@ jobs:
           python3 designs/warp4/tb/check_vectors.py build/warp4.log
           bash tools/run_sim.sh warp4 build/gpgpu-warp4.vvp +reference_rom > build/gpgpu-warp4.log
           bash tools/run_sim.sh warp2x4 build/gpgpu-warp2x4.vvp +reference_rom > build/gpgpu-warp2x4.log
-          python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+          python3 tools/benchmarks/gpgpu_sim/compare.py tools/benchmarks/gpgpu_sim/reference-results.txt \
             build/gpgpu-warp4.log build/gpgpu-warp2x4.log
       - name: Warp simulation profiler
         run: |
-          bash tools/run_profile.sh warp2x4 > build/warp2x4-profile.txt
+          bash tools/benchmarks/run_profile.sh warp2x4 > build/warp2x4-profile.txt
           grep -F 'warp2x4: PASS' build/warp2x4-profile.txt
           grep -F '00000008  00008663  beq x1, x0, 12' build/warp2x4-profile.txt
           grep -F 'split-state cycles' build/warp2x4-profile.txt
@@ -146,7 +146,7 @@ jobs:
         run: |
           bash tools/new_design.sh 9-ci-smoke | tee build-scaffold.log
           grep -F '9-ci-smoke: PASS' build-scaffold.log
-          bash tools/list_sim_designs.sh | grep -Fx 9-ci-smoke
+          bash tools/verification/list_sim_designs.sh | grep -Fx 9-ci-smoke
           printf '%s\n' designs/9-ci-smoke/tb/design_9_ci_smoke_tb.v > build/override.f
           bash tools/run_sim.sh 9-ci-smoke build/override.vvp \
             --sim-f build/override.f --top design_9_ci_smoke_tb --seed 7 --timeout 10

@@ -16,7 +16,7 @@ cd "$ROOT"
 render() {  # render <vcd> <t0|-> <t1|-> <out.png> <ps-file>
   local vcd=$1 t0=$2 t1=$3 out=$4 ps=$5
   if [ "$t0" != "-" ]; then
-    python3 ../../tools/vcd_slice.py "$vcd" \
+    python3 ../../tools/visualization/vcd_slice.py "$vcd" \
       "build/w_$(basename "$out" .png).vcd" "$t0" "$t1" || return 1
     vcd="build/w_$(basename "$out" .png).vcd"
   fi

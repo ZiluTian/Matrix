@@ -61,7 +61,7 @@ To regenerate from the VerCore design directory in WSL, with KLayout and the
 pinned ORFS ASAP7 deck installed:
 
 ```bash
-bash ../../tools/run_gds_drc.sh pnr/runs/v2/6_final.gds
+bash ../../tools/verification/run_gds_drc.sh pnr/runs/v2/6_final.gds
 cmp pnr/runs/v2/6_drc_count.rpt build/drc-flat/6_drc_count.rpt
 ```
 

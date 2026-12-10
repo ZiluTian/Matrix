@@ -48,7 +48,7 @@ mkdir -p "$out"
 bash tools/run_sim.sh warp4 "$out/warp4.vvp" +reference_rom > "$out/warp4.log"
 bash tools/run_sim.sh warp2x4 "$out/warp2x4.vvp" +reference_rom > "$out/warp2x4.log"
 grep -E 'PASS|bypass grants' "$out"/{warp4,warp2x4}.log
-python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+python3 tools/benchmarks/gpgpu_sim/compare.py tools/benchmarks/gpgpu_sim/reference-results.txt \
   "$out"/{warp4,warp2x4}.log
 ```
 
@@ -72,7 +72,7 @@ output rows. The translator reads the `rom` rows.
 Generate the CUDA header from those exact ROM dumps:
 
 ```bash
-python3 tools/gpgpu_sim/translate.py "$out"/{warp4,warp2x4}.log \
+python3 tools/benchmarks/gpgpu_sim/translate.py "$out"/{warp4,warp2x4}.log \
   --output "$out/translated.cuh"
 ```
 
@@ -99,7 +99,7 @@ After installing CUDA, you can inspect the PTX that `nvcc` emits. Compile
 [`reference.cu`](reference.cu), which includes the generated header:
 
 ```bash
-nvcc -arch=compute_70 -ptx -I "$out" tools/gpgpu_sim/reference.cu \
+nvcc -arch=compute_70 -ptx -I "$out" tools/benchmarks/gpgpu_sim/reference.cu \
   -o "$out/reference.ptx"
 grep -E 'setp.eq.u32 beq_0_cond|bra beq_0_pc_(14|1c);' "$out/reference.ptx"
 ```
@@ -137,7 +137,7 @@ make -C "$sim_root" -j4
 In the same shell, from this repository's root:
 
 ```bash
-bash tools/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
+bash tools/benchmarks/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
 ```
 
 The runner reruns Icarus, translates the ROMs, embeds PTX in a CUDA
@@ -169,8 +169,8 @@ once and reports the case and lane if a value differs.
 | Simulator aborts before the comparison | Read the first assertion or CUDA error in `reference.log`; the runner does not compare an incomplete run. |
 
 To change a kernel, start with its ROM in the
-[Warp4 testbench](../../designs/warp4/tb/warp4_tb.v) or
-[Warp2x4 testbench](../../designs/warp2x4/tb/dual_warp_tb.v). Update its
+[Warp4 testbench](../../../designs/warp4/tb/warp4_tb.v) or
+[Warp2x4 testbench](../../../designs/warp2x4/tb/dual_warp_tb.v). Update its
 RTL assertions, regenerate the dump, and rerun both simulators. If you
 add a new instruction, extend the translator to represent its visible
 effect. A new output case also needs an expectation in

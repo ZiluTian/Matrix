@@ -1,8 +1,8 @@
 # GPGPU-Sim functional reference
 
 This adapter translates the actual ROM instruction words from the
-[Warp4](../../designs/warp4/README.md) and
-[Warp2x4](../../designs/warp2x4/README.md) Icarus testbenches. It feeds
+[Warp4](../../../designs/warp4/README.md) and
+[Warp2x4](../../../designs/warp2x4/README.md) Icarus testbenches. It feeds
 the translated PTX to execution-driven [GPGPU-Sim](https://github.com/gpgpu-sim/gpgpu-sim_distribution)
 through its CUDA runtime. The comparator checks the eight masked
 vector-add observations and sixteen branch observations by lane.
@@ -19,7 +19,7 @@ instructions. In a Linux or WSL Bash shell, source the simulator's
 run from this repository's root:
 
 ```bash
-bash tools/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
+bash tools/benchmarks/gpgpu_sim/run.sh "$GPGPUSIM_ROOT/configs/tested-cfgs/SM7_QV100" compute_70
 ```
 
 Use the directory containing your `gpgpusim.config` and the matching
@@ -36,7 +36,7 @@ contains the lane-result rows extracted from the simulator log. It can
 also serve as an offline baseline with fresh RTL logs:
 
 ```bash
-python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
+python3 tools/benchmarks/gpgpu_sim/compare.py tools/benchmarks/gpgpu_sim/reference-results.txt \
   build/gpgpu-sim/{warp4,warp2x4}.log
 ```
 
@@ -46,7 +46,7 @@ python3 tools/gpgpu_sim/compare.py tools/gpgpu_sim/reference-results.txt \
 mkdir -p build/gpgpu-sim
 bash tools/run_sim.sh warp4 build/warp4.vvp +reference_rom > build/gpgpu-sim/warp4.log
 bash tools/run_sim.sh warp2x4 build/warp2x4.vvp +reference_rom > build/gpgpu-sim/warp2x4.log
-python3 tools/gpgpu_sim/translate.py build/gpgpu-sim/{warp4,warp2x4}.log \
+python3 tools/benchmarks/gpgpu_sim/translate.py build/gpgpu-sim/{warp4,warp2x4}.log \
   --output build/gpgpu-sim/translated.cuh
 ```
 

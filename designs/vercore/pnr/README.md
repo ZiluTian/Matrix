@@ -74,7 +74,7 @@ bash ../../tools/run_synth.sh --design vercore place cts route # resume from a s
 | `cts` | clock-tree synthesis | skew small (v2: 17.60 ps) | `images/final_clocks.webp.png`, `cts_core_clock.webp.png`, `cts_default_core_clock_layout.webp.png` |
 | `route` | detail route — first *real* timing verdict | `DRT-0199 … = 0`, `ANT-0001/0002 … 0` | `images/final_routing.webp.png`; per-metal `images/layers/` |
 | `finish` | final STA, power/IR, GDS merge | `wns`, GDS `No orphan cells`; area table sums to design area | `runs/v*/6_finish.rpt` (committed), `6_final.gds/.def/.v` (Git LFS, §3.3); `images/final_worst_path.webp.png`, `final_ir_drop.webp.png`, `final_resizer.webp.png` |
-| GDS DRC | KLayout checks the archived v2 GDS with the ASAP7 deck in flat mode (`bash ../../tools/run_gds_drc.sh pnr/runs/v2/6_final.gds`) | 24,363 markers; see [post-route GDS DRC](#post-route-gds-drc) | [`6_drc_count.rpt`](runs/v2/6_drc_count.rpt) and [`6_drc.lyrdb`](runs/v2/6_drc.lyrdb) (Git LFS) |
+| GDS DRC | KLayout checks the archived v2 GDS with the ASAP7 deck in flat mode (`bash ../../tools/verification/run_gds_drc.sh pnr/runs/v2/6_final.gds`) | 24,363 markers; see [post-route GDS DRC](#post-route-gds-drc) | [`6_drc_count.rpt`](runs/v2/6_drc_count.rpt) and [`6_drc.lyrdb`](runs/v2/6_drc.lyrdb) (Git LFS) |
 
 After a run, copy the committed artifacts in (same layout as v1/v2):
 
@@ -126,7 +126,7 @@ the run:
   read (sanity: `vercore` top, not the cache model).
 - **`Elapsed time: ...` + summary table** after each tool invocation.
   Per-stage wall time, extracted with:
-  `python3 ../../tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`
+  `python3 ../../tools/benchmarks/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log`
 - **Per-stage INFO/WARNING lines** — e.g. `GPL-0106 Timing-driven: worst
   slack` (place-stage slack, optimistic), `DRT-0199 Number of violations`
   (route DRC count — must be 0), `ANT-0001/0002` (antenna — must be 0),
@@ -261,7 +261,7 @@ derived views, from cheapest to most physical:
 ### 4.3 Per-metal-layer views
 
 ```bash
-python3 ../../tools/def_layer_images.py \
+python3 ../../tools/visualization/def_layer_images.py \
   /root/ORFS-may/flow/results/asap7/vercore/base/6_final.def \
   pnr/images/layers
 ```
@@ -317,7 +317,7 @@ the second exited during `ACTIVE.LUP.1`. A separate run used the same
 rule expressions on the **archived v2 GDS**, with KLayout 0.28.16 in
 flat, untiled, single-threaded mode. It reported **24,363 markers**.
 
-Use `bash ../../tools/run_gds_drc.sh pnr/runs/v2/6_final.gds` to regenerate the flat-mode result.
+Use `bash ../../tools/verification/run_gds_drc.sh pnr/runs/v2/6_final.gds` to regenerate the flat-mode result.
 The [local DRC report notes](runs/v2/README.md#read-the-final-gds-drc-report)
 explain how to open the marker database and interpret the count.
 OpenROAD's final detailed-route check reported zero violations
@@ -417,7 +417,7 @@ multiplier stage-2 path (`u_mul.lv3_q[2][28] → u_mul.result_q[31]`);
 ### Step 5 — stage runtimes and area cross-check
 
 ```bash
-python3 ../../tools/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log
+python3 ../../tools/benchmarks/flow_stage_times.py pnr/runs/v2/vercore_flow_v2.log
 ```
 
 Route is the long pole (~25 min, ~75 % of flow time). Area cross-check:

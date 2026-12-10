@@ -7,7 +7,7 @@ equivalence, no PDK required.
 
 ## What the lab does
 
-[`tools/check_equiv.sh`](../../../tools/check_equiv.sh) runs Yosys twice:
+[`tools/verification/check_equiv.sh`](../../../tools/verification/check_equiv.sh) runs Yosys twice:
 
 1. `synth -top demo_counter` maps the RTL to generic gates (`$and`,
    `$xor`, `$dff`, ...) and writes `build/counter-gates.v`.
@@ -17,7 +17,7 @@ equivalence, no PDK required.
    command.
 
 ```bash
-bash tools/check_equiv.sh counter
+bash tools/verification/check_equiv.sh counter
 # or
 make equiv DESIGN=counter
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # run_profile.sh - simulate a warp-tile design with a waveform trace and
-# profile it with tools/sim_profile.py.
+# profile it with tools/benchmarks/sim_profile.py.
 #
 # Usage:
 #   run_profile.sh DESIGN
@@ -21,7 +21,7 @@ if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
     usage
     exit 0
 fi
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 DESIGN="${1:-}"
 case "$DESIGN" in
@@ -42,5 +42,5 @@ if ! grep -qF "$DESIGN: PASS" "$LOG"; then
     tail -5 "$LOG" >&2
     exit 1
 fi
-python3 tools/sim_profile.py "build/$DESIGN-profile.vcd" --log "$LOG"
+python3 tools/benchmarks/sim_profile.py "build/$DESIGN-profile.vcd" --log "$LOG"
 echo "[profile] log: $LOG  trace: build/$DESIGN-profile.vcd"

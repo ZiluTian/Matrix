@@ -5,7 +5,7 @@
 set -uo pipefail
 FLOW=/root/ORFS/flow
 CMP=/tmp/or_cmds.txt
-[ -s "$CMP" ] || { echo "run tools/scan_openroad_compat.sh first (builds $CMP)"; exit 1; }
+[ -s "$CMP" ] || { echo "run tools/diagnostics/scan_openroad_compat.sh first (builds $CMP)"; exit 1; }
 
 # stage scripts that still need to run (floorplan partially done; include all
 # to catch anything) + platform openRoad scripts

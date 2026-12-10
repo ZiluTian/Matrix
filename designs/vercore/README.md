@@ -178,7 +178,7 @@ The table maps the tutorial's steps to the checks performed here.
 | --- | --- | --- | --- |
 | Synthesis | Genus | Yosys + ABC (`bash ../../tools/run_synth.sh --design vercore synth`) | [Flat netlist](pnr/runs/v2/1_2_yosys.v), ~2,260 µm² |
 | Place-and-route | Innovus | OpenROAD (`floorplan`, `place`, `cts`, `route`) | [Placed cells and routed wiring](pnr/runs/v2/6_final.def) |
-| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and KLayout on the archived GDS (`bash ../../tools/run_gds_drc.sh pnr/runs/v2/6_final.gds`) | Router: 0 violations. Flat ASAP7 KLayout check: [24,363 report markers](pnr/runs/v2/README.md#read-the-final-gds-drc-report). |
+| DRC | Calibre + encrypted ASAP7 deck | OpenROAD detailed-route DRC and KLayout on the archived GDS (`bash ../../tools/verification/run_gds_drc.sh pnr/runs/v2/6_final.gds`) | Router: 0 violations. Flat ASAP7 KLayout check: [24,363 report markers](pnr/runs/v2/README.md#read-the-final-gds-drc-report). |
 | LVS | Calibre + encrypted deck | ORFS ASAP7 does not ship the deck required by its `lvs` target | Not run |
 | Simulation (RTL / post-synthesis / post-route) | VCS | Icarus Verilog for RTL; Spike for directed-test comparison | RTL directed suite and CoreMark CRCs passed. VCS was unavailable, and gate-level simulation was not run. |
 | Power and rail analysis | Voltus | OpenROAD vectorless power and static IR drop (`finish`) | 16.2 mW estimated power and [0.51–0.59% IR drop](pnr/images/final_ir_drop.webp.png). Dynamic analysis with simulation activity was not run. |

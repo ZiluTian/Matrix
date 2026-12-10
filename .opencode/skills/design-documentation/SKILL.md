@@ -80,7 +80,7 @@ figure guide for provenance and generation instructions.
 
 For a missing physical view, run the shared ORFS runner through `place`
 or `finish`, then render the resulting placed database. Use
-`tools/placement_geometry.tcl` and `tools/plot_placement_blocks.py`.
+`tools/visualization/placement_geometry.tcl` and `tools/visualization/plot_placement_blocks.py`.
 `3_place.odb` is sufficient for a physical floorplan; label it
 pre-route. Identify the design, technology, stage, and generation
 command. Keep anonymous flattened logic in a separate group and

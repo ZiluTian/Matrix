@@ -31,7 +31,7 @@ connects; M8 and M9 have no routed shapes in the v2 DEF.
 From the VerCore design directory in WSL, after `git lfs pull` and with Matplotlib:
 
 ```bash
-python3 ../../tools/def_layer_images.py pnr/runs/v2/6_final.def pnr/images/layers
+python3 ../../tools/visualization/def_layer_images.py pnr/runs/v2/6_final.def pnr/images/layers
 ```
 
 The grid should report 215,617 via instances; M2 should report 64,395

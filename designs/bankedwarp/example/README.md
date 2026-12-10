@@ -73,8 +73,8 @@ value[lane]   = data[12 + off];         // the split-line load above
 ```
 
 Each lane's load is one `ld.global.u32` in PTX (the
-[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md) shows the
-generator, [`translate.py`](../../../tools/gpgpu_sim/translate.py),
+[GPGPU-Sim tutorial](../../../tools/benchmarks/gpgpu_sim/TUTORIAL.md) shows the
+generator, [`translate.py`](../../../tools/benchmarks/gpgpu_sim/translate.py),
 emitting exactly that shape from these ROM words; BankedWarp's memory
 cases are not yet part of the recorded comparison set, so treat this as
 the CUDA-level view rather than a verified run).
@@ -96,7 +96,7 @@ turn the same run into disassembly and cycle accounting. One command
 simulates with a waveform trace and profiles it:
 
 ```bash
-bash tools/run_profile.sh bankedwarp
+bash tools/benchmarks/run_profile.sh bankedwarp
 ```
 
 The profiler's load-bank-mask histogram is the schedule check this

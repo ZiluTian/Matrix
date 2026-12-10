@@ -45,10 +45,10 @@ assembler.
 
 The same kernel written as small CUDA programs — the shape a GPU
 programmer would recognize — and the PTX (NVIDIA's virtual
-instruction set) that [`translate.py`](../../../tools/gpgpu_sim/translate.py)
+instruction set) that [`translate.py`](../../../tools/benchmarks/gpgpu_sim/translate.py)
 actually generates from the ROM words above. The full round trip,
 including running it through GPGPU-Sim, is the
-[GPGPU-Sim tutorial](../../../tools/gpgpu_sim/TUTORIAL.md).
+[GPGPU-Sim tutorial](../../../tools/benchmarks/gpgpu_sim/TUTORIAL.md).
 
 ```c
 // Equivalent CUDA for the full-mask launch (scratch = the tile's
@@ -152,7 +152,7 @@ waveform into per-instruction cycle counts. One command runs the
 simulation with a trace and profiles it:
 
 ```bash
-bash tools/run_profile.sh warp4
+bash tools/benchmarks/run_profile.sh warp4
 ```
 
 The profiler disassembles the ROM the testbench printed (excerpt —

@@ -32,8 +32,8 @@ flow="${ORFS_ROOT:-/root/ORFS-may}/flow"
 grep -E '^(wns max|tns max|setup violation count|hold violation count)' \
   "$flow/reports/asap7/counter/base/6_finish.rpt"
 archive=designs/counter/pnr/runs/smoke
-python3 tools/def_layer_images.py "$archive/6_final.def" build/counter-layers --title Counter
-bash tools/run_gds_drc.sh "$archive/6_final.gds" build/counter-drc
+python3 tools/visualization/def_layer_images.py "$archive/6_final.def" build/counter-layers --title Counter
+bash tools/verification/run_gds_drc.sh "$archive/6_final.gds" build/counter-drc
 ```
 
 Expect the timing summary above, layer PNGs (including `metal_all.png`),

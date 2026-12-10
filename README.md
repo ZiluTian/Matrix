@@ -32,7 +32,7 @@ routing, and GDS export.*
 | [TPU](designs/tpu/README.md) | Signed INT8 systolic matrix tile with a [Pico-LLM worked example](designs/tpu/example/README.md) running a trained toy Transformer. |
 
 Compare the three GPU profiles in the [warp tile guide](designs/GPU_GUIDE.md).
-The [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) shows the PTX reference
+The [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md) shows the PTX reference
 path used for Warp4 and Warp2x4. For the TPU, the
 [matrix profiling lab](designs/tpu/example/MATMUL_LAB.md) accepts your own
 matrix and measures its launches in RTL.
@@ -78,7 +78,7 @@ together. Warp2x4 adds branch paths and a choice of which warp runs next.
 | SIMT: warps, lanes, and active masks | [Warp4 beginner's guide](designs/warp4/BEGINNERS_GUIDE.md) |
 | Branch divergence, reconvergence, warp arbitration | [Warp2x4 README](designs/warp2x4/README.md) and [worked example](designs/warp2x4/example/README.md) |
 | Memory banks, conflicts, and coalescing | [BankedWarp README](designs/bankedwarp/README.md) and [worked example](designs/bankedwarp/example/README.md) |
-| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md) and the CUDA-to-PTX sections of the [Warp4](designs/warp4/example/README.md#follow-the-kernel-from-cuda-to-ptx), [Warp2x4](designs/warp2x4/example/README.md#follow-the-kernel-from-cuda-to-ptx), and [BankedWarp](designs/bankedwarp/example/README.md#follow-the-kernel-from-cuda-to-ptx) examples |
+| Cross-checking RTL against a GPU simulator in PTX | [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md) and the CUDA-to-PTX sections of the [Warp4](designs/warp4/example/README.md#follow-the-kernel-from-cuda-to-ptx), [Warp2x4](designs/warp2x4/example/README.md#follow-the-kernel-from-cuda-to-ptx), and [BankedWarp](designs/bankedwarp/example/README.md#follow-the-kernel-from-cuda-to-ptx) examples |
 | Reading waveforms and layout reports as evidence | [Waveform guides](designs/warp4/images/README.md#simt-in-a-simulation-waveform), [layer views](designs/vercore/pnr/images/layers/README.md) |
 
 ## Run a design

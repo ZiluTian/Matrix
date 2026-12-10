@@ -12,7 +12,7 @@ This tool samples that waveform on every rising clock edge and reports, per
 warp:
 
 * cycles per executed instruction and per fetched PC, disassembled with
-  tools/warp_asm.py,
+  tools/benchmarks/warp_asm.py,
 * lane utilization (how many of the four lanes were active, and which
   lanes committed register writes),
 * warp2x4: fetch-stall cycles, execution-grant arbitration, and the
@@ -28,7 +28,7 @@ Usage:
   sim_profile.py TRACE.vcd [--log LOG] [--json] [--top N]
 
 Only the Python standard library is used; instruction disassembly comes
-from tools/warp_asm.py, which is verified against the testbench encodings.
+from tools/benchmarks/warp_asm.py, which is verified against the testbench encodings.
 """
 import argparse
 import json

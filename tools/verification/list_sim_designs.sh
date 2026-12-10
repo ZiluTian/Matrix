@@ -3,7 +3,7 @@
 # Icarus Verilog. A profile opts out by adding sim.requires-toolchain, which
 # documents the extra compiler, ISS, or data fixture it needs.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 shopt -s nullglob

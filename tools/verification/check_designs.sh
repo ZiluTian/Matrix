@@ -6,7 +6,7 @@
 #                           linked from the design README)
 # Intended as a CI guard. Exits nonzero if any design has a gap.
 set -uo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 fail=0

@@ -45,7 +45,7 @@ bash tools/run_synth.sh --design warp4
 flow="${ORFS_ROOT:-/root/ORFS-may}/flow"
 grep -E '^(wns max|tns max|core_clock period_min|max slew violation count|setup violation count|hold violation count)' \
   "$flow/reports/asap7/warp4/base/6_finish.rpt"
-python3 tools/def_layer_images.py designs/warp4/pnr/runs/initial/6_final.def \
+python3 tools/visualization/def_layer_images.py designs/warp4/pnr/runs/initial/6_final.def \
   build/warp4-initial-layers --title Warp4
 ```
 

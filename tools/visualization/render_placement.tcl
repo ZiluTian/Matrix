@@ -1,6 +1,6 @@
 # Render the actual cell placement in an OpenROAD database, without wires.
 # Usage: PLACEMENT_ODB=path.odb PLACEMENT_PNG=path.png \
-#   xvfb-run -a openroad -no_init -exit tools/render_placement.tcl
+#   xvfb-run -a openroad -no_init -exit tools/visualization/render_placement.tcl
 read_db $::env(PLACEMENT_ODB)
 
 gui::show {

@@ -77,5 +77,5 @@ gtkwave build/bankedwarp_memory.vcd
 ```
 
 Expect `bankedwarp: PASS`. Without GTKWave, use
-`python3 tools/vcd_changes.py build/bankedwarp_memory.vcd load_bank_mask 680000 710000`
+`python3 tools/visualization/vcd_changes.py build/bankedwarp_memory.vcd load_bank_mask 680000 710000`
 to inspect the split-line batches. The trace uses picoseconds.

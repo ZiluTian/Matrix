@@ -53,8 +53,8 @@ the independent ASAP7 KLayout check:
 
 ```bash
 results="${ORFS_ROOT:-/root/ORFS-may}/flow/results/asap7/warp4/base"
-python3 tools/def_layer_images.py "$results/6_final.def" build/warp4-layers --title Warp4
-bash tools/run_gds_drc.sh "$results/6_final.gds" build/warp4-drc
+python3 tools/visualization/def_layer_images.py "$results/6_final.def" build/warp4-layers --title Warp4
+bash tools/verification/run_gds_drc.sh "$results/6_final.gds" build/warp4-drc
 ```
 
 The routing tool (which needs Matplotlib) writes per-metal PNGs and

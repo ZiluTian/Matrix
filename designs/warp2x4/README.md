@@ -79,9 +79,9 @@ RISC-V's reserved `custom-0` opcode (`0x0b`): Warp4's `lane_id`,
 [encoding and interface guide](rtl/README.md).
 
 This is a SIMT extension of an RV32 subset. The custom encodings are
-specific to this repository. The [GPGPU-Sim adapter](../../tools/gpgpu_sim/README.md)
+specific to this repository. The [GPGPU-Sim adapter](../../tools/benchmarks/gpgpu_sim/README.md)
 translates the ROM words into PTX and compares the final lane values.
-The [tutorial](../../tools/gpgpu_sim/TUTORIAL.md#3-follow-a-branch-from-risc-v-to-ptx)
+The [tutorial](../../tools/benchmarks/gpgpu_sim/TUTORIAL.md#3-follow-a-branch-from-risc-v-to-ptx)
 traces the divergent `BEQ` and both `join` instructions through that
 translation.
 

@@ -110,7 +110,7 @@ the same kernels through two independent implementations — the RTL in
 Icarus, and
 [GPGPU-Sim](https://github.com/gpgpu-sim/gpgpu-sim_distribution), a
 software model of a CUDA GPU — and compares the stored results, not the
-cycle counts. The [GPGPU-Sim tutorial](tools/gpgpu_sim/TUTORIAL.md)
+cycle counts. The [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md)
 walks the full path; each warp design's worked example shows the
 translation for its own kernel:
 
