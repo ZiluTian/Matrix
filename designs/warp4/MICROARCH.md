@@ -140,13 +140,15 @@ From the archived ASAP7 synthesis report
 | --- | --- | --- |
 | Total cells | 34,086 | synthesis statistics |
 | Cell area | 4,882.40 µm² | `Chip area for module '\gpu_warp_tile'` |
-| Async-reset flops (`DFFASRHQNx1`) | 4,041 | 4 lanes × 1,024 register-file bits, minus control bits merged by mapping |
+| Async-reset flops (`DFFASRHQNx1`) | 4,041 | the four register files plus shared control; each lane's constant-zero `x0` has its flops optimized away |
 | Plain flops (`DFFHQx4`) | 1,024 | exactly the 32 × 32-bit scratchpad |
 | Placed groups | lanes 4 × 419.44 µm², control 30.87 µm², scratchpad 373.25 µm² | [measured from the placed layout](images/README.md#physical-floorplan) on the 112.16 × 112.16 µm die |
 
-The register file dominates: 4,096 of the ~5,065 flops are lane
-registers. The scratchpad is a flop array, not an SRAM macro, which is
-why its 1,024 bits appear as 1,024 individual `DFFHQx4` cells.
+The register file dominates: its 3,968 lane flops (4 lanes × 31
+non-zero registers × 32 bits — each lane's constant-zero `x0` is
+optimized away) are most of the 4,041 async-reset flops, the remainder
+being shared control. The scratchpad is a flop array, not an SRAM macro,
+which is why its 1,024 bits appear as 1,024 individual `DFFHQx4` cells.
 
 ## Trace one instruction through the hardware
 

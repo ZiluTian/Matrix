@@ -58,10 +58,11 @@ unsigned off  = lane * 4;               // byte offset into scratch
 out[lane]     = a[lane] + b[lane];      // a at scratch+off, b at +16
 ```
 
-Each translated ROM label is one PC; the excerpt below is the generated
-PTX for the vector-add body (`vector_f_0_r<N>` is the lane's register
-`x<N>`; `active` is the predicate standing in for the RTL's active
-mask):
+Each translated ROM label is one PC. The excerpt below shows the
+generated file's `vector_f_0_pc_N` labels unchanged but drops the
+`vector_f_0_` prefix from the register and predicate names: `r<N>` is the
+lane's register `x<N>`, and `active` is the predicate standing in for the
+RTL's active mask:
 
 ```text
 vector_f_0_pc_0:
@@ -213,7 +214,8 @@ reads or writes is a flip-flop in the placed layout, and the scratchpad
 words are flops too, not an SRAM macro. The run reports 5,123.44 µm² of
 cells on a 112.162 µm die and met the 2,000 ps target (zero setup and
 hold violations, minimum period 1,804.73 ps, about 554 MHz), while the
-finish report still shows 90 max-slew violations to investigate. The
+finish report still shows 90 max-slew violations, diagnosed in the
+[physical-design guide](../pnr/README.md#the-90-max-slew-violations). The
 four lanes have no reserved placement region: the partition in the
 [logical floorplan](../images/warp4_tile.svg) is the RTL hierarchy, and
 the placer chooses the real locations, visible in the

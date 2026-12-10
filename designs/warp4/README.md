@@ -28,6 +28,31 @@ tap, and endcap cells. See [how the areas were measured](images/README.md#physic
 The plotter reads [`placement_groups.json`](placement_groups.json) to
 identify the four lanes, warp control, and scratchpad.
 
+## Results at a glance
+
+| Metric | Result | Where it comes from |
+| --- | --- | --- |
+| RTL simulation | `warp4: PASS (vector add, mask, shared scratchpad, faults)`; independent Python oracle: 8/8 lane outputs match | [results/simulation.log.txt](results/simulation.log.txt), rerun with [`run_sim.sh`](../../tools/README.md) |
+| Timing target | 2,000 ps `core_clock` period with 200 ps input/output delays ([constraint.sdc](constraint.sdc)) | met: 0 setup and 0 hold violations, WNS and TNS both 0.00 ps |
+| Worst setup slack | **+195.27 ps** (`u_warp.instr_q[21]` → `host_rdata_o[19]`; arrival 1,604.73 ps vs required 1,800.00 ps) | [6_finish.rpt](pnr/runs/initial/6_finish.rpt) |
+| Estimated Fmax | **554.10 MHz** (minimum period 1,804.73 ps) | `core_clock period_min` in 6_finish.rpt |
+| Detailed routing | 0 router violations after convergence; 267,532 µm of wire, 467,059 vias | [warp4_flow.log](pnr/runs/initial/warp4_flow.log) |
+| Max slew | **90 violations**; worst pin 376.95 ps against the 320.00 ps limit | 6_finish.rpt; [diagnosis and fix levers](pnr/README.md#the-90-max-slew-violations) |
+| Cell area | **4,882.40 µm²** synthesized; **5,123.44 µm²** of standard cells after CTS and routing | [synth_stat.txt](pnr/runs/initial/synth_stat.txt); `finish__design__instance__area__stdcell` in [6_report.json](pnr/runs/initial/6_report.json) |
+| Die and utilization | 112.162 × 112.162 µm die (12,580.3 µm²); 47.3% utilization | 6_report.json |
+| Power (vectorless estimate) | **35.3 mW** (77.8% combinational, 11.3% sequential, 10.8% clock) | power section of 6_finish.rpt |
+| Static IR drop | worst VDD drop 10.15 mV, 1.3% of the 0.77 V supply (worst node 0.7598 V) | `finish__design_powergrid__drop__worst__net:VDD` in 6_report.json |
+
+Read the rows as three different checks. Simulation proves the **values**
+the tile computes; static timing analysis (STA) estimates **how fast** the
+routed layout can run; slew and IR are **electrical** checks on individual
+nets and pins. Meeting setup and hold does not make the electrical checks
+pass: the 90 max-slew violations are real measured pins, documented with
+their composition, flow history, and diagnosis starting points in the
+[physical-design guide](pnr/README.md#the-90-max-slew-violations). The
+Fmax and power figures are timing-model and vectorless estimates under the
+archived conditions, not silicon measurements.
+
 Start with the [beginner's guide](BEGINNERS_GUIDE.md) or follow the
 [vector add from instruction words to lane outputs](example/README.md).
 The [microarchitecture page](MICROARCH.md) documents the FSM, lane

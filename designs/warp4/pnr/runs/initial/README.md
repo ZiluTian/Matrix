@@ -34,7 +34,9 @@ were reserved for individual lanes.
 | [`5_route_drc.rpt`](5_route_drc.rpt) | Empty after detailed routing converged to zero router violations. KLayout exported the GDS; this archive has no separate flat KLayout DRC result. |
 
 The clock target was met in this run. The slew violations are a separate
-electrical check and remain visible in the archived report.
+electrical check and remain visible in the archived report; their
+composition and diagnosis starting points are in the
+[physical-design guide](../../README.md#the-90-max-slew-violations).
 
 ## Reproduce and inspect
 

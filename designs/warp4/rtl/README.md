@@ -8,6 +8,32 @@ Each of the four `lanes` instantiates VerCore's
 [`rv32_alu`](../../vercore/rtl/rv32_alu.v) and
 [`regfile`](../../vercore/rtl/regfile.v).
 
+## Modules
+
+| File | Role |
+| --- | --- |
+| [`gpu_warp_tile.v`](gpu_warp_tile.v) | Synthesis top: instantiates `warp_core` and the 32-word scratchpad; muxes the warp and host addresses onto the one memory port; raises `host_fault_o` and `mem_fault_i` on out-of-range or unaligned addresses; ties `issue_grant_i` to 1 because the tile has no arbiter. |
+| [`warp_core.v`](warp_core.v) | The shared control: the `IDLE`/`FETCH`/`EXECUTE` FSM, program counter, instruction register, active mask, and memory-lane counter; the `lanes` generate block; the lane-sequential memory port. Parameters `ENTRY_PC=0`, `ENABLE_DIVERGENCE=0`, and `PARALLEL_MEMORY=0` fix the behavior this profile synthesizes. |
+| [`warp_decode.v`](warp_decode.v) | One combinational decoder for the whole warp: opcode to instruction kind, ALU operation, and immediate; unsupported encodings come out as `W_BAD` and fault the warp. |
+| [`warp_ops.vh`](warp_ops.vh) | The `W_*` instruction-kind constants shared by the decoder and the core. |
+| VerCore [`rv32_alu`](../../vercore/rtl/rv32_alu.v) / [`regfile`](../../vercore/rtl/regfile.v) | Reused unchanged: the ten-operation integer ALU and the 32 × 32 flop register file (two asynchronous reads, one synchronous write, `x0` hardwired to zero). Each lane instantiates one of each. |
+
+The [microarchitecture page](../MICROARCH.md) covers the FSM table, fault
+rules, and datapath in detail; this page is the file and interface guide.
+
+## What synthesis sees
+
+The simulation runner and ORFS both read the same RTL source list
+([`../rtl.f`](../rtl.f)): the three warp-specific files plus the two
+VerCore modules. The runner also compiles the testbench list
+([`../sim.f`](../sim.f)) with top module `warp4_tb`. ORFS maps the whole
+tile, core, lanes, and scratchpad included, to standard cells; there is no
+SRAM macro and no hardened block. The
+[archived synthesis report](../pnr/runs/initial/synth_stat.txt) counts
+34,086 cells and 4,882.40 µm², and flattening removes the module
+boundaries, which is why placed cells carry names like `_55260_` instead
+of `u_warp.lanes[...]`.
+
 ## Tile interface
 
 - Pulse `start_i` for one clock while idle. Fetch starts at byte address
