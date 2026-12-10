@@ -1,17 +1,17 @@
 # Worked example: from seed to output word
 
-Follow the first three advances in the [testbench](../tb/rng_tb.v#L27-L37).
-The design starts with `reset=1`, `seed_load=1`, and `enable=1`;
-[the RTL](../rtl/xorshift32_rng.v) gives reset priority. The first
-rising edge loads `0x00000001`, despite `seed` being `0x12345678`.
-The test then drops reset and seed load so `enable` can advance the
-sequence.
+Follow the first checks in the
+[testbench](../tb/rng_tb.v#L4-L37). The design starts with
+`reset=1`, `seed_load=1`, and `enable=1`; [the
+RTL](../rtl/xorshift32_rng.v) gives reset priority, so the first rising
+edge loads `0x00000001` even though `seed` is held at `0x12345678`. The
+test then drops reset and seed load so `enable` can advance the sequence.
 
 ## 1. Compute the first word by hand
 
-The [logical datapath](../images/README.md) shows the three stages
-between the state register's output and input. `^` is bitwise XOR:
-for each bit, the result is 1 if the two input bits differ.
+The [logical datapath](../images/README.md#logical-datapath) shows the
+three stages between the state register's output and input. `^` is
+bitwise XOR: for each bit, the result is 1 if the two input bits differ.
 
 | Operation with initial state `0x00000001` | Shifted value | Word after XOR |
 | --- | --- | --- |
