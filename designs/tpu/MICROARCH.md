@@ -45,16 +45,22 @@ always @(posedge clk)
   over every beat `k`, so after the drain `sums[4*row+col]` holds
   `C[row, col]`.
 - Signed 8-bit × signed 8-bit → 16-bit product, sign-extended into a
-  32-bit signed accumulator. With `k ≤ 16` beats the accumulator
-  cannot overflow (|product| ≤ 2¹⁴, 16 × 2¹⁴ < 2³¹).
+  32-bit signed accumulator. Even the widest launch the 8-bit `k_i`
+  allows (`K = 255` beats) cannot overflow it: |product| ≤ 2¹⁴, and
+  255 × 2¹⁴ = 4,177,920 ≪ 2³¹ — the unit test computes that exact
+  product at both ends of the signed byte range and checks all 16
+  cells against it.
 - Every PE shares one `step_i`; a cycle without `step` freezes the
   whole array (operands and sums hold).
 
 ## The skew lines: why beats arrive staggered
 
 For `A[row,k] × B[k,col]` to meet at PE `(row,col)` on the same edge,
-the A byte for row `r` must arrive `r` beats later than the B byte for
-row… column `r` — the standard systolic triangle. The tile builds this
+the input skews must cancel the different hop counts: the A byte for
+row `r` waits `r` beats and the B byte for column `c` waits `c`
+beats, so both reach PE `(r,c)` exactly `r + c` beats after the
+input beat carrying them — the standard systolic triangle. The tile
+builds this
 with explicit delay registers instead of relying on wire delays
 ([tpu_tile.v](rtl/tpu_tile.v#L36-L63)):
 
@@ -116,7 +122,7 @@ From the archived ASAP7 synthesis report
 | --- | --- | --- |
 | Total cells | 11,954 | synthesis statistics |
 | Cell area | 1,411.46 µm² | `Chip area for module '\tpu_tile'` |
-| Flops (`DFFHQx4`) | 814 | architectural state: 16 PEs × (8 + 8 + 32) = 768 bits, plus 12 skew-stage bytes and 14 control bits; the rest is synthesis mapping margin |
+| Flops (`DFFHQx4`) | 814 | the mapped netlist ([`6_final.v`](pnr/runs/initial/6_final.v)) accounts for every one: 512 sum bits (16 PE × 32) + 96 + 96 operand bits — only the 12 PEs in columns 0–2 forward `a_o` and only those in rows 0–2 forward `b_o`, the edge cells' hops go nowhere — + 48 + 48 skew bits (lane `L` waits `L` beats) + 14 control bits |
 | Ports | 13 (116 bits) | the wide `a_column_i`/`b_row_i`/`result_o` buses are why port count is small but port width is large |
 
 The array is compute-dense but control-light: no fetch, no decode, no
@@ -138,7 +144,7 @@ from beat `k = 0`:
    (two cycles); `B[0,2]` lives in byte lane 2 (two skew cycles) then
    hops south one row (one cycle). Both arrive at PE `(1, 2)` on the
    same edge, three cycles after the beat — the `r + c` rule.
-2. PE `(1,2)` computes `A[1,0] * B[0,1]` and adds it to `sum_o` on
+2. PE `(1,2)` computes `A[1,0] * B[0,2]` and adds it to `sum_o` on
    that edge; the operands hop on (A east to `(1,3)`, B south to
    `(2,2)`).
 3. Beats `k = 1…K-1` repeat; after the last accepted beat the drain
