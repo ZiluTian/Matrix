@@ -1,0 +1,45 @@
+name: Deploy the Matrix Book to GitHub Pages
+
+# Builds the book site from MATRIX_BOOK.md with the stdlib-only
+# converter (tools/publish/build_book.py) and deploys it with the
+# official Pages actions. The repository's Pages source is set to
+# "GitHub Actions" (build_type=workflow).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "MATRIX_BOOK.md"
+      - "tools/publish/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the book site
+        run: python3 tools/publish/build_book.py --out site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

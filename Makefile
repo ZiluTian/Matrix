@@ -13,7 +13,7 @@ VVP ?= build/$(DESIGN).vvp
 PROFILES := $(patsubst designs/%/rtl.f,%,$(wildcard designs/*/rtl.f))
 FLOW ?= $(or $(ORFS_ROOT),$(HOME)/ORFS-may)
 
-.PHONY: help list sim compile synth place floorplan check compile-all sim-all equiv lint asm-selftest profile
+.PHONY: help list sim compile synth place floorplan check compile-all sim-all equiv lint asm-selftest profile book
 
 help:
 > @printf '%s\n' \
@@ -28,6 +28,7 @@ help:
 >   'make equiv DESIGN=counter      RTL vs generic-gate equivalence (Yosys)' \
 >   'make asm-selftest              verify warp ISA encodings against the testbenches' \
 >   'make profile DESIGN=warp2x4    simulate with a trace, then profile cycles and lanes' \
+>   'make book                      build the Matrix Book Pages site (build/site)' \
 >   'make list                      list design profiles'
 
 list:
@@ -82,6 +83,9 @@ asm-selftest:
 
 profile:
 > bash tools/benchmarks/run_profile.sh $(DESIGN)
+
+book:
+> python3 tools/publish/build_book.py --out build/site
 
 lint:
 > verilator --lint-only --timing --top-module "$$(tr -d '\r\n' < designs/$(DESIGN)/sim.top)" \

@@ -141,7 +141,9 @@ and physical results are available for each design.
 
 ## Further reading
 
-- [Beginner’s guide](BEGINNERS_GUIDE.md) — follow signals from RTL to layout.
+- [The Matrix Book](MATRIX_BOOK.md) — the whole repository, design by
+  design; published at [zilutian.github.io/Matrix](https://zilutian.github.io/Matrix/).
+- [Beginner's guide](BEGINNERS_GUIDE.md) — follow signals from RTL to layout.
 - [Shared tools](tools/README.md) — simulation, profiling, visualization, and verification.
 - [Companion book](COMPANION_BOOK.md) — toolchain and physical-design flow.
 - [Open-source hardware review](docs/OPEN_SOURCE_HARDWARE_REVIEW.md) — the projects that informed the labs.
