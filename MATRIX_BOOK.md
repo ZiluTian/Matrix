@@ -55,11 +55,11 @@ archived physical-design reports linked in each chapter.
 - [Instructions, pipelines, and warps](#instructions-pipelines-and-warps)
 - [Matrix multiplication in hardware](#matrix-multiplication-in-hardware)
 - [From RTL to layout](#from-rtl-to-layout)
-  - [Synthesize the counter with Yosys](#synthesize-the-counter-with-yosys)
-  - [Inspect placement with OpenROAD](#inspect-placement-with-openroad)
+- [Synthesize the counter with Yosys](#synthesize-the-counter-with-yosys)
+- [Inspect placement with OpenROAD](#inspect-placement-with-openroad)
 - [Timing constraints](#timing-constraints)
 - [Reading the numbers](#reading-the-numbers)
-  - [Recompute setup and hold with OpenSTA](#recompute-setup-and-hold-with-opensta)
+- [Recompute setup and hold with OpenSTA](#recompute-setup-and-hold-with-opensta)
 
 **Part I: How you know it works**
 
