@@ -5,6 +5,26 @@ branch divergence, and reconvergence. It replaces the one-lane-at-a-time
 memory port with four banks of **shared memory**: either warp can read
 or write the same 128-byte scratchpad.
 
+## Results at a glance
+
+| Check | v1 (initial run) | v2 (current RTL) | Source |
+| --- | --- | --- | --- |
+| Setup / hold violations @ 2,000 ps | **17 setup**, 0 hold | **0 setup, 0 hold** | [`v1/6_finish.rpt`](pnr/runs/v1/6_finish.rpt), [`v2/6_finish.rpt`](pnr/runs/v2/6_finish.rpt) |
+| Worst slack | −66.26 ps (TNS −776.70 ps), on `host_rdata_o` | +223.23 ps (TNS 0.00), on `load_banks_o` | same reports, `report_checks` sections |
+| Minimum period / Fmax estimate | 2,066.26 ps; 483.97 MHz — target **missed** | 1,776.77 ps; **562.82 MHz** — target met | `report_clock_min_period` sections |
+| Max-slew DRV | 178; worst 506.66 ps vs 320 ps limit | 262; worst 396.01 ps vs 320 ps limit | `report_check_types -violators` sections |
+| Vectorless power | 39.4 mW | 51.7 mW | `6_report.json` in each run |
+| Worst static IR (VDD) | 0.91 % | 0.91 % | flow-log IR reports |
+| Functional gate | testbench PASS (re-verified on a rebuilt v1 host path) | testbench PASS | [`results/simulation.log.txt`](results/simulation.log.txt) |
+
+Every violation in v1 sat on the unregistered host-readback output; the
+warp core itself met timing. One function-preserving RTL change — giving
+the host its own direct read of the bank array — removed all 17 setup
+violations and raised the Fmax estimate from 483.97 MHz to 562.82 MHz.
+The [archived run pair](pnr/runs/README.md) tells the whole story with
+the report lines behind each number; [STATUS](../STATUS.md) rounds the
+0.91 % IR figure to 0.9 %.
+
 ## A first tour: why one port is not enough
 
 A single-port memory serves one 32-bit word per clock edge, so four
@@ -36,7 +56,9 @@ from host initialization through the two bank batches to host readback.
 ![BankedWarp placement colored by named warp cores, shared-memory banks, and issue arbiters, with measured cell areas](images/physical_floorplan.png)
 
 This is the pre-route `3_place.odb` of the ASAP7 flow, drawn at the
-real cell coordinates on a 152.89 × 152.89 µm die. Each warp's named
+real cell coordinates on a 152.89 × 152.89 µm die (a placement-only
+export; the archived full-flow runs place on 153.314 µm and 154.882 µm
+dies, v1 and v2). Each warp's named
 core cells occupy **1,741.17 µm²**, the shared banks **373.25 µm²**,
 and the six issue-arbiter cells **1.27 µm²**. Cells whose names were
 flattened during synthesis stay gray and are not assigned to a block.

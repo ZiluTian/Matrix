@@ -38,7 +38,11 @@ lanes[1].u_regs.mem[28][5]`), and the asynchronous recovery/removal
 group is met by a wide margin (reset recovery slack +1,373 ps). So no
 core logic path violates. That makes this a **localized** failure: the
 17 setup violations sit on the 32-bit `host_rdata_o` output bus, one
-structural path, not widespread core slowness.
+structural path, not widespread core slowness. The finish report prints
+the worst path per group rather than every violating endpoint, so the
+bus-level claim rests on that split — worst internal path met, worst
+violated path on `host_rdata_o`, and TNS only ~11.7× WNS, i.e. a handful
+of similar endpoints on one bus, not a spread across the design.
 
 **Worst path (step 3).** In the `core_clock` `max` group the violated
 path is:
@@ -120,7 +124,11 @@ Fixes were considered in cost order:
   the testbench's `#1`-after-negedge sampling requires. The warp load
   path (`read_word`/`load_data`) is untouched. Function is re-verified
   with the testbench before P&R is re-run (skill step 6); see
-  [v2](../v2/README.md) for the resulting WNS/Fmax.
+  [v2](../v2/README.md) for the resulting WNS/Fmax. The claim was
+  re-checked on 2026-12-10: the unchanged testbench also passes against
+  a scratch copy of the tile with this v1 host path restored, at the
+  same `$finish` time (1,891,000 ps) — see
+  [simulation results](../../../results/README.md#simulation-results).
 
 ## How the routing DRC reached zero
 
@@ -162,17 +170,18 @@ The flow log ends with every correctness gate satisfied:
 | Artifact | What to inspect |
 | --- | --- |
 | [`synth_stat.txt`](synth_stat.txt), [`synth_check.txt`](synth_check.txt) | Yosys cell statistics and the post-synthesis sanity check (0 problems). |
-| [`2_floorplan_final.rpt`](2_floorplan_final.rpt) | Early timing and die sizing before CTS and routing (floorplan-stage WNS is 0.00; the miss appears only after CTS/routing load the readback path). |
+| [`2_floorplan_final.rpt`](2_floorplan_final.rpt) | Early timing and die sizing before CTS and routing (floorplan `wns max` prints 0.00 because nothing violates there; the real floorplan margin is worst slack +903.28 ps — the miss appears only after CTS/routing load the readback path). |
 | [`bankedwarp_flow.log`](bankedwarp_flow.log) | Full stage transcript: area breakdown, power, antenna, PDN, and the routing-DRC countdown. |
 | [`5_route_drc.rpt`](5_route_drc.rpt) | Empty after detailed routing converged to zero router violations. |
 | [`6_finish.rpt`](6_finish.rpt), [`6_report.json`](6_report.json) | Finish timing and design metrics. Find `core_clock period_min`, `setup violation count`, and `max slew violation count` in the report; read `finish__timing__setup__ws`, `finish__timing__drv__max_slew`, and `finish__design__instance__area__stdcell` in the JSON. |
 
 The larger physical outputs of this run — `6_final.def`, `6_final.gds`,
 `6_final.spef`, `6_final.v`, `1_2_yosys.v`, and the finish-stage renders
-— are Git LFS objects. They are not committed here because this workspace
-has no `git-lfs`; regenerate them (see below) or fetch them with
-`git lfs pull` once LFS is available. The committed text artifacts above
-are the measured results.
+— were produced but **not preserved** in this repository: a
+record-keeping gap stated in [`../../../../STATUS.md`](../../../../STATUS.md),
+not a tooling limit. The committed text artifacts above are the measured
+results; `bash tools/run_synth.sh --design bankedwarp` regenerates the
+binaries.
 
 ## Verify
 

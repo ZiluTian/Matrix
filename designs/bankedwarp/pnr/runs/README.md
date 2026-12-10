@@ -6,9 +6,18 @@ unregistered host-readback output. [`v2/`](v2/README.md) preserves the
 run that corresponds to the current RTL: the host readback was given its
 own direct read of the bank array, the testbench passed again, and the
 re-run met the target with **0 setup and 0 hold violations** (worst slack
-+223.23 ps). Run `git lfs pull` from the BankedWarp design directory to
-materialize the DEF, GDS, SPEF, and mapped netlists listed in each
-folder.
++223.23 ps). v2 keeps a documented signal-quality residual of 262 max-slew
+DRV violations (worst 396.01 ps against the 320 ps limit) even though
+timing is fully met; see the
+[v2 residual note](v2/README.md#residual-max-slew-honest-accounting).
+
+Both folders are **text-only archives**. The original runs produced DEF,
+GDS, SPEF, and mapped netlists, but those binaries were not preserved
+here — a record-keeping gap stated in [`../../../STATUS.md`](../../../STATUS.md),
+not a tooling limit: `git-lfs` is installed and carries the committed
+GDS files of the other designs. The reports and flow transcripts below
+are the evidence; `bash tools/run_synth.sh --design bankedwarp` from the
+repository root regenerates the binaries.
 
 The two runs share one constraint file, so the comparison is apples to
 apples: same 2,000 ps target, same PDK, same flow. The only difference

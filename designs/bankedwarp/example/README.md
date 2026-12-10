@@ -110,22 +110,32 @@ appear exactly once each:
 
 Load bank masks (nonzero):
   0b0001 (banks 0): 4 cycles
-  0b1000 (banks 3): 1 cycles
+  0b0010 (banks 1): 1 cycles
   0b0111 (banks 0,1,2): 1 cycles
+  0b1000 (banks 3): 1 cycles
   0b1111 (banks 0,1,2,3): 2 cycles
 
 Warp 0:
   pending (memory-stall) cycles: 173
   per-lane pending cycles: lane 0: 164, lane 1: 163, lane 2: 164, lane 3: 166
 
-Compute grants:
+Compute grants (idle rows omitted):
   0b01 (warp 0): 34 cycles
   0b10 (warp 1): 12 cycles
+Load grants (idle rows omitted):
+  0b01 (warp 0): 9 cycles
+Store grants (idle rows omitted):
+  0b01 (warp 0): 11 cycles
+  0b10 (warp 1): 4 cycles
 ```
 
-`0b1000` then `0b0111` are the two batches of the split-line load
-(address 12 on row 0/bank 3, then addresses 16–24 on row 1/banks
-0–2); `0b1111` entries are the fully coalesced lines. The pending
+The nonzero load masks decompose into exactly the test programs'
+accesses — 4 + 1 + 1 + 1 + 2 = **9**, the profiler's load-grant count:
+`0b0001` ×4 is the 16-byte stride (four batches, all bank 0), `0b0010`
+×1 is the broadcast load of the word at byte 4 (bank 1), `0b1000` then
+`0b0111` are the two batches of the split-line load (address 12 on
+row 0/bank 3, then addresses 16–24 on row 1/banks 0–2), and the two
+`0b1111` entries are the fully coalesced contiguous loads. The pending
 cycles are the lanes waiting for a later batch — the
 [microarchitecture page](../MICROARCH.md#the-coalescer-one-row-per-grant)
 explains why a lane never waits for a bank, only for its row's turn.

@@ -91,7 +91,9 @@ core margin, not readback margin.
 
 `max slew violation count` rose from 178 to 262, but the **worst
 transition improved** from 506.66 ps to 396.01 ps against the 320 ps
-limit (normalized margin −0.58 → −0.24). Two facts make this a
+limit (normalized margin −0.58 → −0.24). The worst violator in the
+`report_check_types -max_slew -violators` section is `_098774_/A2` at
+396.01 ps (slack −76.01 ps). Two facts make this a
 signal-quality residual, not a timing problem:
 
 - None of the 262 violators is a readback net. The v1 slew storm lived
@@ -170,10 +172,11 @@ The flow log ends with every correctness gate satisfied:
 
 The larger physical outputs of this run — `6_final.def`, `6_final.gds`,
 `6_final.spef`, `6_final.v`, `1_2_yosys.v`, and the finish-stage renders
-— are Git LFS objects. They are not committed here because this workspace
-has no `git-lfs`; regenerate them (see below) or fetch them with
-`git lfs pull` once LFS is available. The committed text artifacts above
-are the measured results.
+— were produced but **not preserved** in this repository: a
+record-keeping gap stated in [`../../../../STATUS.md`](../../../../STATUS.md),
+not a tooling limit. The committed text artifacts above are the measured
+results; `bash tools/run_synth.sh --design bankedwarp` regenerates the
+binaries.
 
 ## Verify
 

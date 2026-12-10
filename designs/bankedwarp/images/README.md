@@ -78,8 +78,10 @@ A grant identifies **which warp** uses a port. The bank mask identifies
 **which banks** that batch uses. The pending-lane mask identifies
 **which lanes** still need service for the warp instruction.
 
-From the repository root, `git lfs pull` retrieves the archived trace.
-To regenerate it without changing the archive:
+The archived trace
+[`bankedwarp_memory.vcd`](bankedwarp_memory.vcd) is committed to this
+repository as a regular file, so no download step is needed. To
+regenerate it without changing the archive:
 
 ```bash
 mkdir -p build
