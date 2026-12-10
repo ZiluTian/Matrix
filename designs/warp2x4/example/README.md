@@ -62,6 +62,7 @@ PC, `beq_0_r<N>` is register `x<N>`:
 
 ```text
 beq_0_pc_8:
+    setp.ne.u32 cond, 0, 0;            // false by default; inactive lanes never branch
     @active setp.eq.u32 cond, r1, r0;  // compare x1 with zero
     @cond bra beq_0_pc_14;             // lane 0 takes the branch
 beq_0_pc_c:
@@ -192,10 +193,12 @@ comes from.
 ## Where this example lands in silicon
 
 The archived [initial ASAP7 run](../pnr/runs/initial/README.md) takes this
-exact RTL through the full ORFS chain and meets the target: worst setup
-slack **0.00 ps** with **0 setup and 0 hold violations** against the
-2,000 ps [constraint.sdc](../constraint.sdc), and an estimated Fmax of
-543.54 MHz. `bash tools/run_synth.sh --design warp2x4` reproduces it: both
+exact RTL through the full ORFS chain and meets the target: **0 setup
+and 0 hold violations** against the 2,000 ps
+[constraint.sdc](../constraint.sdc), with the worst path finishing
+**+160.19 ps** early (the `wns max` line reads 0.00 because no endpoint
+violates) and an estimated Fmax of 543.54 MHz (min period 1,839.81 ps).
+`bash tools/run_synth.sh --design warp2x4` reproduces it: both
 datapaths, the round-robin arbiter, and the shared scratchpad are
 synthesized from [`rtl.f`](../rtl.f) as one hierarchy, with every lane
 register and the branch state becoming flip-flops. When a run finishes,

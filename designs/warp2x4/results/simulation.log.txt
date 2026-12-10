@@ -1,0 +1,19 @@
+warp 1 finished with warp 0 stalled at PC=00000014 (10 bypass grants)
+branch case=beq warp=0 lane=0 out=0000000a
+branch case=beq warp=1 lane=0 out=0000000a
+branch case=beq warp=0 lane=1 out=00000014
+branch case=beq warp=1 lane=1 out=00000014
+branch case=beq warp=0 lane=2 out=00000014
+branch case=beq warp=1 lane=2 out=00000014
+branch case=beq warp=0 lane=3 out=00000014
+branch case=beq warp=1 lane=3 out=00000014
+branch case=uniform warp=0 lane=0 out=0000000a
+branch case=uniform warp=0 lane=1 out=0000000a
+branch case=uniform warp=0 lane=2 out=0000000a
+branch case=uniform warp=0 lane=3 out=0000000a
+branch case=bne warp=0 lane=0 out=00000014
+branch case=bne warp=0 lane=1 out=0000000a
+branch case=bne warp=0 lane=2 out=0000000a
+branch case=bne warp=0 lane=3 out=0000000a
+warp2x4: PASS (divergence, join, independent issue, fault isolation)
+designs/warp2x4/tb/dual_warp_tb.v:192: $finish called at 1151000 (1ps)

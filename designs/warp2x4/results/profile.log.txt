@@ -1,0 +1,112 @@
+sim_profile: warp2x4 trace
+  trace ends at 1151000 ps, 115 clock cycles sampled
+  log $finish at 1151000 ps
+  warp2x4: PASS (divergence, join, independent issue, fault isolation)
+
+Programs (from the log's rom rows):
+  scenario beq, warp 0:
+    00000000  0000008b  lane_id x1
+    00000004  00209093  slli x1, x1, 2
+    00000008  00008663  beq x1, x0, 12
+    0000000c  01400213  addi x4, x0, 20
+    00000010  00c0300b  join 12
+    00000014  00a00213  addi x4, x0, 10
+    00000018  0040300b  join 4
+    0000001c  0240a023  sw x4, 32(x1)
+    00000020  0000200b  halt
+  scenario beq, warp 1:
+    00000100  0000008b  lane_id x1
+    00000104  00209093  slli x1, x1, 2
+    00000108  00008663  beq x1, x0, 12
+    0000010c  01400213  addi x4, x0, 20
+    00000110  00c0300b  join 12
+    00000114  00a00213  addi x4, x0, 10
+    00000118  0040300b  join 4
+    0000011c  0440a023  sw x4, 64(x1)
+    00000120  0000200b  halt
+  scenario bne, warp 0:
+    00000000  0000008b  lane_id x1
+    00000004  00209093  slli x1, x1, 2
+    00000008  00009663  bne x1, x0, 12
+    0000000c  01400213  addi x4, x0, 20
+    00000010  00c0300b  join 12
+    00000014  00a00213  addi x4, x0, 10
+    00000018  0040300b  join 4
+    0000001c  0240a023  sw x4, 32(x1)
+    00000020  0000200b  halt
+  scenario uniform, warp 0:
+    00000000  0000008b  lane_id x1
+    00000004  00209093  slli x1, x1, 2
+    00000008  00000663  beq x0, x0, 12
+    0000000c  01400213  addi x4, x0, 20
+    00000010  0100300b  join 16
+    00000014  00a00213  addi x4, x0, 10
+    00000018  0040300b  join 4
+    0000001c  0240a023  sw x4, 32(x1)
+    00000020  0000200b  halt
+
+Warp 0:
+  cycles per executed instruction:
+    0000200b      26 cycles  halt
+    00008663      20 cycles  beq x1, x0, 12
+    0240a023      15 cycles  sw x4, 32(x1)
+    0000008b       8 cycles  lane_id x1
+    00209093       8 cycles  slli x1, x1, 2
+    00a00213       8 cycles  addi x4, x0, 10
+    0040300b       8 cycles  join 4
+    01400213       6 cycles  addi x4, x0, 20
+    00000000       4 cycles  (no instruction yet — reset or idle)
+    00c0300b       4 cycles  join 12
+    0100300b       4 cycles  join 16
+    00000663       2 cycles  beq x0, x0, 12
+    ... 1 more entries (115 samples total)
+  cycles per fetched PC:
+    00000020      27 cycles
+    00000014      24 cycles
+    0000001c      15 cycles
+    00000000      11 cycles
+    00000004       8 cycles
+    00000008       8 cycles
+    00000018       8 cycles
+    00000010       8 cycles
+    0000000c       6 cycles
+  lane utilization: nonzero mask in 115 of 115 cycles, average 3.15 of 4 lanes
+  fetch-stall cycles: 17
+  split-state cycles: NO_SPLIT=73, TAKEN_PATH=28, FALLTHROUGH_PATH=14
+
+Warp 1:
+  cycles per executed instruction:
+    0000200b      91 cycles  halt
+    0440a023       5 cycles  sw x4, 64(x1)
+    00000000       4 cycles  (no instruction yet — reset or idle)
+    0000008b       3 cycles  lane_id x1
+    00209093       2 cycles  slli x1, x1, 2
+    00008663       2 cycles  beq x1, x0, 12
+    00a00213       2 cycles  addi x4, x0, 10
+    0040300b       2 cycles  join 4
+    01400213       2 cycles  addi x4, x0, 20
+    00c0300b       2 cycles  join 12
+  cycles per fetched PC:
+    00000120      92 cycles
+    0000011c       5 cycles
+    00000000       3 cycles
+    00000100       3 cycles
+    00000104       2 cycles
+    00000108       2 cycles
+    00000114       2 cycles
+    00000118       2 cycles
+    0000010c       2 cycles
+    00000110       2 cycles
+  lane utilization: nonzero mask in 115 of 115 cycles, average 3.86 of 4 lanes
+  fetch-stall cycles: 0
+  split-state cycles: NO_SPLIT=107, TAKEN_PATH=4, FALLTHROUGH_PATH=4
+
+Execution-grant arbitration (issue bus):
+  0b00 (idle): 62 cycles
+  0b01 (warp 0): 41 cycles
+  0b10 (warp 1): 12 cycles
+Cycles with a fault asserted: 2
+
+Log results:
+  16 branch lane outputs
+[profile] log: build/warp2x4-profile.log  trace: build/warp2x4-profile.vcd

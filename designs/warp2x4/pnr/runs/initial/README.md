@@ -5,17 +5,18 @@ flow through final GDS on the pinned toolchain. This run implements two
 resident four-lane warps sharing one issue slot and a 128-byte
 scratchpad, with a round-robin arbiter between them.
 
-The clock target was met: worst setup slack was **0.00 ps** with **0
-setup and 0 hold violations** against the [2,000 ps](../../../constraint.sdc)
-constraint, and the detailed router converged to **0** routing
-violations. This is a single clean run, so there is no fix iteration to
+The clock target was met: **0 setup and 0 hold violations** against the
+[2,000 ps](../../../constraint.sdc) constraint, with the worst path
+finishing **+160.19 ps** early (the `wns max` line reads 0.00 because
+no endpoint violates), and the detailed router converged to **0**
+routing violations. This is a single clean run, so there is no fix iteration to
 compare against; see the [VerCore runs](../../../../vercore/pnr/runs/README.md)
 for a worked example of a design that missed its target and was improved.
 
 | Metric | Recorded result |
 | --- | --- |
 | Clock target | 2,000 ps (500 MHz) |
-| Extracted setup and hold | 0 setup and 0 hold violations; setup WNS/TNS both 0.00 ps |
+| Extracted setup and hold | 0 setup and 0 hold violations; setup WNS/TNS both 0.00 ps; worst slack +160.19 ps (MET) |
 | Timing estimate | Minimum period 1,839.81 ps; estimated Fmax 543.54 MHz |
 | Standard-cell area | 9,559.65 µm² |
 | Die | 149.849 × 149.849 µm (design area 9,560 µm² at 48 % utilization) |
@@ -35,10 +36,12 @@ for a worked example of a design that missed its target and was improved.
 
 The larger physical outputs of this run — `6_final.def`, `6_final.gds`,
 `6_final.spef`, `6_final.v`, `1_2_yosys.v`, and the finish-stage
-placement and routing renders — are Git LFS objects. They are not
-committed here because this workspace has no `git-lfs`; regenerate them
-(see below) or fetch them with `git lfs pull` once LFS is available. The
-committed text artifacts above are the measured results.
+placement and routing renders — are Git LFS object types in this
+repository, but they were **not preserved** for this run. That is a
+record-keeping gap, not a tooling limit: `git-lfs` is installed here and
+carries the other designs' GDS. Regenerate them with
+`bash tools/run_synth.sh --design warp2x4`; the committed text
+artifacts above are the measured results.
 
 ## How the routing DRC reached zero
 

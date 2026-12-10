@@ -43,7 +43,11 @@ and areas exported from the pre-route database.
 
 ![Warp2x4 physical placement with area labels for both warps, scratchpad, and issue arbiter](physical_floorplan.png)
 
-The areas come from the pre-route `3_place.odb` of the ASAP7 flow.
+The areas come from the pre-route `3_place.odb` of the ASAP7 flow that
+produced this figure; its title reads a 147.91 × 147.91 µm die. That
+database was not archived, and the [archived run](../pnr/runs/initial/README.md)
+separately measures a 149.849 × 149.849 µm die, so read the figure for
+placement and the run archive for run metrics.
 Blue marks cells under `warps[0]`, green under `warps[1]`, orange the
 `scratchpad`, and purple the two `prefer_warp1` arbiter state cells.
 Gray holds cells whose hierarchy names were flattened during synthesis,

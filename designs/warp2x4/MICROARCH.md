@@ -116,7 +116,7 @@ From the archived ASAP7 synthesis report
 | Async-reset flops (`DFFASRHQNx1`) | 8,233 | 2 warps × 4 lanes × 1,024 register-file bits, plus both cores' control state |
 | Plain flops (`DFFHQx4`) | 1,024 | the shared 32 × 32-bit scratchpad |
 | Arbiter state | 0.42 µm² (2 cells) | `prefer_warp1`, measured in the [placed layout](images/README.md#physical-floorplan) |
-| Placed groups | warps 1,740.33 µm², scratchpad 373.25 µm² | measured on the 147.91 × 147.91 µm die |
+| Placed groups | warps 1,740.33 µm², scratchpad 373.25 µm² | measured on the pre-route database of the [placement figure](images/README.md#physical-floorplan), whose title reads a 147.91 × 147.91 µm die; the [archived run](pnr/runs/initial/README.md) measures 149.849 × 149.849 µm |
 
 Comparing with [Warp4](../warp4/MICROARCH.md#resources): the second
 warp roughly doubles the flop count (register files dominate), while

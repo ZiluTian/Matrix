@@ -7,6 +7,24 @@ four lanes. Each group has its own instruction address (PC), active
 mask, and lane registers. The tile grants one execute slot per clock
 and shares a 128-byte scratchpad.
 
+## Results at a glance
+
+| Check | Result | Source |
+| --- | --- | --- |
+| RTL simulation | `warp2x4: PASS (divergence, join, independent issue, fault isolation)` | [recorded log](results/simulation.log.txt) |
+| Extracted STA @ 2,000 ps | 0 setup / 0 hold violations; worst slack **+160.19 ps** (MET) | [6_finish.rpt](pnr/runs/initial/6_finish.rpt) |
+| Frequency estimate | min period 1,839.81 ps; **543.54 MHz** | [6_finish.rpt](pnr/runs/initial/6_finish.rpt) |
+| Slew / cap / fanout DRV | 0 violations each (0 slew) | [6_finish.rpt](pnr/runs/initial/6_finish.rpt) |
+| Routing DRC | 0 router violations; no flat KLayout DRC run | [5_route_drc.rpt](pnr/runs/initial/5_route_drc.rpt) |
+| Power / static IR | 67.9 mW vectorless; 1.4% worst (VSS 1.38%, VDD 1.22%) | [6_report.json](pnr/runs/initial/6_report.json), [flow log](pnr/runs/initial/warp2x4_flow.log) |
+| Cell area | 9,054.53 µm² synthesized; 9,559.65 µm² placed stdcells | [synth_stat.txt](pnr/runs/initial/synth_stat.txt), [6_report.json](pnr/runs/initial/6_report.json) |
+| Layout archive | text-only; GDS/DEF/SPEF not preserved, regenerate with the flow | [run notes](pnr/runs/initial/README.md) |
+
+Every row agrees with the [Warp2x4 row of the status
+ledger](../STATUS.md). The [physical-design guide](pnr/README.md)
+explains how each number is read; the
+[results page](results/README.md) holds the simulation logs.
+
 ## A first tour: disagreement inside one warp
 
 When the lanes of a warp disagree about a branch, the hardware cannot
@@ -36,8 +54,13 @@ channels, scratchpad arbitration, and the synthesized resources.
 
 ![Warp2x4 placement colored by two warp groups, scratchpad, and issue arbiter, with measured cell areas](images/physical_floorplan.png)
 
-This view comes from the pre-route `3_place.odb` on a
-**147.91 × 147.91 µm** die. The cells under each warp name total
+This view comes from the pre-route `3_place.odb` of the run that
+produced the figure; its title line reads a **147.91 × 147.91 µm** die.
+That database was not archived, and the [archived initial
+run](pnr/runs/initial/README.md) separately measures a
+**149.849 × 149.849 µm** die, so read the figure for placement and
+group areas and the run archive for run metrics. The cells under each
+warp name total
 **1,740.33 µm²**, the shared scratchpad **373.25 µm²**, and the two
 round-robin arbiter state cells **0.42 µm²**. Cells whose hierarchy
 names were flattened during synthesis stay gray and are not assigned
@@ -108,7 +131,8 @@ bash tools/run_sim.sh warp2x4 build/warp2x4.vvp
 ```
 
 Look for `warp 1 finished with warp 0 stalled` and then `warp2x4: PASS`.
-The [worked example](example/README.md#4-reproduce-and-read-the-outputs)
+The [recorded outputs](results/README.md) archive this regression and
+the profiler run. The [worked example](example/README.md#4-reproduce-and-read-the-outputs)
 shows the ROM, register values, waveform, and host readback. The
 [RTL guide](rtl/README.md) links to the scheduler and explains the
 ports and branch encoding.
@@ -123,6 +147,8 @@ The shared ORFS runner maps `dual_warp_tile` to ASAP7 with a 2,000 ps clock
 target. Synthesis writes `1_2_yosys.v` in
 `/root/ORFS-may/flow/results/asap7/warp2x4/base/` by default. Omit `synth`
 to run through GDS. Check `6_finish.rpt` in the corresponding `reports/`
-tree for achieved timing. Both warp datapaths are instantiated in RTL;
-they share issue bandwidth and scratchpad, with no dedicated placement
-regions.
+tree for achieved timing; the [physical-design guide](pnr/README.md)
+walks the flow configuration, the archived
+[initial run](pnr/runs/initial/README.md), and the timing diagnosis.
+Both warp datapaths are instantiated in RTL; they share issue bandwidth
+and scratchpad, with no dedicated placement regions.
