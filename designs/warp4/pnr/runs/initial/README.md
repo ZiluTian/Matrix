@@ -26,6 +26,7 @@ were reserved for individual lanes.
 | Artifact | What to inspect |
 | --- | --- |
 | [`1_2_yosys.v`](1_2_yosys.v), [`synth_stat.txt`](synth_stat.txt) | The technology-mapped netlist and Yosys cell statistics. |
+| [`warp4_flow.log`](warp4_flow.log) | Full OpenROAD flow transcript. Per-stage `Report metrics` blocks give the design area and utilization after floorplan, global place, resizer, detailed place, CTS, global route, and finish; the CTS block records the clock-tree sink count and clustering. |
 | [`2_floorplan_final.rpt`](2_floorplan_final.rpt) | Early timing before clock-tree synthesis and routing. |
 | [`6_final.def`](6_final.def), [`6_final.gds`](6_final.gds) | Placed and routed geometry and the streamed layout. |
 | [`6_final.v`](6_final.v), [`6_final.sdc`](6_final.sdc), [`6_final.spef`](6_final.spef) | Finished netlist, constraints, and extracted parasitics. |

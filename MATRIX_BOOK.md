@@ -205,6 +205,16 @@ chips; the point is to watch how far an idea can go when you can actually
 *prove* it works. Keep the question in the back of your mind at every rung:
 does it do real work, and can we prove it?
 
+Every design in this part is told the same way, because the method is the
+lesson. Each chapter walks six beats: **what the design must do and the one
+example that proves it**, then the **logical plan** (with a picture), then
+the **RTL and the physical plan**, then the **simulation** and what its
+results mean, then the **physical design stage by stage** — what placement,
+clock-tree synthesis, and routing actually did on the ASAP7 library — and
+finally the **finish report**, read and summarized. When you finish a
+chapter you will have watched one idea travel all the way from a sentence to
+a layout that meets its timing, with the receipts for every step.
+
 ### 3. The smallest complete chip
 
 Start small on purpose. The [counter](designs/counter/README.md) is the
@@ -215,7 +225,22 @@ design — it goes all the way through simulation, synthesis, place-and-route,
 and DRC, exactly like the big designs later. Learning the whole workflow on
 the smallest possible thing is the fastest way to learn it.
 
-#### The whole control is a priority mux
+#### What it must do, and the running example
+
+The counter has one job: count. It is an 8-bit up-counter with a synchronous
+reset and an enable, so the things it must do are small and complete — count
+up on each enabled clock, hold its value when the enable is low, drop to zero
+on reset, and wrap from 255 back to 0 when it overflows. Those four behaviors
+are the entire contract, and the testbench checks all of them.
+
+The [worked example](designs/counter/example/README.md) that runs through
+this whole chapter is the awkward one: **the wraparound edge**, the 256th
+enabled rising edge, at 2575 ns in the testbench timeline. There, `count` is
+255 (`0xff`) and `enable` is 1, so the counter must roll over to zero. That
+single edge is where a counter is most likely to be wrong, so it is where we
+aim the proof.
+
+#### The logical plan
 
 There is no state-machine here, no finite-state machine, no controller. The
 entire behavior is one register update, and the priority order *is* the
@@ -231,28 +256,39 @@ Reset is **synchronous**: it takes effect on a rising clock edge. The
 next-state logic selects zero when `reset` is high, and the flip-flops
 capture that zero on the edge.
 
-The [synthesis report](designs/counter/pnr/runs/smoke/synth_stat.txt)
-calls each storage cell `DFFHQx4_ASAP7_75t_R`, shortened here to
-`DFFHQx4`. It is a **one-bit D flip-flop**: on the rising edge of `CLK`,
-it samples its data input `D` and updates its output `Q`. Between
-rising edges, `Q` holds the stored bit. The `x4` suffix identifies the
-cell's output-drive variant, which affects how it drives the connected
-logic; it still stores just one bit. The cell has no reset or enable
-pin. The logic in front of `D` implements the table above, including hold
-by feeding the current value back. Eight cells store the eight bits
-of `count`.
-
 ![Counter datapath: count feeds an incrementer and next-value selection logic, then is stored in an eight-bit register](designs/counter/images/counter_datapath.svg)
 
-#### The worked example: the wraparound edge
+Here is how the running example maps onto that plan. At the wraparound edge,
+`reset` is 0 and `enable` is 1, so the middle row of the table wins: the
+next value is `count + 1`. The 8-bit adder computes `0xff + 1 = 0x100`, but
+there is no ninth bit and no carry flag, so bit 8 is simply dropped and the
+register captures `8'd0`. The example *is* the incrementer and the priority
+mux doing exactly what the table says, at the one moment it is hardest to
+get right.
 
-The [worked example](designs/counter/example/README.md) predicts and checks
-the interesting edge: the 256th enabled rising edge, at 2575 ns in the
-testbench timeline. There, `count = 255 = 0xff` and `enable = 1`; the 8-bit
-adder produces `0x100`, bit 8 is dropped (no carry flag exists), and
-`count <= 8'd0`. The testbench samples at the following falling edge (2580
-ns) and checks `count === step[7:0]` with `step = 256` → `0`. A passing run
-proves all 258 checks from reset through wrap. A fresh run prints:
+#### RTL and the physical plan
+
+The RTL is a single module, `demo_counter`, with five ports: `clk`, `reset`,
+`enable`, and the eight-bit `count` output. No submodules, no memories — the
+[synthesis report](designs/counter/pnr/runs/smoke/synth_stat.txt) calls each
+storage cell `DFFHQx4_ASAP7_75t_R`, shortened here to `DFFHQx4`. It is a
+**one-bit D flip-flop**: on the rising edge of `CLK`, it samples its data
+input `D` and updates its output `Q`; between edges, `Q` holds. The `x4`
+suffix identifies the cell's output-drive variant. The cell has no reset or
+enable pin, so the logic in front of `D` implements the table above,
+including hold by feeding the current value back. Eight cells store the eight
+bits of `count`.
+
+The physical plan is set in `config.mk` and the SDC: a 20 × 20 µm die with a
+16 × 16 µm core, a low 0.30 place density (room for the ASAP7 power straps),
+and a 1,000 ps clock constraint. That is the whole target: count correctly,
+and fit inside 1,000 ps per clock.
+
+#### Simulation: does it work?
+
+The testbench drives reset, hold, increment, and the wrap, sampling on the
+falling edge and checking `count === step[7:0]`. A passing run proves all
+258 checks from reset through wrap. A fresh run prints:
 
 ```text
 counter: PASS (reset, hold, increment, wrap)
@@ -264,15 +300,53 @@ would *fail* if the hardware got it wrong, ran it, and compared. The counter
 counted — which is the one job it will ever have — and it counted correctly
 all the way around.
 
-#### What the silicon says
+#### Physical design, stage by stage
 
-The archived [smoke run](designs/counter/pnr/runs/smoke/README.md) maps the
-design to 8 `DFFHQx4` flops — exactly one per `count` bit — and 6.62 µm² of
-cell area. Routed at the 1,000 ps constraint, it finishes with 0
-setup/hold violations and a minimum period of 201.41 ps. The KLayout DRC
-pass reports 553 flat markers on the asap7deck; those are geometry flags,
-not timing (chapter 8). The [microarchitecture page](designs/counter/MICROARCH.md)
-collects the rest.
+Now the same design becomes geometry. The archived [smoke
+run](designs/counter/pnr/runs/smoke/README.md) walks the OpenROAD flow, and
+the counter is small enough that you can picture every step:
+
+- **Floorplan.** The 20 × 20 µm die and core are defined, and the tool
+  reports early timing under ideal clocks and wire-load estimates: worst
+  slack **+812.56 ps**, minimum period 187.44 ps. That early number is
+  optimistic on purpose — there is no real clock tree or wire yet — and it
+  exists to catch a design that is hopeless before spending time on it.
+- **Place.** The synthesizer maps the design to 8 `DFFHQx4` flops — exactly
+  one per `count` bit — plus the incrementer and mux logic, for **6.62 µm²**
+  of cell area. The [placement image](designs/counter/images/physical_floorplan.png)
+  shows the cells sitting in the die.
+- **Clock-tree synthesis.** The single clock is buffered and distributed to
+  the eight flip-flops so they all capture on the same edge.
+- **Route.** The detailed router connects everything. The archived
+  [`5_route_drc.rpt`](designs/counter/pnr/runs/smoke/5_route_drc.rpt) is
+  empty because the router recorded **zero** violations.
+
+The counter's run predates the per-stage flow-log archive, so the floorplan
+and finish reports above are the bookends; `make synth DESIGN=counter`
+reproduces the whole walk.
+
+#### The finish report
+
+The [finish report](designs/counter/pnr/runs/smoke/6_finish.rpt) is the
+verdict, measured after routing and extraction — the realistic numbers, not
+the optimistic floorplan ones:
+
+| Reading | Value | What it means |
+| --- | --- | --- |
+| Setup / hold violations | 0 / 0 | Timing met at the 1,000 ps target |
+| Worst slack | **+798.59 ps** | The critical path misses its deadline by nearly 0.8 ns — comfortable |
+| Minimum period | 201.41 ps | The design *could* run at ~4,965 MHz; the 1,000 ps target has huge margin |
+| Clock skew (setup) | 1.16 ps | The clock arrives at nearly the same instant everywhere |
+| Slew / fanout / cap | 0 / 0 / 0 | No signal-quality flags |
+| Vectorless power | 0.027 mW | Tiny — eight flops and a little logic |
+| Detailed-route DRC | 0 (empty report) | The router found nothing to flag |
+| Flat KLayout DRC | 553 markers | Geometry flags on the educational deck, not timing (chapter 8) |
+
+Read that way, the finish report says exactly what the counter promised: it
+counts, it wraps, and it does so with a layout that meets timing with room to
+spare. The 553 KLayout markers are the one number to keep in proportion —
+they are geometry flags from the asap7deck check, discussed in chapter 8,
+not evidence of a timing problem.
 
 *Real-workload check:* 258 self-checks from reset through the 256th edge —
 the counter doing its one job, and a layout that meets timing with room to
@@ -301,86 +375,217 @@ kernel.
 The idea being built up is **SIMT** — single-instruction, multiple-thread —
 the model real GPUs use: one instruction is fetched and decoded, then
 executed simultaneously on many lanes, each lane with its own data. It sounds
-like a lot. It becomes tractable one decision at a time.
+like a lot. It becomes tractable one decision at a time. Each of the three
+designs below gets the same six beats, with the emphasis on what that design
+adds.
 
 #### Warp4: vector add under a mask
 
-The kernel is a vector add stored in the testbench ROM as eight words:
-`lane_id x1`, `slli`, two `lw`, `addi`, `set_mask 0xf`,
-`add x4, x2, x3` (`00310233`), `sw x4, 32(x1)`, `halt` (`0000200b`). In
-plain terms: every lane figures out its own id, loads two numbers from
-shared memory, adds them, and stores the result — but only the lanes the
-mask allows. The [profiler](tools/README.md#assemble-and-profile-warp-programs)
-reads the same words back as disassembly and samples the waveform:
-**193 clock cycles**, 19 unique words, and a per-lane write histogram that
-shows lane 2 writing `x4` twice fewer times than lane 0 — because the `0xb`
-launch masks lane 2 out of the `add`. The fault test masks the load to
-`0b0001`: lanes 1–3 would address bytes 128–136, outside the 128-byte
-scratchpad, and only lane 0's load runs.
+**What it must do, and the running example.** Warp4 must execute one warp —
+four lanes sharing a program counter — on a kernel, honoring a lane mask that
+says which lanes are allowed to act. The [worked
+example](designs/warp4/example/README.md) is a vector add stored in the
+testbench ROM as eight words: `lane_id x1`, `slli`, two `lw`, `addi`,
+`set_mask 0xf`, `add x4, x2, x3` (`00310233`), `sw x4, 32(x1)`, `halt`
+(`0000200b`). In plain terms: every lane figures out its own id, loads two
+numbers from shared memory, adds them, and stores the result — but only the
+lanes the mask allows. That kernel is the thread we pull through all six
+beats.
+
+**The logical plan.**
 
 ![Warp4 logical floorplan: shared fetch and decode drive four lanes with private register files; one lane at a time accesses the scratchpad](designs/warp4/images/warp4_tile.svg)
 
-The archived initial run maps the tile to 34,086 cells and 4,882.40 µm²
-(4,041 async-reset + 1,024 plain flops) and meets the 2,000 ps target: 0
-setup/hold violations, 554.1 MHz estimate, with 90 slew violations recorded
-as a residual. (A "slew" violation means a signal's voltage is changing too
-slowly for the library's taste — a signal-quality flag, not a timing miss.)
+Shared fetch and decode feed four lanes, each with a private register file,
+and the lanes take turns at the single scratchpad port. The running example
+maps directly: the `set_mask 0xf` instruction is the lane mask, and the
+profiler's per-lane write histogram shows lane 2 writing `x4` **twice fewer**
+times than lane 0 — because the `0xb` launch masks lane 2 out of the `add`.
+The plan and the example agree, and the disagreement between lanes is the
+evidence that the mask works.
+
+**RTL and the physical plan.** The tile is five modules — `regfile`,
+`rv32_alu`, `warp_decode`, `warp_core`, `gpu_warp_tile` — and it reuses the
+VerCore register file and ALU rather than reinventing them. The physical plan
+targets 45% core utilization, 0.55 place density, a 2,000 ps clock, on a
+112.162 µm square die.
+
+**Simulation: does it work?** A fresh run prints:
+
+```text
+warp4: PASS (vector add, mask, shared scratchpad, faults)
+```
+
+The [profiler](tools/README.md#assemble-and-profile-warp-programs) reads the
+same words back as disassembly and samples the waveform: **193 clock
+cycles**, 19 unique words, and that per-lane write histogram. The fault test
+masks the load to `0b0001`: lanes 1–3 would address bytes 128–136, outside
+the 128-byte scratchpad, and only lane 0's load runs — the fault path is
+checked too, not just the happy path.
+
+**Physical design, stage by stage.** The archived [flow
+log](designs/warp4/pnr/runs/initial/warp4_flow.log) records the design's
+area and utilization after every stage, and the story it tells is the one
+you'd expect:
+
+| Stage | Placed area (µm²) | Utilization | What happened |
+| --- | --- | --- | --- |
+| Floorplan | 5,104 | 47% | Die defined; early slack +903.83 ps under ideal clocks |
+| Global + detailed place | 4,956 | 46% | Cells placed; the resizer trims oversized ones, so area dips |
+| Clock-tree synthesis | 5,123 | 47% | Clock tree added: 5,065 sinks clustered into 252 groups on `BUFx24` buffers; area jumps |
+| Route → finish | 5,123 | 47% | Wires routed; area holds |
+
+The dip at place and the jump at CTS are the two honest signatures of a
+physical flow: placement optimizes, then the clock tree adds real buffers.
+Timing follows the same arc — early slack +903.83 ps is optimistic, and the
+extracted finish tells the real story (next beat).
+
+**The finish report.** From the [finish
+report](designs/warp4/pnr/runs/initial/6_finish.rpt): 0 setup/hold
+violations at the 2,000 ps target, worst slack **+195.27 ps**, minimum
+period 1,804.73 ps (a 554.10 MHz estimate), setup skew 23.23 ps, and **90
+max-slew violations** kept as a documented residual — a "slew" violation
+means a signal's voltage is changing too slowly for the library's taste, a
+signal-quality flag, not a timing miss. Vectorless power is 35.3 mW with a
+1.3% worst static IR drop, and the detailed router recorded zero DRC
+violations. The tile meets its clock, and the one blemish is named and
+explained rather than hidden.
 
 #### Warp2x4: two warps, one issue slot
 
-Real programs don't execute the same instruction on every thread forever.
-Sometimes threads disagree — one takes a branch, another doesn't — and the
-hardware has to juggle them. Warp2x4 instantiates the warp core twice
-(`ENABLE_DIVERGENCE=1`) with entry PCs `0x000` and `0x100`, and adds the
-round-robin issue arbiter and the branch-split protocol (`NO_SPLIT` /
-`TAKEN_PATH` / `FALLTHROUGH_PATH`). The testbench's `beq` program diverges,
-defers the fallthrough, and rejoins at a `join` PC. The profiler counts the
-run: **115 cycles**, 17 fetch-stall cycles (the testbench withholds warp 0's
-first taken-path instruction on purpose), split-state timeline 73/28/14, and
-grant arbitration 62 idle / 41 warp 0 / 12 warp 1. The headline behavior the
-[worked example](designs/warp2x4/example/README.md) follows is:
+**What it must do, and the running example.** Real programs don't execute the
+same instruction on every thread forever. Sometimes threads disagree — one
+takes a branch, another doesn't — and the hardware has to juggle them.
+Warp2x4 must run two warps that can diverge and rejoin, sharing one issue
+slot fairly. The [worked example](designs/warp2x4/example/README.md) is a
+`beq` program that diverges, defers the fallthrough, and rejoins at a `join`
+PC.
+
+**The logical plan.**
+
+![Warp2x4 logical floorplan: two warp cores with a round-robin issue arbiter and a branch-split protocol](designs/warp2x4/images/warp2x4_tile.svg)
+
+Warp2x4 instantiates the warp core twice (`ENABLE_DIVERGENCE=1`) with entry
+PCs `0x000` and `0x100`, and adds the round-robin issue arbiter and the
+branch-split protocol (`NO_SPLIT` / `TAKEN_PATH` / `FALLTHROUGH_PATH`). The
+example maps onto it exactly: the `beq` splits the two warps down different
+paths, the arbiter grants the single issue slot between them, and the join
+reconverges. The headline behavior the example follows is:
 
 ```text
 warp 1 finished with warp 0 stalled at PC=00000014 (10 bypass grants)
 ```
 
 That single line is the whole point of the design: two warps, sharing one
-issue slot, getting out of each other's way correctly. The archived run maps
-to 9,054.53 µm² (8,233 + 1,024 flops), 0 setup/hold violations at 2,000 ps,
-543.54 MHz estimate, 0 slew violations, and a 67.9 mW vectorless power
-estimate.
+issue slot, getting out of each other's way correctly.
+
+**RTL and the physical plan.** The tile reuses Warp4's `warp_core` and adds
+`dual_warp_tile` on top; the register file and ALU are still VerCore's. Same
+physical plan as Warp4 — 45% utilization, 0.55 place density, 2,000 ps
+clock — but on a larger 149.849 µm die, because there are now two of
+everything.
+
+**Simulation: does it work?** A fresh run prints:
+
+```text
+warp2x4: PASS (divergence, join, independent issue, fault isolation)
+```
+
+The profiler counts the run: **115 cycles**, 17 fetch-stall cycles (the
+testbench withholds warp 0's first taken-path instruction on purpose), a
+split-state timeline of 73/28/14, and grant arbitration of 62 idle / 41 warp
+0 / 12 warp 1. The numbers say the arbiter really did spend its cycles
+splitting the difference between two warps.
+
+**Physical design, stage by stage.** The [flow
+log](designs/warp2x4/pnr/runs/initial/warp2x4_flow.log) tells the same
+structural story as Warp4, at twice the scale:
+
+| Stage | Placed area (µm²) | Utilization | What happened |
+| --- | --- | --- | --- |
+| Floorplan | 9,484 | 47% | Early slack +933.10 ps under ideal clocks |
+| Global + detailed place | 9,240 | 46% | Resizer trims; area dips |
+| Clock-tree synthesis | 9,559 | 48% | 9,257 sinks clustered into 460 groups; area jumps |
+| Route → finish | 9,560 | 48% | Wires routed; area holds |
+
+**The finish report.** From the [finish
+report](designs/warp2x4/pnr/runs/initial/6_finish.rpt): 0 setup/hold
+violations at 2,000 ps, worst slack **+160.19 ps**, minimum period 1,839.81
+ps (543.54 MHz estimate), setup skew 23.52 ps, and **zero** slew violations
+— cleaner signal quality than Warp4. Vectorless power is 67.9 mW with a 1.4%
+worst static IR drop, and the router recorded zero DRC violations. Two warps,
+one issue slot, timing met.
 
 #### BankedWarp: coalescing, and a timing fix that earns its keep
 
-The last warp design tackles memory. Real memory accesses are wasteful if
-you serve them one lane at a time; real GPUs *coalesce* them — gather the
-addresses a warp touches and serve them together. BankedWarp replaces the
-one-lane-at-a-time memory port with four banks of shared memory and a
-per-warp coalescer: each grant serves one 16-byte row, masked to the banks
-the addresses actually touch. The split-line load `12, 16, 20, 24` produces
-bank masks `0b1000` (bank 3, row 0) then `0b0111` (banks 0–2, row 1) — the
-profiler's load-bank histogram shows each mask exactly once in a 189-cycle
-run.
+**What it must do, and the running example.** The last warp design tackles
+memory. Real memory accesses are wasteful if you serve them one lane at a
+time; real GPUs *coalesce* them — gather the addresses a warp touches and
+serve them together. BankedWarp must do that with four banks of shared memory
+and a per-warp coalescer. The [worked example](designs/bankedwarp/example/README.md)
+is a split-line load of `12, 16, 20, 24`, which touches two rows and should
+produce two bank grants.
 
-This profile also carries the repository's clearest timing story, and it's
-worth telling carefully, because it's what real engineering feels like. The
-v1 run **missed** the 2,000 ps target on the host-readback output: 17 setup
-violations, all on that port. (A "setup violation" means a signal arrived too
-late for the clock edge that was supposed to capture it — the chip would
-miss its beat.) The fix was function-preserving: the host gets its own direct
-read path, `host_word[bank] = words[host_row]`, identical to the muxed path
-by the mutual exclusion of `host_ready_o` (no host access while any warp is
-active). And here's the part that separates real hardware work from
-wishful thinking: **function was re-verified before the layout was re-run.**
-Only then did the v2 re-run close timing: 0 violations, worst slack
-**+223.23 ps**, 562.82 MHz estimate. The
-[v2 archive](designs/bankedwarp/pnr/runs/v2/README.md) documents the residual
-honestly: 262 max-slew DRV violations (worst 396.01 ps against the 320 ps
-limit) as a signal-quality residual, timing itself fully met. The
-[v1 failure](designs/bankedwarp/pnr/runs/v1/README.md) is archived beside
-it, because the failure is part of the evidence.
+**The logical plan.**
 
 ![BankedWarp logical floorplan: two warps with separate coalescers, three grant paths, and four shared banks](designs/bankedwarp/images/bankedwarp_tile.svg)
+
+Each grant serves one 16-byte row, masked to the banks the addresses actually
+touch. The example maps onto it precisely: the split-line load produces bank
+masks `0b1000` (bank 3, row 0) then `0b0111` (banks 0–2, row 1), and the
+profiler's load-bank histogram shows each mask **exactly once** in a
+189-cycle run. Coalescing happened, and it happened the right number of
+times.
+
+**RTL and the physical plan.** BankedWarp adds `coalesce_line` and
+`banked_warp_tile` to the Warp4 core; the register file and ALU are still
+VerCore's. The physical plan is unchanged (45% utilization, 0.55 place
+density, 2,000 ps clock) on a 154.882 µm die — the largest warp tile, because
+the memory system is now four banks wide.
+
+**Simulation: does it work?** A fresh run prints:
+
+```text
+bankedwarp: PASS (coalescing, split lines, broadcast, overlap, masking, faults)
+```
+
+That PASS line is a checklist of the memory behaviors the design promises —
+coalescing, split lines, broadcast, overlap, masking, and the fault paths —
+and the profiler confirms the coalesced load splits across banks exactly once
+per mask.
+
+**Physical design, stage by stage — and a failure worth keeping.** BankedWarp
+carries the repository's clearest timing story, and it's worth telling
+carefully, because it's what real engineering feels like. The v1 run
+**missed** the 2,000 ps target on the host-readback output: 17 setup
+violations, all on that port. (A "setup violation" means a signal arrived too
+late for the clock edge that was supposed to capture it — the chip would miss
+its beat.) The fix was function-preserving: the host gets its own direct read
+path, `host_word[bank] = words[host_row]`, identical to the muxed path by the
+mutual exclusion of `host_ready_o` (no host access while any warp is active).
+And here's the part that separates real hardware work from wishful thinking:
+**function was re-verified before the layout was re-run.** Only then did the
+v2 re-run happen. The [v2 flow
+log](designs/bankedwarp/pnr/runs/v2/bankedwarp_flow.log) records the stage
+progression:
+
+| Stage | Placed area (µm²) | Utilization | What happened |
+| --- | --- | --- | --- |
+| Floorplan | 10,140 | 47% | Early slack +898.64 ps under ideal clocks |
+| Global + detailed place | 9,877 | 46% | Resizer trims; area dips |
+| Clock-tree synthesis | 10,210 | 47% | 9,263 sinks clustered into 470 groups; area jumps |
+| Route → finish | 10,210 | 47% | Wires routed; area holds |
+
+**The finish report.** The [v2 finish
+report](designs/bankedwarp/pnr/runs/v2/6_finish.rpt) closes the story: 0
+setup/hold violations, worst slack **+223.23 ps**, minimum period 1,776.77 ps
+(562.82 MHz estimate), setup skew 26.15 ps. The [v2
+archive](designs/bankedwarp/pnr/runs/v2/README.md) documents the residual
+honestly: 262 max-slew DRV violations (worst 396.01 ps against the 320 ps
+limit) as a signal-quality residual, timing itself fully met. Vectorless
+power is 51.7 mW with a 0.9% worst static IR drop. The
+[v1 failure](designs/bankedwarp/pnr/runs/v1/README.md) is archived beside it,
+because the failure is part of the evidence.
 
 If you take one thing from this chapter into your own work, take this: the
 first version missing timing is not a disaster, it's the job. What matters is
@@ -416,27 +621,18 @@ modern workload, from graphics to language models, is secretly matrix
 multiplication. Build the matrix machine and a huge slice of "real work"
 runs on it.
 
-#### The opening experiment
+#### What it must do, and the running example
 
-From the repository root, with Icarus Verilog and Python 3 (commands
-verified fresh on 2026-12-10):
+The tile must compute a matrix product the way a systolic array does: stream
+the operands in, let each cell accumulate its partial sum, and read the
+answers out — and it must do that *correctly*, including for signed numbers,
+under input stalls, and across restarts. The running example that proves it
+is a product you can check by hand: `C[0,0] = -24` from the fixed operands
+`[1,-2,3] · [4,5,-6]`. If the tile gets −24 right, including the signs, the
+core arithmetic is trustworthy. We then scale the same tile up to a 5×3
+times 3×5 matmul and check every output against a CPU.
 
-```bash
-bash tools/run_sim.sh tpu build/tpu.vvp
-python3 designs/tpu/example/run_matmul.py designs/tpu/example/edge_tiles.json \
-  --vvp build/tpu.vvp --profile build/matmul.csv
-```
-
-The testbench prints `tpu: PASS (signed MACs, input stalls, restart, K=255,
-invalid K)` and checks `C[0,0] = -24` from the fixed operands
-`[1,-2,3] · [4,5,-6]`. The runner then multiplies a 5×3 matrix by a 3×5
-matrix — output 5×5, so four launches on the 4×4 array — and checks every
-output against a CPU reference. The first row is
-`[-24, -28, 14, -13, 378]`, and the profile shows **9 busy cycles per
-launch**: three accepted input beats plus six cycles for the operands to
-finish moving through the array.
-
-#### How the array works
+#### The logical plan
 
 ![TPU microarchitecture: skew delays feed a 4x4 output-stationary array; A hops east, B hops south, each cell keeps its sum](designs/tpu/images/microarchitecture.svg)
 
@@ -455,42 +651,84 @@ The elegance worth savoring: because of the skew, every cell is busy every
 cycle once the array is full. No cell waits. Data flows in one edge, gets
 multiplied on the way, and the answers collect at the far side. That's what
 "output-stationary" means — each cell holds onto its own running sum and
-lets the operands stream past.
+lets the operands stream past. The running example maps onto this exactly:
+the three accepted pairs for `C[0,0]` meet at cell `(0,0)` and contribute `4`,
+`-10`, and `-18` to the sum `-24`, which the host reads back as `ffffffe8`
+(the 32-bit two's-complement encoding).
 
-#### The matrix lab: change one thing, measure again
+#### RTL and the physical plan
 
-The [matmul lab](designs/tpu/example/MATMUL_LAB.md) is the repository's
-cleanest input→hardware→output trace, and it's the best example in the whole
-book of "predict, run, compare" done right. The first beat of tile `(0,0)` is
-`ff000401 f901fa04`: read least-significant byte first, that is
-`a[0:4,0] = [1,4,0,-1]` and `b[0,0:4] = [4,-6,1,-7]`. At cell `(0,0)` the
-three accepted pairs contribute `4`, `-10`, and `-18` to the sum `-24`,
-which the host reads back as `ffffffe8` (the 32-bit two's-complement
-encoding). The emitted `.in` files replay directly:
+The RTL is two modules — `systolic_mac` (one processing cell) and `tpu_tile`
+(the 4×4 array plus its controller) — and the whole machine is the array
+geometry you just saw. The physical plan targets 45% core utilization, 0.55
+place density, and a 2,000 ps clock on a 64.005 µm square die: a compact tile,
+because the interesting work happens in the regularity of the array, not in
+peripheral logic.
+
+#### Simulation: does it work?
+
+From the repository root, with Icarus Verilog and Python 3 (commands
+verified fresh on 2026-12-10):
+
+```bash
+bash tools/run_sim.sh tpu build/tpu.vvp
+python3 designs/tpu/example/run_matmul.py designs/tpu/example/edge_tiles.json \
+  --vvp build/tpu.vvp --profile build/matmul.csv
+```
+
+The testbench prints `tpu: PASS (signed MACs, input stalls, restart, K=255,
+invalid K)` and checks `C[0,0] = -24`. The runner then multiplies a 5×3
+matrix by a 3×5 matrix — output 5×5, so four launches on the 4×4 array — and
+checks every output against a CPU reference. The first row is
+`[-24, -28, 14, -13, 378]`. The profiler prints one verbatim line per tile
+launch:
 
 ```text
 TPU_PROFILE 9 3 0 6
-ffffffe8
 ```
 
-busy cycles, accepted beats, stall cycles, drain cycles. Now change one
-thing: inserting two idle edges per tile changes no result but raises busy
-cycles 9 → 11 per launch. Dividing the 75 useful multiply-accumulates by the
-peak MAC slots (`16 × busy`) gives **13.0% utilization without stalls and
-10.7% with** — a measured statement about padding, fill/drain, and host
-stalls, not about cell activity. This is the habit that makes hardware
-engineering honest: you don't argue about whether the array is "fast," you
-change one variable, measure, and let the number speak.
+That is **9 busy cycles per launch**: three accepted input beats, no stalls,
+and six drain cycles for the operands to finish moving through the array.
 
-#### What the silicon says
+The [matmul lab](designs/tpu/example/MATMUL_LAB.md) is the repository's
+cleanest input→hardware→output trace, and the best example in the whole book
+of "predict, run, compare" done right. Now change one thing: inserting two
+idle edges per tile changes no result but raises busy cycles 9 → 11 per
+launch. Dividing the 75 useful multiply-accumulates by the peak MAC slots
+(`16 × busy`) gives **13.0% utilization without stalls and 10.7% with** — a
+measured statement about padding, fill/drain, and host stalls, not about cell
+activity. This is the habit that makes hardware engineering honest: you don't
+argue about whether the array is "fast," you change one variable, measure, and
+let the number speak.
 
-The archived [initial run](designs/tpu/pnr/README.md) maps the tile to 11,954
-cells and 1,411.46 µm² (814 plain flops — the 16 output sums and the skew
-registers dominate) and meets the 2,000 ps target: 0 setup/hold violations,
-933.6 MHz estimate. The measured post-route floorplan labels the logic groups
-whose names survived synthesis.
+#### Physical design, stage by stage
+
+The [flow log](designs/tpu/pnr/runs/initial/tpu_flow.log) records the tile
+becoming geometry:
+
+| Stage | Placed area (µm²) | Utilization | What happened |
+| --- | --- | --- | --- |
+| Floorplan | 1,430 | 46% | Early slack +1,023.81 ps under ideal clocks |
+| Global + detailed place | 1,399 | 45% | Resizer trims; area dips |
+| Clock-tree synthesis | 1,429 | 46% | 814 sinks clustered into 47 groups on `BUFx16f` buffers; area jumps |
+| Route → finish | 1,429 | 46% | Wires routed; area holds |
+
+The measured post-route floorplan labels the logic groups whose names
+survived synthesis.
 
 ![Measured post-route placement of the tensor tile, with named cell groups and measured areas](designs/tpu/images/physical_floorplan.png)
+
+#### The finish report
+
+The [finish report](designs/tpu/pnr/runs/initial/6_finish.rpt) is the
+verdict: 0 setup/hold violations at the 2,000 ps target, worst slack
+**+928.87 ps**, minimum period 1,071.13 ps (a 933.59 MHz estimate), setup
+skew 12.15 ps, and zero slew, fanout, and capacitance violations. Vectorless
+power is a modest 1.6 mW with a 0.2% worst static IR drop — the array is
+small and regular, so it sips power — and the detailed router recorded zero
+DRC violations. Of everything built so far, the TPU has the most timing head-
+room, which is what you'd expect from a design whose critical path is just a
+MAC cell and a sum register.
 
 *Real-workload check:* matrix multiplication — the workload underneath nearly
 every modern algorithm — checked element-by-element against a CPU, with the
@@ -503,15 +741,25 @@ The ladder's deepest rung is also its most convincing. The
 Conductor paper's RISC-V CPU, rebuilt **from the paper's requirements
 document alone** — no source code, just the specification. The full narrative
 lives in the [reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md);
-this chapter summarizes the arc and the verdicts, and links rather than
-duplicates.
+this chapter walks the same six beats and links rather than duplicates.
 
 Why this matters for a public audience: it's the strongest possible answer to
 "can I really do chip design?" If you can rebuild a published CPU from its
 specification, verify it cycle-for-cycle against a reference, and benchmark it
 with real workloads, then the gate really is open. VerCore is the proof.
 
-#### The decisions that shape the machine
+#### What it must do, and the running example
+
+The CPU must execute real RISC-V programs correctly — integer arithmetic,
+branches, loads and stores, multiplies — at the behavior the paper specifies.
+The running example is the `hello` workload: compute a result, check it is
+`42`, then multiply by `3`. It is small enough to trace by hand and real
+enough to exercise the pipeline. We then benchmark with CoreMark, the
+industry-standard embedded benchmark, and an MD5 K-table check.
+
+#### The logical plan
+
+![VerCore pipeline and memory: one instruction followed through IF to WB](designs/vercore/images/vercore_pipeline.png)
 
 The [pipeline figure](designs/vercore/images/vercore_pipeline.png) shows the
 five-stage in-order pipeline (IF, ID, EX, MEM, WB — fetch, decode, execute,
@@ -524,33 +772,50 @@ branch costs exactly one cycle); a **three-tap forwarding** bus (EX distance
 Booth encoding into a Wallace reduction tree and a carry-propagate adder. The
 cache boundary is structural: the 64 KB RAM is behavioral and lives
 **outside** `vercore`, so synthesizing the core alone yields the paper's
-ex-cache area metric (paper: 2,809 µm²) directly.
+ex-cache area metric (paper: 2,809 µm²) directly. The `hello` example maps
+onto this plan as real instructions flowing through those five stages, with
+the forwarding network feeding results forward before they are written back.
 
-![VerCore pipeline and memory: one instruction followed through IF to WB](designs/vercore/images/vercore_pipeline.png)
+#### RTL and the physical plan
 
-#### The harness earned its keep
+The RTL is nine modules — the five pipeline stages (`if_stage`, `id_stage`,
+`ex_stage`, `mem_stage`, `wb_stage`), the register file, the ALU, the ZMMUL
+multiplier, and the `vercore` top. The physical plan targets the paper's
+676 ps clock and 55% core utilization on a 68.150 µm die, and the ex-cache
+boundary means the synthesized area is directly comparable to the paper's
+number.
 
-Here's where "real workloads" stops being a slogan. Verification is
-cycle-exact against Spike, the reference RISC-V simulator
+#### Simulation: does it work?
+
+Verification is cycle-exact against Spike, the reference RISC-V simulator
 ([§4](designs/vercore/VERCORE_REPRODUCTION.md#4-the-verification-harness-cycle-exact-against-spike)):
 directed tests, the `hello` workload (check the result is `42`, then multiply
-by `3`), CoreMark (the industry-standard embedded benchmark), and an MD5
-K-table check. CI runs a small hand-encoded fixture; the full suite
-(`bash designs/vercore/tools/run_all_tests.sh`) needs GCC and Spike. The
-harness caught two real bugs — a shift-amount mux bug in `ex_stage.v` and
-undefined behavior in the MD5 length padding — each documented with its root
-cause ([§5](designs/vercore/VERCORE_REPRODUCTION.md#5-the-bugs-the-harness-caught)).
+by `3`), CoreMark, and an MD5 K-table check. CI runs a small hand-encoded
+fixture; the full suite (`bash designs/vercore/tools/run_all_tests.sh`) needs
+GCC and Spike. The harness caught two real bugs — a shift-amount mux bug in
+`ex_stage.v` and undefined behavior in the MD5 length padding — each
+documented with its root cause
+([§5](designs/vercore/VERCORE_REPRODUCTION.md#5-the-bugs-the-harness-caught)).
 
 Read that again: a CPU that was *supposed* to work, built carefully from a
 specification, still had two real bugs — and the harness found them, because
 it compared against real workloads instead of trusting the author. That's not
 a failure of the process. That's the process working.
 
-#### The timing verdict — and the v2 redesign
+#### Physical design, stage by stage, and the v2 redesign
 
 The physical-design story is the repository's most complete failure-and-fix
 arc, told in
-[§7.5](designs/vercore/VERCORE_REPRODUCTION.md#75-the-timing-verdict--and-the-v2-redesign):
+[§7.5](designs/vercore/VERCORE_REPRODUCTION.md#75-the-timing-verdict--and-the-v2-redesign).
+The [v2 flow log](designs/vercore/pnr/runs/v2/vercore_flow_v2.log) records
+the stage progression of the redesigned core:
+
+| Stage | Placed area (µm²) | Utilization | What happened |
+| --- | --- | --- | --- |
+| Floorplan | 2,354 | 57% | Die and core defined at the paper's 55% target |
+| Global + detailed place | 2,437 | 59% | Cells placed and resized |
+| Clock-tree synthesis | 2,504 | 61% | 1,813 sinks clustered into 90 groups on `BUFx16f` buffers |
+| Route → finish | 2,505 | 61% | Wires routed; the ex-cache area the paper compares against |
 
 - **v1 missed.** The 676 ps (1.479 GHz) target was not met: worst slack
   −521.63 ps, 834.9 MHz estimate, and 159 setup violations, all on one path
@@ -564,26 +829,30 @@ arc, told in
   to `riscv_zmmul_mul.v` because the handshake logic is latency-agnostic.
   Function was re-verified *before* re-running P&R: Spike cycle-exact 5/5
   PASS, CoreMark re-measured at 3,765 iter/s (+2.45% cycles vs v1).
-- **v2 improved everything and still missed.** Worst slack −180.20 ps, 856.2
-  ps period (1,167.9 MHz estimate), 152 setup violations concentrated on
-  multiplier stage 2 (936.7 ps arrival against 756.5 ps required, TNS −17.1
-  µs), power down to 16.2 mW with 0.5–0.6% static IR, router DRC/antenna/hold
-  all 0, 24,363 flat KLayout DRC markers, and 2,505 µm² ex-cache area — 0.89×
-  the paper's 2,809 µm². The +40% frequency and ~3× power cut came at ~115
-  µm² of pipeline registers, well worth it; the residual is documented with
-  its next levers (cut the tree one level earlier, or a three-stage tree).
+
+#### The finish report
+
+The [v2 finish report](designs/vercore/pnr/runs/v2/6_finish.rpt) improved
+everything and still missed, and the book says so with the numbers: worst
+slack **−180.20 ps**, an 856.20 ps period (a 1,167.95 MHz estimate) against
+the 676 ps target, and 152 setup violations concentrated on multiplier stage 2
+(936.7 ps arrival against 756.5 ps required, TNS −17.1 µs). The rest is
+clean: setup skew 17.60 ps, zero slew/fanout/capacitance violations, router
+DRC and antenna all zero, and 24,363 flat KLayout DRC markers. Vectorless
+power is down to 16.2 mW with 0.51–0.59% static IR, and the ex-cache area is
+2,505 µm² — **0.89× the paper's 2,809 µm²**. The +40% frequency and ~3× power
+cut came at ~115 µm² of pipeline registers, well worth it; the residual is
+documented with its next levers (cut the tree one level earlier, or a
+three-stage tree).
 
 This is the most honest chapter in the book, and it's honest on purpose. v2
 *still* missed the timing target — and the book says so, with the numbers,
 the root cause, and the next move written down. That's the culture you'd be
 joining if you picked this up: not "ship it and hope," but "measure it, admit
-it, improve it." The +40% frequency and ~3× power cut are real wins, achieved
-and documented; the remaining gap is real too, and it's on the record.
-
-The [paper comparison](designs/vercore/results/paper_comparison.md) puts the
-reproduction beside the paper's numbers; the
-[microarchitecture page](designs/vercore/MICROARCH.md) maps every deep topic
-to its section.
+it, improve it." The [paper
+comparison](designs/vercore/results/paper_comparison.md) puts the reproduction
+beside the paper's numbers; the [microarchitecture
+page](designs/vercore/MICROARCH.md) maps every deep topic to its section.
 
 *Real-workload check:* CoreMark, MD5, and a `hello` workload, run
 cycle-for-cycle against the Spike reference simulator — a real CPU doing real
@@ -599,6 +868,18 @@ multiplications followed by a little arithmetic. Give it a matrix machine and
 it speaks. That's the whole trick, and it's why the ladder was built in this
 order.
 
+This chapter uses the same six beats, with one honest adjustment: Pico-LLM is
+not a new chip. It is a *workload* run on the TPU tile, so its physical-design
+and finish-report beats are the TPU's, linked rather than repeated.
+
+#### What it must do, and the running example
+
+The model must generate text — continue a prompt — with every matrix product
+computed on the tile, and it must do so correctly enough that we can
+benchmark it on sentences it has never seen. The running example is a
+three-token continuation that ends `purr . <eos>`, and the held-out
+evaluation that follows it.
+
 The model is small on purpose: 36-token vocabulary, eight-token context, one
 attention head. The corpus ([`corpus.py`](designs/tpu/example/corpus.py))
 defines six animal/sound pairs and 12 sentence patterns; training produces 72
@@ -608,13 +889,30 @@ array accumulates exactly in INT32; the host descales. (INT8/INT32 are just
 small and large integer types — the point is that the accumulation is exact,
 no floating-point rounding sneaking in.)
 
-A three-token continuation needs **135 tiles**: 12 for the query/key/value
-projections, 12 for attention scores, value mixing, and the attention output,
-12 for the feed-forward layers, and 9 for the vocabulary projection. The
-walkthrough traces one real dot product — row 3, column 0 of the query
-matrix — through eight signed products (sum `−5645` in INT32, ≈ `−0.7020`
-after descaling) to the cell that computed it, using the skew arrival rule
-from chapter 5. A fresh RTL run prints:
+#### The logical plan
+
+The logical plan is the mapping from model to tile: a three-token continuation
+needs **135 tiles** — 12 for the query/key/value projections, 12 for
+attention scores, value mixing, and the attention output, 12 for the
+feed-forward layers, and 9 for the vocabulary projection. Each tile is one of
+the 4×4 launches from chapter 5. The walkthrough traces one real dot product
+— row 3, column 0 of the query matrix — through eight signed products (sum
+`−5645` in INT32, ≈ `−0.7020` after descaling) to the cell that computed it,
+using the skew arrival rule from chapter 5. The picture is the same TPU
+microarchitecture; what changes is that the operands are now weights and
+activations from a trained model instead of hand-checked test vectors.
+
+#### RTL and the physical plan
+
+There is no new RTL and no new layout. Pico-LLM reuses `tpu_tile` exactly as
+laid out in chapter 5; the model's weights, the INT8 scaling, and the host
+sequencing all live in software around the tile. That is the point of building
+the ladder in this order: the language model needs no new silicon, only the
+silicon you already proved.
+
+#### Simulation: does it work?
+
+A fresh RTL run prints:
 
 ```text
 Pico-LLM: PASS (135 RTL tiles; INT32 products and final logits match CPU)
@@ -624,8 +922,8 @@ generated: purr . <eos>
 
 with step-1 logits `purr=33.577` beating `quack=27.494`. The held-out
 evaluation matches: `12/12 held-out continuations match`, `12/12
-unseen-template continuations match`, token accuracy `72/72 (100.0%)`
-against a majority-token baseline of `24/72 (33.3%)`.
+unseen-template continuations match`, token accuracy `72/72 (100.0%)` against
+a majority-token baseline of `24/72 (33.3%)`.
 
 Stop and appreciate what that last line means. The model was trained on a
 handful of canned sentences, then asked to continue prompts it has **never
@@ -634,6 +932,15 @@ matrix math on the tile you just learned to design. That is the "benchmark
 with real workloads" promise, fully cashed: not a toy that blinks, but a
 trained model evaluated on held-out data, on silicon logic you could rebuild
 yourself.
+
+#### Physical design and the finish report
+
+Both live in chapter 5. The language model runs on the TPU tile, so its
+physical design is the [stage-by-stage walk](#5-the-matrix-machine) and its
+finish report is the [TPU finish report](designs/tpu/pnr/runs/initial/6_finish.rpt)
+— 0 violations at 2,000 ps, a 933.59 MHz estimate, 1.6 mW. Nothing about the
+layout changes when the workload changes from a test matrix to a Transformer;
+that is exactly what "the tile is reusable" means.
 
 The walkthrough also states what this does **not** measure — language
 quality, clock-speed performance, floating-point accuracy — and runs a no-owl
@@ -662,9 +969,9 @@ mechanism for staying honest is
 has each profile actually been taken?" Its legend: **yes** = archived result
 in the repository; **text archive** = the run is archived as text reports,
 but the large binaries (GDS, DEF, SPEF) are not committed and are regenerated
-by the flow command; **—** = no result recorded.
+by the flow command.
 
-#### What each column proves — and what it does not
+#### What each column proves, and what it does not
 
 The STATUS guide is explicit about the limits, and the book repeats them
 because they are the difference between evidence and marketing:
@@ -674,14 +981,25 @@ because they are the difference between evidence and marketing:
   versus schematic — is the check that the drawn layout actually matches the
   circuit. Skipping it is fine for a learning exercise; pretending you did it
   would not be.)
-- **Power/IR exists only for VerCore**, and it is OpenROAD's vectorless
-  estimate plus static rail analysis — not activity-based dynamic power.
-- **A DRC marker count is geometry, not timing.** KLayout markers and router
-  DRT counts never prove or disprove timing closure; the extracted-STA
+- **DRC is two different checks.** "router 0" is the OpenROAD detailed
+  router's own DRC (the archived `5_route_drc.rpt` is empty because it
+  recorded zero violations). The flat KLayout marker counts are a separate
+  geometry check on the streamed GDS, archived only for Counter and VerCore.
+  A DRC marker count never proves or disprove timing; the extracted-STA
   columns (WNS, violations, Fmax estimate) are the timing evidence.
+- **Power and IR are recorded for every profile**, and they are estimates,
+  not measurements. Power is OpenROAD's vectorless estimate from `report_power`
+  — not activity-based dynamic power. Static IR is the worst power-grid rail
+  drop as a percentage of the 0.77 V supply. Counter's run predates the
+  power-grid archive, so it records power but no IR.
+- **A DRC marker count is geometry, not timing.** KLayout markers and router
+  DRC counts never prove or disprove timing closure.
 - **Warp4's 90 slew violations and BankedWarp v2's 262 max-slew DRVs** are
   documented residuals: timing met, signal quality flagged, with the fix
   levers written down.
+- **Per-stage flow logs** are archived beside every run except Counter's, so
+  the area-and-utilization progression quoted in each chapter's physical-design
+  beat is a file you can open, not a number you have to trust.
 
 #### The run archives
 
@@ -797,17 +1115,19 @@ Top modules and timing targets come from each `config.mk` / SDC; cell areas
 and flop counts from the archived synthesis reports linked in the chapters;
 Fmax estimates from the archived finish reports and
 [STATUS.md](designs/STATUS.md). Simulation PASS lines are the fresh runs
-quoted in chapter 9.
+quoted in chapter 9. "Cell area" is the synthesized standard-cell area; the
+per-stage placed area in each chapter's physical-design beat is larger
+because it includes the clock tree and fill cells.
 
-| Design | Top module | Timing target | Cell area (µm²) | Flops | Fmax estimate | Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| [Counter](designs/counter/README.md) | `demo_counter` | 1,000 ps | 6.62 | 8 plain | min period 201.41 ps | [smoke](designs/counter/pnr/runs/smoke/README.md) |
-| [Warp4](designs/warp4/README.md) | `gpu_warp_tile` | 2,000 ps | 4,882.40 | 4,041 async + 1,024 plain | 554.1 MHz | [initial](designs/warp4/pnr/runs/initial/README.md) |
-| [Warp2x4](designs/warp2x4/README.md) | `dual_warp_tile` | 2,000 ps | 9,054.53 | 8,233 async + 1,024 plain | 543.54 MHz | [initial, text](designs/warp2x4/pnr/runs/initial/README.md) |
-| [BankedWarp](designs/bankedwarp/README.md) | `banked_warp_tile` | 2,000 ps | 9,708.57 | 8,239 async + 1,024 plain | 562.82 MHz (v2) | [v1/v2, text](designs/bankedwarp/pnr/runs/README.md) |
-| [TPU](designs/tpu/README.md) | `tpu_tile` | 2,000 ps | 1,411.46 | 814 plain | 933.6 MHz | [initial](designs/tpu/pnr/runs/initial/README.md) |
-| [VerCore](designs/vercore/README.md) | `vercore` | 676 ps (paper) | 2,505 ex-cache (v2) | — | 1,167.9 MHz (v2) | [v1/v2](designs/vercore/pnr/README.md) |
-| [RNG](designs/rng/README.md) | `xorshift32_rng` | 2,000 ps | — | 32 state | — | [pnr guide](designs/rng/pnr/README.md) |
+| Design | Top module | Timing target | Cell area (µm²) | Flops | Fmax estimate | Power (vectorless) | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [Counter](designs/counter/README.md) | `demo_counter` | 1,000 ps | 6.62 | 8 plain | min period 201.41 ps | 0.027 mW | [smoke](designs/counter/pnr/runs/smoke/README.md) |
+| [Warp4](designs/warp4/README.md) | `gpu_warp_tile` | 2,000 ps | 4,882.40 | 4,041 async + 1,024 plain | 554.1 MHz | 35.3 mW | [initial](designs/warp4/pnr/runs/initial/README.md) |
+| [Warp2x4](designs/warp2x4/README.md) | `dual_warp_tile` | 2,000 ps | 9,054.53 | 8,233 async + 1,024 plain | 543.54 MHz | 67.9 mW | [initial, text](designs/warp2x4/pnr/runs/initial/README.md) |
+| [BankedWarp](designs/bankedwarp/README.md) | `banked_warp_tile` | 2,000 ps | 9,708.57 | 8,239 async + 1,024 plain | 562.82 MHz (v2) | 51.7 mW | [v1/v2, text](designs/bankedwarp/pnr/runs/README.md) |
+| [TPU](designs/tpu/README.md) | `tpu_tile` | 2,000 ps | 1,411.46 | 814 plain | 933.6 MHz | 1.6 mW | [initial](designs/tpu/pnr/runs/initial/README.md) |
+| [VerCore](designs/vercore/README.md) | `vercore` | 676 ps (paper) | 2,505 ex-cache (v2) | — | 1,167.9 MHz (v2) | 16.2 mW | [v1/v2](designs/vercore/pnr/README.md) |
+| [RNG](designs/rng/README.md) | `xorshift32_rng` | 2,000 ps | — | 32 state | — | — | [pnr guide](designs/rng/pnr/README.md) |
 
 ### Appendix B: Tools and versions
 
@@ -837,6 +1157,7 @@ placement visualization (`visualization/`).
 | Pico-LLM walkthrough | [designs/tpu/example/README.md](designs/tpu/example/README.md) |
 | Evidence ledger | [designs/STATUS.md](designs/STATUS.md) |
 | Per-run physical reports | `designs/<name>/pnr/runs/` |
+| Per-stage flow transcripts | `designs/<name>/pnr/runs/<run>/<name>_flow.log` |
 | Open-source hardware review | [docs/OPEN_SOURCE_HARDWARE_REVIEW.md](docs/OPEN_SOURCE_HARDWARE_REVIEW.md) |
 
 ---

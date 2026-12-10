@@ -23,6 +23,7 @@ metric.
 | Artifact | What to inspect |
 | --- | --- |
 | [`1_2_yosys.v`](1_2_yosys.v), [`synth_stat.txt`](synth_stat.txt) | Mapped netlist and cell statistics. |
+| [`tpu_flow.log`](tpu_flow.log) | Full OpenROAD flow transcript. Per-stage `Report metrics` blocks give the design area and utilization after floorplan, global place, resizer, detailed place, CTS, global route, and finish; the CTS block records the clock-tree sink count and clustering. |
 | [`2_floorplan_final.rpt`](2_floorplan_final.rpt) | Early timing before placement and routing. |
 | [`6_final.def`](6_final.def), [`6_final.gds`](6_final.gds) | Actual placed and routed geometry and the streamed layout. |
 | [`6_final.v`](6_final.v), [`6_final.sdc`](6_final.sdc), [`6_final.spef`](6_final.spef) | Finished netlist, applied timing constraints, and extracted parasitics. |
