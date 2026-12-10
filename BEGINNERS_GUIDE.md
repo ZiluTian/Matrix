@@ -7,9 +7,10 @@ the smallest designs as the running examples: the counter for a clocked
 design, the warp tiles for a GPU, and VerCore for a full CPU. The
 VerCore CPU has its own deep dive, the
 [VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md).
-The published home of this material is the
-[Background section of the Matrix Book](MATRIX_BOOK.md#background-what-every-rung-assumes);
-this file is the repository's quick-tour copy.
+The Matrix Book separates the
+[chip-design fundamentals](MATRIX_BOOK.md#background-chip-design-fundamentals)
+from the [hands-on Matrix workflow](MATRIX_BOOK.md#9-your-turn-bring-your-own-chip-to-life).
+This guide is a quick tour of both.
 
 | If you want to understand… | Start here |
 | --- | --- |

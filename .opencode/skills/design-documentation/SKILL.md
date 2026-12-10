@@ -133,7 +133,7 @@ fix does not transfer to another.
 6. **Never trade function for timing.** An RTL change can close slack but
    break behavior, so it must pass the design's own functional gate chain
    (testbench `PASS` / directed suite / independent oracle, per the
-   stage-gate table in `MATRIX_BOOK.md`'s "From RTL to layout" section,
+   stage-gate table in `MATRIX_BOOK.md`'s "Stage gates in Matrix" section,
    from the repository root) before P&R is re-run.
    After any RTL edit: re-verify function, then re-run P&R, then re-read
    STA. A fix that misses timing but breaks verification is not a fix.

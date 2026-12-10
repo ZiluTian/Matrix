@@ -255,6 +255,6 @@ mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-v
 | EEMBC CoreMark | Processor benchmark and known-CRC validation | [CoreMark source and run rules](https://github.com/eembc/coremark) |
 | GTKWave and Matplotlib | Waveform inspection and rendered layout and architecture figures | [GTKWave documentation](https://gtkwave.github.io/gtkwave/); [Matplotlib documentation](https://matplotlib.org/stable/) |
 
-See the [book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes)
+See the [book's Environment and tools section](../../MATRIX_BOOK.md#environment-and-tools)
 for the reproduction environment and [`../../tools/run_synth.sh`](../../tools/run_synth.sh)
 for the pinned physical-design toolchain.

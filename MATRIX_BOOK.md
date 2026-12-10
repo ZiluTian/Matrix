@@ -35,33 +35,27 @@ predict what the hardware should do, we run it, and we compare. When they
 match, you have a result. When they don't, you have a bug — and bugs are
 where the learning lives.
 
-A quick note on what this book is. The
-[Background](#background-what-every-rung-assumes) section carries every
-idea the ladder assumes — the repository's one contract, RTL, simulation,
-the flow from RTL to layout, and how to read the results — so a first-time
-reader can follow every chapter without leaving the book; the repository
-also keeps a quick-tour copy of that material in
-[BEGINNERS_GUIDE.md](BEGINNERS_GUIDE.md). This book is the argument and
-the journey — *why* chip design is open to you, and *what* you can
-actually build. Every number quoted here was captured from a fresh run on
-2026-12-10 with Icarus Verilog 12.0 and Python 3.12.3, or from an archived
-run report linked in place. Each chapter says which is which. No marketing.
-No hand-waving. If something is hard, we say it's hard.
+The [Background](#background-chip-design-fundamentals) explains the
+principles behind the labs: how circuits store state, how processors
+execute instructions, and how designers verify behavior and timing.
+For setup, file conventions, or commands, jump to
+[chapter 9](#9-your-turn-bring-your-own-chip-to-life). Worked results
+come from runs with Icarus Verilog 12.0 and Python 3.12.3 or from the
+archived physical-design reports linked in each chapter.
 
 ---
 
 ## Contents
 
-**Background: what every rung assumes**
+**Background: chip-design fundamentals**
 
-- [The repository is one contract](#the-repository-is-one-contract)
 - [RTL is state and logic](#rtl-is-state-and-logic)
-- [Rehearsing without a chip](#rehearsing-without-a-chip)
-- [From a CUDA kernel to instruction words](#from-a-cuda-kernel-to-instruction-words)
+- [Simulation and verification](#simulation-and-verification)
+- [Instructions, pipelines, and warps](#instructions-pipelines-and-warps)
+- [Matrix multiplication in hardware](#matrix-multiplication-in-hardware)
 - [From RTL to layout](#from-rtl-to-layout)
-- [Define the constraint file](#define-the-constraint-file)
+- [Timing constraints](#timing-constraints)
 - [Reading the numbers](#reading-the-numbers)
-- [Environment and tools](#environment-and-tools)
 
 **Part I: How you know it works**
 
@@ -87,50 +81,11 @@ No hand-waving. If something is hard, we say it's hard.
 
 ---
 
-## Background: what every rung assumes
+## Background: chip-design fundamentals
 
-This section carries every idea the ladder assumes, so a first-time reader
-can follow every chapter without leaving the book. It assumes you have
-written a small program and know binary and hexadecimal; it does not
-assume Verilog, GPU programming, or chip design. Read it once before the
-ladder, or dip into a subsection whenever a chapter uses a word you have
-not met. The repository also keeps a quick-tour copy of this material in
-[BEGINNERS_GUIDE.md](BEGINNERS_GUIDE.md); this section is the published
-home. The VerCore CPU has its own deep dive, the
-[VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md).
-
-### The repository is one contract
-
-Every design lives in `designs/<name>/` and follows the same
-[profile contract](designs/README.md):
-
-| File | What it is |
-| --- | --- |
-| `rtl.f` | The hardware sources, in compilation order. Icarus Verilog and the physical-design flow both build from this list. |
-| `sim.f` | Extra testbench sources the simulation runner adds. |
-| `sim.top` | The testbench module the simulator starts from. |
-| `config.mk` | Physical-design settings: top module, technology, floorplan, and the timing-constraint file. |
-| `constraint.sdc` | Timing requirements: the clock period and budgets for signals entering and leaving the design. See [define the constraint file](#define-the-constraint-file). |
-| `example/README.md` | A runnable worked example: input, hardware trace, and the observable result. Required for every design, and linked from its design README. |
-
-Two shared runners consume the contract from the repository root:
-
-```bash
-bash tools/run_sim.sh counter build/counter.vvp   # simulate
-bash tools/run_synth.sh --design counter          # synthesize through GDS
-```
-
-The first needs only Icarus Verilog. The second needs the
-[ORFS toolchain](tools/README.md#install-or-check-the-toolchain) described
-in [Environment and tools](#environment-and-tools) below. The shared
-[tools](tools/README.md) directory also holds the `new_design.sh` scaffold
-that copies the counter contract into a new folder — placeholder RTL, a
-self-checking testbench, and the profile files — and proves the placeholder
-with the simulation runner before you replace anything. Continuous
-[integration](.github/workflows/ci.yml) simulates every standalone profile,
-runs a VerCore smoke program, and checks the documentation links on each
-push. Because every profile keeps the same contract, one runner simulates
-all of them and one physical flow lays them all out.
+This section assumes you have written a small program and know binary
+and hexadecimal. It introduces the digital logic, computer architecture,
+and electrical concepts used in the design chapters.
 
 ### RTL is state and logic
 
@@ -143,7 +98,7 @@ remembering the previous result. A **multiplexer** selects one input
 based on a control signal. The signal `reset_n` is **active low**: zero
 means reset is asserted.
 
-When reading any `rtl/` folder:
+When reading Verilog:
 
 - `assign` describes a continuous connection.
 - `always @*` usually describes combinational logic.
@@ -154,70 +109,67 @@ When reading any `rtl/` folder:
 - A bounded loop in synthesizable RTL can describe repeated copies of
   logic in hardware rather than iterations at different times.
 
-The [counter](designs/counter/README.md) is the smallest complete
-example: one 8-bit register, an enable, and logic that detects when the
-value wraps from 255 back to zero. Follow it through the
-[worked example](designs/counter/example/README.md) to see the
-state-change-on-an-edge idea you will reuse everywhere.
+An 8-bit counter shows the split: an adder computes the next value from
+the current one, and the register holds the result after the rising
+edge. When the register holds `0xff`, adding one produces `0x100`;
+only the low eight bits fit, so the next stored value is zero.
 
-### Rehearsing without a chip
+### Simulation and verification
 
 A **testbench** is code that drives and observes a design in a simulator.
-It supplies the clock and reset, watches the **device under test (DUT)**,
-and reports pass or fail. Icarus Verilog compiles the Verilog and `vvp`
-runs the simulation; plus-sign arguments such as `+reference_rom` supply
-run-time options to the testbench. Simulation time is a model: waiting a
-nanosecond in Verilog does not establish how fast synthesized gates can
-run.
+It supplies inputs such as clock, reset, and data to the **device under
+test (DUT)**. A self-checking testbench compares observed results with
+expected ones and fails on a mismatch. Those expectations can come from
+hand calculations, assertions about the design, or an independent
+reference model. For example, an instruction-set simulator can predict
+which register a CPU instruction writes and what value it writes,
+without modeling the CPU's pipeline. Matching those writes checks
+function; it does not establish cycle-by-cycle equivalence.
 
-A good testbench is **self-checking**: it compares computed values
-against independently known answers and prints an explicit `PASS` line.
-What `PASS` proves is exactly what the assertions cover — the counter's
-`PASS` covers reset, hold, increment, and wrap; the Warp4 `PASS` covers
-its output words and register snapshots; see each design's
-[testbench guide](designs/README.md) for the full list.
+A waveform shows signal values over simulated time. A **VCD** (Value
+Change Dump) records changes so a viewer can plot them. In a
+four-state simulator, `X` means the value is unknown. A clock period
+chosen for an RTL testbench sets the simulated schedule; the maximum
+physical clock rate must be estimated from the implementation.
 
-Some designs add an **independent oracle** — a second opinion that did not
-grow up inside the testbench. VerCore compares every committed register
-write against Spike, a RISC-V instruction-set simulator; the warp designs
-cross-check lane outputs against an independent Python checker and,
-optionally, a live [GPGPU-Sim](https://github.com/gpgpu-sim/gpgpu-sim_distribution)
-run in PTX. The repository's rule follows from all of this: **no RTL change
-is accepted until the design's own testbench passes**, and VerCore
-additionally requires its full directed suite (5/5 PASS, zero mismatches)
-before any physical-design run.
+### Instructions, pipelines, and warps
 
-A **VCD** (Value Change Dump) records signal transitions over simulated
-time; GTKWave plots them. Each warp design links an annotated render of
-its waveform, which is how claims about specific clock edges are made
-visible. `X` means unknown in simulation, not a third physical logic
-level.
+An **instruction set architecture (ISA)** specifies what instruction
+encodings mean, which registers software can see, and how instructions
+change architectural state. A **pipeline** is one way to implement it:
+while one instruction writes a result, another can execute and a third
+can be decoded. Dependencies can force a **stall**, a cycle in which
+part of the pipeline waits, or be resolved by **forwarding** a result
+before it reaches the register file.
 
-### From a CUDA kernel to instruction words
+GPU kernels express work as many threads. In **SIMT**
+(*single-instruction, multiple-thread*) execution, threads in a
+**warp** issue instructions as a group, with each active thread using
+its own data. An **active mask** identifies which threads participate.
+If threads take different branches, the warp **diverges**; the
+implementation can execute the paths with different active masks and
+**reconverge** when threads can proceed together again.
 
-The warp designs execute a small RISC-V-plus-SIMT instruction set. **SIMT**
-(*single-instruction, multiple-thread*) means many hardware lanes execute
-the same instruction at once, each on its own data; a group of lanes sharing
-one instruction is called a **warp** in GPU terminology, which is where
-these designs get their name. The natural way to write their kernels is
-CUDA. The bridge is
-[PTX](https://docs.nvidia.com/cuda/parallel-thread-execution/),
-NVIDIA's virtual instruction set: a compiler turns CUDA into PTX, and a
-GPU's hardware turns PTX into real instructions. This repository runs
-the same kernels through two independent implementations — the RTL in
-Icarus, and GPGPU-Sim, a software model of a CUDA GPU — and compares the
-stored results, not the cycle counts. The
-[GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md)
-walks the full path; each warp design's worked example shows the
-translation for its own kernel:
+An ISA can also be virtual. CUDA toolchains can compile CUDA source to
+[PTX](https://docs.nvidia.com/cuda/parallel-thread-execution/), NVIDIA's
+virtual instruction set. A compiler or driver then translates PTX to the
+target GPU's native instructions. An instruction-set model can compare
+the resulting values even if the hardware underneath uses a different
+schedule.
 
-- [Warp4: the vector-add kernel in PTX](designs/warp4/example/README.md#follow-the-kernel-from-cuda-to-ptx)
-- [Warp2x4: a divergent branch in PTX](designs/warp2x4/example/README.md#follow-the-kernel-from-cuda-to-ptx)
+### Matrix multiplication in hardware
 
-The shared idea: one instruction decoded once can drive four lanes that
-each read their own registers. The warp designs make the **active mask**
-explicit — a bit per lane saying which lanes may write back — which is
-exactly what PTX predication does on a real GPU.
+Each output of a matrix multiply is a **dot product**: multiply the
+matching entries in one row of the left matrix and one column of the
+right matrix, then add the products. A **multiply-accumulate (MAC)**
+cell adds one product to a running sum. The accumulator can be wider
+than the inputs so the sum can hold many products.
+
+In a **systolic array**, neighboring cells pass data along on clock
+edges. In an **output-stationary** design each cell keeps its own
+output sum while operands move through the array. Delaying inputs at
+the edges helps each pair meet at the right cell on the same cycle.
+Large products can be split into **tiles**, each fitting the array.
 
 ### From RTL to layout
 
@@ -227,155 +179,50 @@ and verifies the circuit. The **back end** turns it into geometry: where
 the cells are placed, how they are wired, and whether the resulting
 paths are fast enough. **PPA** stands for power, performance, and area.
 
-**ASAP7** is a predictive 7 nm **PDK** (process design kit). A PDK
-describes the process's geometry rules and electrical assumptions. A
-**standard-cell library** is a catalog of ready-made circuits such as
-NAND gates, buffers, and flip-flops, with physical and timing models.
-ASAP7 results are estimates for this research platform; nothing here was
-fabricated or measured on real silicon.
+A **process design kit (PDK)** describes a manufacturing process's
+geometry rules and electrical models. A **standard-cell library** is a
+catalog of circuits such as NAND gates, buffers, and flip-flops, with
+physical and timing models. The selected library determines which cells
+are available and how a tool estimates their area, delay, and power.
 
-Every design follows the same pipeline; only the hardware inside it
-changes:
+| Stage | What it does |
+| --- | --- |
+| **Logic synthesis** | Infer registers and combinational logic from RTL, then optimize and map them to cells. The resulting **netlist** names the cells and the electrical connections, or **nets**, between them. |
+| **Floorplanning** | Decide the die outline, the usable **core** region, pin locations, and the initial power grid. **Utilization** compares cell area with the space available in the core. |
+| **Placement** | Assign each cell a position. Global placement finds approximate locations; legalization moves cells onto valid sites without overlaps. |
+| **Clock-tree synthesis (CTS)** | Insert buffers and build paths that distribute the clock. **Clock latency** is the time for a clock edge to reach an endpoint; **skew** is the difference in arrival time between endpoints. |
+| **Routing** | Choose wires and **vias** (conductive connections between metal layers). Global routing estimates paths and congestion; detailed routing picks actual tracks and vias. |
+| **Extraction and finishing** | Estimate the resistance and capacitance introduced by the routed wires, called **parasitics**. Use them to check timing and export the geometry in a layout format such as GDSII. |
 
-```
-design decision (spec → proposal)
-        │
-        ▼
-rtl/*.v   synthesizable hardware, listed in rtl.f
-        │
-        ▼   simulation loop (tools/run_sim.sh)
-tb/       self-checking testbench → explicit PASS line
-        │   independent oracles where available (Spike for VerCore,
-        │   Python checkers, GPGPU-Sim in PTX for the warp designs)
-        ▼   physical design (tools/run_synth.sh)
-ORFS: synth → floorplan → place → cts → route → finish
-        │   constraints from constraint.sdc; ASAP7 platform
-        ▼
-reports + GDS in the ORFS workspace, archived per design
-```
+The **power distribution network (PDN)** delivers supply and ground to
+the cells. Its wires have resistance: when current flows, the voltage
+lost along a path is **IR drop**. A larger drop can lower the voltage
+available to a cell and slow the circuit. **Design rule checking (DRC)**
+looks for geometry that violates rules such as minimum width or spacing.
+An **antenna rule** limits the exposed conductor area that can collect
+charge during fabrication. **Layout versus schematic (LVS)** compares
+electrical connections extracted from the layout with the intended
+netlist. These checks answer different questions from timing analysis.
 
-Each stage has a job and a gate — the check that decides whether its
-output may be trusted and the next stage started:
+### Timing constraints
 
-| Stage | What it does | What makes you trust it |
-| --- | --- | --- |
-| **Logic synthesis** (Yosys + ABC) | Infer registers and logic from RTL, optimize them, and map them to cells from the selected library. The **netlist** names each cell and the nets that connect it. | The cell/area report is sane against the RTL's complexity, and **no latches were inferred** (grep the Yosys log for `$dlatch`/`$_DLATCH_` — every state element must be a flip-flop). ORFS does not run formal equivalence here; the downstream STA plus the fact that the *same RTL* passed simulation is the practical assurance. |
-| **Floorplan** (OpenROAD) | Choose the die outline, usable core region, pin locations, and initial power grid. **Utilization** compares cell area with available core area; core area, die area, and total cell area are different quantities. | Utilization equals the configured target; the power-grid connectivity check passes (`PSM-0040 All shapes on net VDD are connected`); the tap-cell count is above zero (latch-up protection). |
-| **Placement** | Give each cell a location. Global placement finds good approximate locations; legalization moves cells onto valid sites without overlaps. Distance matters because wires take space and contribute delay. | Detail-place DRC is clean (no overlaps); half-perimeter wire length (HPWL) is reported. Place-stage slack is a sanity signal only — it is optimistic before clock-tree synthesis and routing. |
-| **Clock-tree synthesis (CTS)** | Insert buffers to carry the clock to registers. **Latency** is the time for the clock to reach an endpoint; **skew** is the difference in arrival time between endpoints. | The clock-skew report shows setup skew far below the clock period, insertion delays are balanced, and the CTS-stage STA gives the first Fmax estimate. |
-| **Routing** | Global routing chooses coarse paths and predicts congestion (demand for tracks relative to capacity); detailed routing chooses actual track and via locations. An **antenna** rule limits exposed conductor area that could collect charge during fabrication. | **DRC violations = 0** (`DRT-0199 Number of violations = 0`) and **antenna = 0**; post-route STA is the first *real* timing verdict, because wire and slew delays are now included. Routing is the long pole: roughly three quarters of flow time. |
-| **Extraction and finish** | Estimate wire resistance and capacitance (**parasitics**), run final timing and power analysis, and merge the layout into GDS. | Final STA against the SDC (WNS/TNS plus `report_clock_min_period`); IR drop reported; the cell-type area breakdown sums to the reported design area; and the GDS merge is intact — KLayout reports `All LEF cells have matching GDS/OAS cells` and `No orphan cells in the final layout`. An orphan-cell warning means the GDS is not a faithful mirror of the routed netlist. |
+Timing analysis needs a description of how a circuit will be used.
+An **SDC** (Synopsys Design Constraints) file is a common way to specify
+clock periods, input arrival times, and output timing requirements.
 
-Two pieces of vocabulary in that table deserve a sentence each. The
-**power grid** — the PDN, power distribution network — is the metal straps
-and rails on the upper layers that deliver VDD and VSS to every cell; if it
-is not connected, no cell receives power, which is why the floorplan gate
-checks `PSM-0040 All shapes on net VDD are connected`. **IR drop** is the
-voltage lost crossing the grid's resistance: a cell fed through a long
-resistive path sees less than the nominal 0.77 V, which slows it down, so
-the finish stage reports the worst rail drop as a percentage of nominal.
-
-[OpenROAD Flow Scripts (ORFS)](https://openroad-flow-scripts.readthedocs.io/)
-orchestrates these steps; [`run_synth.sh`](tools/run_synth.sh) stages
-any design profile into it and captures the full log. The archived
-[counter smoke run](designs/counter/pnr/runs/smoke/README.md) is the
-smallest complete example of a finished run, and the
-[VerCore P&R guide](designs/vercore/pnr/README.md) is the most detailed
-one, including per-metal-layer views: lower layers fit many short
-connections, upper layers carry long power straps, and a **via** is a
-conductive connection between layers. Per-stage wall-clock runtimes are
-measured in the [VerCore reproduction guide's Appendix
-D](designs/vercore/VERCORE_REPRODUCTION.md#appendix-d-stage-runtimes-and-correctness-gates),
-and any flow log can be parsed with
-[`tools/benchmarks/flow_stage_times.py`](tools/benchmarks/flow_stage_times.py).
-
-The final checks decide what the run proves. **DRC** (design rule
-checking) looks for illegal geometry; **LVS** (layout versus schematic)
-compares extracted connections with the netlist. The archived runs here
-report router DRC counts, and some still carry [KLayout marker
-counts](designs/counter/pnr/runs/smoke/README.md) — a flagged marker is
-one rule flagging one location. Producing GDS does not imply
-manufacturing sign-off. Chapter 8 lists exactly what the archived
-evidence does and does not prove.
-
-End to end, the gate chain is:
-
-```
-RTL edit ──► Icarus compile clean ──► testbench PASS (+ independent oracle)
-         ──► synth stat sane, no latches ──► floorplan PDN connected
-         ──► place DRC clean ──► cts skew ok ──► route DRC/antenna 0
-         ──► finish: STA vs SDC + GDS orphan-check ──► results recorded
-```
-
-Each arrow is a place where work can be thrown away cheaply: a bug
-caught at the testbench stage costs minutes; the same bug caught
-post-route costs a full flow run plus a redesign cycle.
-
-### Define the constraint file
-
-The physical-design flow never guesses how fast your design must run or
-how long signals take to arrive from outside it. It reads those facts
-from the **constraint file** (`constraint.sdc`, an **SDC** — Synopsys
-Design Constraints — file). Every timing number in the next subsection is
-only as honest as this file: loosen the clock and a hard design looks
-fast; tighten it and a comfortable design looks broken. The tool trusts
-the constraint, so the constraint is the engineer's responsibility.
-
-Four questions decide a good SDC, and the repository's three examples
-answer them at increasing sophistication:
-
-1. **What clock period must the design meet?** This is the target
-   frequency turned into picoseconds (ORFS/ASAP7 times in ps). The
-   [counter](designs/counter/constraint.sdc) targets `period 1000`
-   (1000 MHz, a smoke target chosen to expose violations),
-   [warp4](designs/warp4/constraint.sdc) targets `period 2000`
-   (500 MHz), and [VerCore](designs/vercore/pnr/config/vercore.sdc)
-   targets `period 676` — the paper's reported 1.48 GHz. The period is a
-   *requirement you choose*, matched to the design's real purpose; the
-   flow reports whether the gates meet it and what minimum period is
-   actually achievable.
-2. **How long do inputs take to arrive and outputs to settle?** A design
-   does not see the whole clock period: a signal from a neighbouring
-   block is already late arriving, and the next block needs your output
-   settled early. `set_input_delay` and `set_output_delay` reserve that
-   margin. The simple counter and warp4 files reserve a fixed slice
-   (`100` and `200` ps); VerCore reserves a *fraction of the period*
-   (`clk_io_pct 0.2`, 20%), which scales correctly if the clock changes.
-3. **Which corner?** A **corner** fixes the process, voltage, and
-   temperature assumptions. ORFS's default ASAP7 corner is best-case
-   fast; the same netlist is slower at worst-case. State the corner your
-   target applies to, because the frequency you can promise moves with
-   it.
-4. **How does the clock reach the registers?** Before clock-tree
-   synthesis there is no real clock network, so the flow models clock
-   arrival with `set_clock_latency`. VerCore reserves ~12% of the period
-   for it. Ignoring this pretends the clock arrives for free and reports
-   timing that placement and CTS will not honour.
-
-Common practices the examples demonstrate:
-
-- **Budget I/O as a fraction of the period** (`clk_io_pct`), not a fixed
-  number, so a retargeted clock keeps a consistent margin. The fixed
-  `set_input_delay 100` in the counter is fine for a fixed-target smoke
-  run but would need revisiting if the period changed.
-- **Model the pre-CTS clock** with a separate ideal I/O clock and
-  `set_clock_latency`, so I/O-to-register paths are checked against a
-  realistic arrival rather than an ideal one. VerCore's SDC creates a
-  `vclk_core_clock` for exactly this.
-- **Use ORFS-style variables** (`set clk_period`, `set clk_io_pct`, then
-  `expr`) so one change retimes the whole file. Compare the three-line
-  counter SDC with VerCore's parameterised one.
-- **Constrain what the design actually owns.** VerCore synthesises the
-  core only; the cache model is testbench-side and stays out of the
-  SDC, so the area and timing describe the paper's "ex-cache" core.
-
-A useful discipline: after any run, check that the reported minimum
-period is *below* your target with real margin, and that the worst path
-is one you recognise. If every path is clean but the clock feels too
-easy, the constraint is too loose — tighten it and re-run. A constraint
-that every path passes comfortably is not a constraint; it is a
-description. See the [results guide](designs/vercore/pnr/REPORTS.md) for
-reading the slack numbers the constraint produces.
+- **Clock period** is the time between cycles. A 2 ns period corresponds
+  to a 500 MHz clock. It is a design requirement; the implementation
+  may meet or miss it.
+- **Input and output delays** describe the timing of neighboring
+  circuits. An input launched outside the block may arrive after the
+  cycle starts, and the receiving block may need the output before the
+  next edge. The available time inside the block depends on both.
+- **Clock arrival** takes time too. Before a clock tree exists, analysis
+  can use a modeled latency. After routing, it can use delays estimated
+  from the implemented network.
+- A **timing corner** defines assumptions for process variation, supply
+  voltage, and temperature. Cell delays differ between corners; a timing
+  result applies to the conditions under which it was checked.
 
 ### Reading the numbers
 
@@ -391,42 +238,16 @@ reading the slack numbers the constraint produces.
   slack; **TNS** is the sum of negative slacks. A **critical path**
   limits the clock under the chosen constraints, and **Fmax** is the
   frequency implied by the reported minimum period.
-- **CPI** (cycles per instruction) is a simulation measurement, not a
-  timing result: it says how many clock cycles work costs, independent
-  of how fast the gates can run. VerCore's
-  [results guide](designs/vercore/VERCORE_REPRODUCTION.md) explains how
-  the two combine into a benchmark score.
-- The **corner** (defined under [the constraint file](#define-the-constraint-file))
-  is the assumption every estimate in this repository depends on. The
-  [report walkthrough](designs/vercore/pnr/REPORTS.md) reads a real finish
-  report line by line.
-
-Chapter 8 applies these words to the evidence ledger: what each
-archived column proves, and what it does not.
-
-### Environment and tools
-
-Everything here runs on Linux tooling. The original reproduction host is
-Windows with WSL Ubuntu 24.04, driving the flow from a root shell; the
-[Dockerfile](Dockerfile) and
-[devcontainer](.devcontainer/devcontainer.json) package the same
-environment for an unprivileged `flow` user with the repository mounted
-at `/work`. On a shared Linux server with neither root nor Docker,
-[`tools/install/install_linux.sh`](tools/install/install_linux.sh)
-reproduces the pinned toolchain entirely in user space — what it fetches
-under the hood, and two hard-won environment lessons from the original
-host, are in
-[tools/README.md](tools/README.md#install-or-check-the-toolchain). Run
-`bash tools/install/bootstrap.sh --check` on any host to see which tools
-are missing and the shortest fix.
-
-The exact tool versions behind every number in this book are in
-[Appendix B](#appendix-b-tools-and-versions); the full tool inventory —
-simulation, profiling, visualization, verification, and diagnostics — is
-in [tools/README.md](tools/README.md). The flow runs against a pinned
-May-2026 ORFS worktree rather than master; the
-[reproduction guide's §7.3](designs/vercore/VERCORE_REPRODUCTION.md#73-the-toolchain-journey-the-honest-part)
-explains why.
+- **CPI** (cycles per instruction) divides the number of clock cycles by
+  the number of completed instructions. Clock frequency tells you how
+  long each cycle takes. For instance, 200 cycles take 400 ns at
+  500 MHz. A simulation can supply a cycle count; STA estimates whether
+  the implementation can run at the chosen frequency.
+- **Power** includes dynamic power from switching signals and leakage
+  power even when they are idle. A vectorless estimate uses assumptions
+  about switching activity instead of a trace from a specific workload.
+  **Cell area** sums the areas of the cells; it is different from the
+  die area, which also includes space for wiring and unused regions.
 
 ---
 
@@ -450,7 +271,7 @@ your idea works. Fabrication is slow and expensive, and by the time a wrong
 design comes back it is too late. So how do you gain confidence? You build a
 **rehearsal** that is faithful enough to be trustworthy. In hardware, that
 rehearsal is a **simulation**: a self-checking **testbench** (Background:
-[Rehearsing without a chip](#rehearsing-without-a-chip)) feeds inputs to
+[Simulation and verification](#simulation-and-verification)) feeds inputs to
 your RTL design and checks what comes out. The simulator is a clock-accurate
 stand-in for silicon. If the design passes its testbench, the rehearsal
 agrees with the script.
@@ -465,15 +286,10 @@ demo into evidence.
 
 Three habits grow out of this, and the whole book is them:
 
-- **A design is a contract.** Every design in `designs/<name>/` exposes the
-  same handful of files the shared tools read by name: the source lists
-  (`rtl.f`, `sim.f`), the simulation top (`sim.top`), the physical-config
-  (`config.mk`), and the timing constraints (`constraint.sdc`). The
-  [profile guide](designs/README.md) defines the convention, and
-  `bash tools/new_design.sh my_accel` scaffolds a new one. Because every
-  profile keeps the same contract, one runner simulates all of them and one
-  physical flow lays them all out. You will use this in chapter 9 to build
-  your own.
+- **A design is a contract.** Decide what the hardware must do before
+  choosing how to implement it. Specify its inputs, outputs, and
+  behavior at the clock edge. Chapter 9 shows how to package that design
+  as a [Matrix profile](#design-profiles-and-shared-runners).
 - **One flow, two worlds.** The [shape of the flow](#from-rtl-to-layout)
   has two halves. The **simulation** half compiles RTL and testbench with
   Icarus Verilog and runs them (`bash tools/run_sim.sh <design>
@@ -481,7 +297,7 @@ Three habits grow out of this, and the whole book is them:
   `PASS` line that covers the claims the documentation makes. The
   **physical** half runs Yosys synthesis and the OpenROAD flow through
   place, clock-tree synthesis, and route on the ASAP7 educational library,
-  then reads the finish reports ([stage gates](#from-rtl-to-layout) and
+  then reads the finish reports ([stage gates](#stage-gates-in-matrix) and
   [stage runtimes](designs/vercore/VERCORE_REPRODUCTION.md#appendix-d-stage-runtimes-and-correctness-gates)).
   "Physical" just means: we turned the rehearsal into a layout — the actual
   geometry of transistors and wires — and checked it still meets its timing.
@@ -725,7 +541,7 @@ kernel.
 | [BankedWarp](designs/bankedwarp/README.md) | coalescing, four banks, parallel ports, host-port fix | one 16-byte row per grant, four banks |
 
 The idea being built up is the **SIMT** model from
-[Background](#from-a-cuda-kernel-to-instruction-words), the one real GPUs
+[Background](#instructions-pipelines-and-warps), the one real GPUs
 use: one instruction is fetched and decoded, then executed simultaneously on
 many lanes, each lane with its own data. It sounds like a lot. It becomes
 tractable one decision at a time. Each of the three designs below gets the
@@ -1360,6 +1176,29 @@ these limits mean as a practice.
   extracted STA are separate worlds; the repository has no SDF-annotated
   gate-level regression.
 
+#### Stage gates in Matrix
+
+Matrix uses Icarus for RTL simulation and
+[OpenROAD Flow Scripts (ORFS)](https://openroad-flow-scripts.readthedocs.io/)
+with Yosys and the predictive ASAP7 platform for physical design. ASAP7
+results in these archives are tool estimates; there was no fabrication
+or measurement on silicon.
+
+| Stage | Evidence to look for in a Matrix run |
+| --- | --- |
+| **Simulation** | Run the design's self-checking testbench before routing RTL changes. For VerCore, compare the committed register-write trace with Spike. For Warp4 and Warp2x4, the [GPGPU-Sim tutorial](tools/benchmarks/gpgpu_sim/TUTORIAL.md) shows how the PTX reference checks lane outputs without comparing schedules. |
+| **Synthesis** | Inspect the Yosys cell counts and area. Check for unexpected latches in designs that intend edge-triggered state. Use the Counter equivalence lab for a separate check of mapped behavior. |
+| **Floorplan** | Check that core utilization leaves room for placement and that power connectivity checks pass, such as `PSM-0040 All shapes on net VDD are connected`. |
+| **Placement and CTS** | Check that placement is legal. After CTS, inspect clock arrival and skew; timing here is still an estimate before final routing. |
+| **Routing** | Check the detailed router's DRC and antenna counts. Inspect any remaining markers rather than treating route completion as acceptance. |
+| **Finish** | Read the extracted STA report against the SDC, including setup and hold. Check power and IR estimates and inspect layout export messages such as `No orphan cells in the final layout`. |
+
+The [Counter smoke run](designs/counter/pnr/runs/smoke/README.md) is the
+smallest complete example. The [VerCore report guide](designs/vercore/pnr/REPORTS.md)
+walks through a finish report, and
+[`flow_stage_times.py`](tools/benchmarks/flow_stage_times.py) summarizes
+wall-clock time from an ORFS log.
+
 #### The run archives
 
 | Design | Archived runs | Headline verdict |
@@ -1382,19 +1221,52 @@ Here is the part this book exists for. Everything above was a demonstration
 that the workflow is real and accessible. Now you get to use it. The ladder
 has one more rung, and it's yours.
 
-#### Environments
+#### Environment and tools
 
-Three equivalent ways in, described in the
-[README](README.md#setup), the [Environment and tools](#environment-and-tools)
-section above, and [tools/README.md](tools/README.md#install-or-check-the-toolchain):
-WSL Ubuntu (the original setup), the [Dockerfile](Dockerfile) (Python, Icarus,
-ORFS, OpenROAD, Yosys, KLayout), or the devcontainer configuration. On a
-Linux host with neither root nor Docker,
-[`tools/install/install_linux.sh`](tools/install/install_linux.sh) installs
-the same pinned toolchain in user space. The labs
-need only Python 3 and Icarus Verilog; the physical flow needs the ORFS
-toolchain. Nothing here requires a foundry, a license server, or a budget.
-A laptop is enough to design, simulate, and verify.
+Start with the [README setup](README.md#setup). The standalone labs use
+Python 3 and Icarus Verilog on Linux or WSL. For physical design, the
+[Dockerfile](Dockerfile) and [devcontainer](.devcontainer/devcontainer.json)
+package the pinned ORFS toolchain. On Linux without root or Docker,
+[`install_linux.sh`](tools/install/install_linux.sh) installs it in
+user space. Run `bash tools/install/bootstrap.sh --check` to see which
+tools are available. See [the installation guide](tools/README.md#install-or-check-the-toolchain)
+for setup commands and [Appendix B](#appendix-b-tools-and-versions) for
+the versions used in the archives.
+
+#### Design profiles and shared runners
+
+Each `designs/<name>/` directory follows the
+[Matrix profile convention](designs/README.md):
+
+| File | What it tells the tools or reader |
+| --- | --- |
+| `rtl.f` | Which hardware sources to compile and in what order. |
+| `sim.f`, `sim.top` | Which testbench sources to add and which testbench module to start. |
+| `config.mk` | Which hardware module, technology, floorplan, and timing constraints ORFS should use. |
+| SDC file selected by `config.mk` | The clock and I/O timing assumptions for the design. |
+| `example/README.md` | How to run a case, follow its input through the hardware, and check the result. |
+
+`run_sim.sh` reads the simulation files, while `run_synth.sh` passes the
+profile's `config.mk` directly to ORFS. The commands below run from the
+repository root. [`new_design.sh`](tools/new_design.sh) scaffolds a new
+profile with working Counter-based RTL and a self-checking testbench
+that you can replace.
+
+#### Define the constraint file
+
+Use the [timing constraints](#timing-constraints) from Background to
+describe your block's intended environment. The
+[Counter SDC](designs/counter/constraint.sdc) sets a 1,000 ps clock
+period and 100 ps input/output delays. The
+[Warp4 SDC](designs/warp4/constraint.sdc) sets 2,000 ps and 200 ps.
+[VerCore's SDC](designs/vercore/pnr/config/vercore.sdc) sets 676 ps for
+the paper's clock target, expresses its I/O budget as 20% of the
+period, and uses a virtual I/O clock with modeled latency before the
+clock tree is built. These files use picoseconds in the ASAP7 flow.
+
+Use a clock target and I/O delays that match where your block will run.
+Document the timing corner, and check that the reported paths and
+endpoints match what you intended to constrain.
 
 #### The command master list
 
@@ -1430,7 +1302,7 @@ repository follows — and from there you own the loop: write the RTL, write a
 testbench that *predicts* the result, run it, compare, and (if you want the
 full experience) lay it out and read its finish report. The
 [profile guide](designs/README.md) walks through the convention; the
-[Background section](#environment-and-tools) and
+[Environment and tools](#environment-and-tools) section and
 [tools/README.md](tools/README.md) cover the toolchain in depth.
 
 A few honest words about what to expect, because a book that only says "it's
@@ -1542,9 +1414,9 @@ placement visualization (`visualization/`).
 
 | Topic | Canonical home |
 | --- | --- |
-| Background: RTL, simulation, flow, numbers | [this book's Background section](#background-what-every-rung-assumes); repo quick tour: [BEGINNERS_GUIDE.md](BEGINNERS_GUIDE.md) |
-| Toolchain, install, diagnostics | [tools/README.md](tools/README.md) |
-| Profile conventions, adding a design | [designs/README.md](designs/README.md) |
+| Chip-design fundamentals | [Background](#background-chip-design-fundamentals) |
+| Toolchain, install, diagnostics | [Environment and tools](#environment-and-tools); [tools/README.md](tools/README.md) |
+| Profile conventions, adding a design | [Design profiles and shared runners](#design-profiles-and-shared-runners); [designs/README.md](designs/README.md) |
 | Per-design microarchitecture | `designs/<name>/MICROARCH.md` |
 | GPU designs compared side by side | [designs/GPU_GUIDE.md](designs/GPU_GUIDE.md) |
 | CPU reproduction narrative | [designs/vercore/VERCORE_REPRODUCTION.md](designs/vercore/VERCORE_REPRODUCTION.md) |

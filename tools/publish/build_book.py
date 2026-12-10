@@ -287,7 +287,8 @@ a tile you designed.</p>
 <li><a href="{book_url}">Read the book</a> (published from
 <code>MATRIX_BOOK.md</code>)</li>
 <li><a href="{repo}">Repository on GitHub</a></li>
-<li><a href="{book_url}#background-what-every-rung-assumes">Background</a> — every idea the book assumes: RTL, simulation, the flow, and how to read the numbers</li>
+<li><a href="{book_url}#background-chip-design-fundamentals">Background</a> — digital logic, verification, computer architecture, and physical design</li>
+<li><a href="{book_url}#environment-and-tools">Set up Matrix</a> — toolchain and runnable labs</li>
 <li><a href="{beginners}">Beginner's guide</a> — signals from RTL to layout</li>
 <li><a href="{status}">Verification status</a> — the evidence ledger</li>
 </ul>

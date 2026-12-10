@@ -7,7 +7,7 @@ RISC-V CPU" — from the paper's verbatim requirements document.*
 This guide is the narrative of the VerCore reproduction. The shared
 environment and toolchain setup that every design in this repository
 uses is documented in the
-[book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes);
+[book's Background section](../../MATRIX_BOOK.md#background-chip-design-fundamentals);
 the beginner's tour of the whole repository is the
 [root beginner's guide](../../BEGINNERS_GUIDE.md).
 Every claim in this guide is backed by a file in the repo, a log, or a
@@ -849,9 +849,9 @@ designs/vercore/
 └── (folder READMEs: example/, rtl/, pnr/, results/ — roles, verification, commands)
 ```
 
-The [shared tools](../../tools/README.md) live at the repository root, as
-do the [book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes)
-(environment and tool setup) and the [beginner's guide](../../BEGINNERS_GUIDE.md).
+The [shared tools](../../tools/README.md) live at the repository root.
+For setup, see the [book's Environment and tools section](../../MATRIX_BOOK.md#environment-and-tools)
+and the [beginner's guide](../../BEGINNERS_GUIDE.md).
 
 ## Appendix B: Reproduction Commands
 
@@ -906,8 +906,8 @@ contemporary pair described in §7.3.
 Every stage of the pipeline has (a) a measured wall-clock runtime on this
 reproduction's host (WSL, 14 cores) and (b) an explicit correctness gate —
 the check that decides whether the stage's output may be trusted and the
-next stage started. The general stage and gate descriptions are in the
-[book's Background section](../../MATRIX_BOOK.md#from-rtl-to-layout);
+next stage started. The book explains the [layout stages](../../MATRIX_BOOK.md#from-rtl-to-layout)
+and [Matrix's verification gates](../../MATRIX_BOOK.md#stage-gates-in-matrix);
 this appendix records VerCore's measured runtimes. Runtimes below are from
 the two completed v1/v2 flow runs (parseable from any flow log with
 `../../tools/benchmarks/flow_stage_times.py`).
