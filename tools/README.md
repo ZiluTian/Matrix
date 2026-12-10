@@ -62,6 +62,26 @@ With `install_linux.sh`, `--sim` installs only the simulation toolchain,
 `--prefix DIR` chooses another location, and `--check` reports status
 without installing.
 
+What it installs, under the hood: it fetches
+[micromamba](https://mamba.readthedocs.io/), a single static binary, and
+uses it to pull a prebuilt Yosys and the OpenROAD runtime libraries from
+conda-forge; downloads the pinned OpenROAD deb from VaultLink and extracts
+it with `dpkg-deb -x` — no root needed, because the deb already bundles its
+OR-Tools and absl libraries; clones ORFS at the pinned commit; and writes an
+`env.sh` that exports `ORFS_ROOT`, the tool paths, and the
+`LD_LIBRARY_PATH`/`LD_PRELOAD` the extracted OpenROAD needs.
+
+Two hard-won environment lessons from the original reproduction host,
+recorded because they cost real debugging time:
+
+- **PowerShell mangles complex shell logic.** `$(...)`, nested quotes, and
+  `$_` get eaten or reinterpreted on the way through. The rule adopted: any
+  non-trivial logic lives in a shell script under `tools/` and is invoked
+  through WSL; one-liners stay trivial.
+- **WSL `/tmp` is not durable** across separate `wsl` invocations in this
+  setup; anything that must survive between steps goes into the repo tree or
+  a named path like `/root/...`.
+
 For the older WSL setup, run the component scripts from an Ubuntu 24.04
 root shell. [`install_openroad.sh`](install/install_openroad.sh) installs
 the prebuilt OpenROAD package and distribution Yosys.

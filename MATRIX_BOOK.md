@@ -383,10 +383,11 @@ reading the slack numbers the constraint produces.
   of how fast the gates can run. VerCore's
   [results guide](designs/vercore/VERCORE_REPRODUCTION.md) explains how
   the two combine into a benchmark score.
-- A **corner** specifies assumptions about process, voltage, and
-  temperature; every estimate in this repository depends on them. The
-  [report walkthrough](designs/vercore/pnr/REPORTS.md) reads a real
-  finish report line by line.
+- The **corner** (defined under [the constraint
+  file](#define-the-constraint-file)) is the assumption every estimate in
+  this repository depends on. The [report
+  walkthrough](designs/vercore/pnr/REPORTS.md) reads a real finish report
+  line by line.
 
 Chapter 8 applies these words to the evidence ledger: what each
 archived column proves, and what it does not.
@@ -400,27 +401,12 @@ Windows with WSL Ubuntu 24.04, driving the flow from a root shell; the
 environment for an unprivileged `flow` user with the repository mounted
 at `/work`. On a shared Linux server with neither root nor Docker,
 [`tools/install/install_linux.sh`](tools/install/install_linux.sh)
-reproduces the pinned toolchain entirely in user space: it fetches
-[micromamba](https://mamba.readthedocs.io/), a single static binary, and
-uses it to pull a prebuilt Yosys and the OpenROAD runtime libraries from
-conda-forge; downloads the pinned OpenROAD deb from VaultLink and
-extracts it with `dpkg-deb -x` — no root, because the deb already bundles
-its OR-Tools and absl libraries; clones ORFS at the pinned commit; and
-writes an `env.sh` that exports `ORFS_ROOT`, the tool paths, and the
-`LD_LIBRARY_PATH`/`LD_PRELOAD` the extracted OpenROAD needs. Run
+reproduces the pinned toolchain entirely in user space — what it fetches
+under the hood, and two hard-won environment lessons from the original
+host, are in
+[tools/README.md](tools/README.md#install-or-check-the-toolchain). Run
 `bash tools/install/bootstrap.sh --check` on any host to see which tools
 are missing and the shortest fix.
-
-Two hard-won environment lessons, recorded because they cost real
-debugging time:
-
-- **PowerShell mangles complex shell logic.** `$(...)`, nested quotes,
-  and `$_` get eaten or reinterpreted on the way through. The rule
-  adopted: any non-trivial logic lives in a shell script under `tools/`
-  and is invoked through WSL; one-liners stay trivial.
-- **WSL `/tmp` is not durable** across separate `wsl` invocations in this
-  setup; anything that must survive between steps goes into the repo tree
-  or a named path like `/root/...`.
 
 The exact tool versions behind every number in this book are in
 [Appendix B](#appendix-b-tools-and-versions); the full tool inventory —
@@ -451,12 +437,11 @@ You cannot, at least not conveniently, fabricate a chip to find out whether
 your idea works. Fabrication is slow and expensive, and by the time a wrong
 design comes back it is too late. So how do you gain confidence? You build a
 **rehearsal** that is faithful enough to be trustworthy. In hardware, that
-rehearsal is a **simulation**: you describe the circuit as RTL (register-
-transfer level — the "what it does on each clock edge" layer of Verilog),
-you write a **testbench** that feeds it inputs and checks its outputs, and
-you run both under a simulator. The simulator is a clock-accurate stand-in
-for silicon. If the design passes its testbench, the rehearsal agrees with
-the script.
+rehearsal is a **simulation**: a self-checking **testbench** (Background:
+[Rehearsing without a chip](#rehearsing-without-a-chip)) feeds inputs to
+your RTL design and checks what comes out. The simulator is a clock-accurate
+stand-in for silicon. If the design passes its testbench, the rehearsal
+agrees with the script.
 
 But a rehearsal only counts if the script says something falsifiable. This
 is why the middle word matters. You **predict** the result *before* you run
@@ -1336,40 +1321,34 @@ by the flow command.
 
 #### What each column proves, and what it does not
 
-The STATUS guide is explicit about the limits, and the book repeats them
-because they are the difference between evidence and marketing:
+[STATUS.md](designs/STATUS.md) defines every column and states each limit
+in its own words — read its glossary and bullets before quoting any cell of
+this table. What the book keeps is the part a ledger cannot carry: what
+these limits mean as a practice.
 
-- **LVS has not been run for any profile.** Layouts are DRC-checked to
-  different degrees; none is LVS-clean or sign-off ready. (LVS — layout
-  versus schematic — is the check that the drawn layout actually matches the
-  circuit. Skipping it is fine for a learning exercise; pretending you did it
-  would not be. The Counter
+- **Skipping LVS is fine; pretending you did it is not.** No profile is
+  LVS-clean or sign-off ready, and the ledger says so plainly. The Counter
   [equivalence lab](designs/counter/example/gate-level.md) proves synthesis
   preserved the logic — a narrower gap, closed, but not a substitute for
-  LVS.)
-- **DRC is two different checks.** "router 0" is the OpenROAD detailed
-  router's own DRC (the archived `5_route_drc.rpt` is empty because it
-  recorded zero violations). The flat KLayout marker counts are a separate
-  geometry check on the streamed GDS, archived only for Counter and VerCore.
-  Neither is a qualified foundry deck. A DRC marker count never proves or
-  disprove timing; the extracted-STA
-  columns (WNS, violations, Fmax estimate) are the timing evidence.
-- **Power and IR are recorded for every profile**, and they are estimates,
-  not measurements. Power is OpenROAD's vectorless estimate from `report_power`
-  — not activity-based dynamic power. Static IR is the worst power-grid rail
-  drop as a percentage of the 0.77 V supply. Counter's run predates the
-  power-grid archive, so it records power but no IR.
-- **A DRC marker count is geometry, not timing.** KLayout markers and router
-  DRC counts never prove or disprove timing closure.
-- **Warp4's 90 slew violations and BankedWarp v2's 262 max-slew DRVs** are
-  documented residuals: timing met, signal quality flagged, with the fix
-  levers written down.
-- **Per-stage flow logs** are archived beside every run except Counter's, so
-  the area-and-utilization progression quoted in each chapter's physical-design
-  beat is a file you can open, not a number you have to trust.
-- **Antenna and EM/IR sign-off are not done.** The router's antenna check
-  is a floor, not a full electrical sign-off. VerCore's archive records
-  zero router antenna violations; nothing stronger exists for any profile.
+  LVS.
+- **Geometry counts are not timing evidence.** Router DRC counts and
+  KLayout marker counts never prove or disprove timing closure; only the
+  extracted-STA columns do. A zero-marker layout that misses timing is
+  still a miss.
+- **Estimates stay estimates.** The power and IR figures are assumptions
+  the tool makes, not measurements of your chip: compare designs by order
+  of magnitude, never quote them as consumption.
+- **Residuals are named, not hidden.** Warp4's 90 slew violations and
+  BankedWarp v2's 262 max-slew DRVs are documented in the ledger and the
+  run notes, with the fix levers written down. Timing met, signal quality
+  flagged — that is the honest state, and it is on the record.
+- **The receipts are open files.** Every profile except Counter's has its
+  full flow transcript archived beside the run, so the area-and-utilization
+  progression quoted in each chapter's physical-design beat is a file you
+  can open, not a number you have to trust.
+- **A floor is not a sign-off.** The router's antenna check is the minimum
+  bar; foundry-grade antenna, EM, and IR sign-off do not exist here, and
+  the book does not imply they do.
 - **There is no gate-level timing simulation.** RTL simulation and
   extracted STA are separate worlds; the repository has no SDF-annotated
   gate-level regression.
