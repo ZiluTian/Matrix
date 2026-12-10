@@ -698,7 +698,7 @@ a layout that meets its timing, with the receipts for every step.
 Start small on purpose. The [counter](designs/counter/README.md) is the
 repository's worked example of the method at minimum scale: [thirteen lines
 of Verilog](designs/counter/rtl/demo_counter.v), one 8-bit register, no
-submodules, no memories, five ports. That's it. And yet it is a *complete*
+submodules, no memories, four ports. That's it. And yet it is a *complete*
 design — it goes all the way through simulation, synthesis, place-and-route,
 and DRC, exactly like the big designs later. Learning the whole workflow on
 the smallest possible thing is the fastest way to learn it.
@@ -746,7 +746,7 @@ get right.
 
 #### RTL and the physical plan
 
-The RTL is a single module, `demo_counter`, with five ports: `clk`, `reset`,
+The RTL is a single module, `demo_counter`, with four ports: `clk`, `reset`,
 `enable`, and the eight-bit `count` output. No submodules, no memories — the
 [synthesis report](designs/counter/pnr/runs/smoke/synth_stat.txt) calls each
 storage cell `DFFHQx4_ASAP7_75t_R`, shortened here to `DFFHQx4`. It is a
