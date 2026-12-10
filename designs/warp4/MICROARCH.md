@@ -9,6 +9,8 @@ is the reference for *how the hardware is arranged*. All signal names
 below are the actual names in [`rtl/warp_core.v`](rtl/warp_core.v) and
 [`rtl/warp_decode.v`](rtl/warp_decode.v).
 
+![Warp4 microarchitecture: the three-state control FSM on top; below, a shared decoder broadcasts controls and the active mask to four lanes with private register files and ALUs, one lane slot at a time reaching the shared scratchpad that the host may touch only while the warp is idle](images/microarchitecture.svg)
+
 ## Module hierarchy
 
 ```text

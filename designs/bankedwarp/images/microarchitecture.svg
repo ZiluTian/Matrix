@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 740" role="img" aria-labelledby="title desc">
+  <title id="title">BankedWarp microarchitecture</title>
+  <desc id="desc">Two warp cores, each with a combinational coalescer, send compute, load, and store requests to three independent round-robin arbiters. Load and store grants reach four banks of eight 32-bit words; the coalescer picks one 16-byte row per grant and masks the banks it serves. Lanes on other rows stay pending and are served by a later grant. The host reads through its own per-bank direct decode, accepted only when both warps are idle.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="880" height="720" rx="20" fill="#f8fafc" stroke="#64748b"/>
+  <text x="450" y="38" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">banked_warp_tile · microarchitecture</text>
+
+  <!-- warp cores -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="55" y="60" width="340" height="164" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="225" y="84" font-size="14.5" font-weight="700" text-anchor="middle">warp_core #0 · PARALLEL_MEMORY=1</text>
+    <rect x="75" y="96" width="300" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="225" y="114" font-size="12.5" font-weight="700" text-anchor="middle">coalesce_line · combinational</text>
+    <text x="225" y="132" font-size="11" text-anchor="middle">fault check · row = addr[6:4] of lowest pending lane</text>
+    <text x="225" y="148" font-size="11" text-anchor="middle">bank_mask_o[addr[3:2]] · served mask</text>
+    <rect x="75" y="166" width="300" height="46" rx="8" fill="#d1fae5" stroke="#047857"/>
+    <text x="225" y="184" font-size="11.5" text-anchor="middle">4 lanes · regfiles + ALU · pending_lanes_q</text>
+    <text x="225" y="202" font-size="11" text-anchor="middle" fill="#047857">vector port: addr/wdata 128-bit · served/rdata back</text>
+    <rect x="505" y="60" width="340" height="164" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="675" y="84" font-size="14.5" font-weight="700" text-anchor="middle">warp_core #1 · PARALLEL_MEMORY=1</text>
+    <rect x="525" y="96" width="300" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="675" y="114" font-size="12.5" font-weight="700" text-anchor="middle">coalesce_line · combinational</text>
+    <text x="675" y="132" font-size="11" text-anchor="middle">fault check · row = addr[6:4] of lowest pending lane</text>
+    <text x="675" y="148" font-size="11" text-anchor="middle">bank_mask_o[addr[3:2]] · served mask</text>
+    <rect x="525" y="166" width="300" height="46" rx="8" fill="#d1fae5" stroke="#047857"/>
+    <text x="675" y="184" font-size="11.5" text-anchor="middle">4 lanes · regfiles + ALU · pending_lanes_q</text>
+    <text x="675" y="202" font-size="11" text-anchor="middle" fill="#047857">vector port: addr/wdata 128-bit · served/rdata back</text>
+  </g>
+
+  <!-- request bus -->
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M225 224 V248" marker-end="url(#arrow)"/>
+    <path d="M675 224 V248" marker-end="url(#arrow)"/>
+    <path d="M75 252 H825"/>
+    <path d="M175 252 V276" marker-end="url(#arrow)"/>
+    <path d="M450 252 V276" marker-end="url(#arrow)"/>
+    <path d="M725 252 V276" marker-end="url(#arrow)"/>
+  </g>
+  <text x="450" y="244" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">request[0] = compute · request[1] = load · request[2] = store</text>
+
+  <!-- arbiters -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="75" y="280" width="200" height="80" rx="10" fill="#fce7f3" stroke="#be185d"/>
+    <text x="175" y="304" font-size="13.5" font-weight="700" text-anchor="middle">arbitration[0] · compute</text>
+    <text x="175" y="324" font-size="11" text-anchor="middle">round-robin · prefer_warp1</text>
+    <text x="175" y="342" font-size="11" text-anchor="middle">grant retires the instruction,</text>
+    <text x="175" y="356" font-size="11" text-anchor="middle">never touches memory</text>
+    <rect x="350" y="280" width="200" height="80" rx="10" fill="#fce7f3" stroke="#be185d"/>
+    <text x="450" y="304" font-size="13.5" font-weight="700" text-anchor="middle">arbitration[1] · load</text>
+    <text x="450" y="324" font-size="11" text-anchor="middle">round-robin · prefer_warp1</text>
+    <text x="450" y="342" font-size="11" text-anchor="middle">granted warp's row drives</text>
+    <text x="450" y="356" font-size="11" text-anchor="middle">the bank read mux</text>
+    <rect x="625" y="280" width="200" height="80" rx="10" fill="#fce7f3" stroke="#be185d"/>
+    <text x="725" y="304" font-size="13.5" font-weight="700" text-anchor="middle">arbitration[2] · store</text>
+    <text x="725" y="324" font-size="11" text-anchor="middle">round-robin · prefer_warp1</text>
+    <text x="725" y="342" font-size="11" text-anchor="middle">write_row + store_banks_o</text>
+    <text x="725" y="356" font-size="11" text-anchor="middle">commit on the rising edge</text>
+  </g>
+
+  <!-- arbiter to banks -->
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M450 360 V436" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+    <path d="M725 360 V436" marker-end="url(#arrow)"/>
+  </g>
+  <text x="462" y="396" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">grant down, read data + served mask up</text>
+  <text x="737" y="396" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">store grant</text>
+
+  <!-- banks -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="50" y="440" width="180" height="130" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="140" y="464" font-size="14" font-weight="700" text-anchor="middle">bank 0</text>
+    <text x="140" y="484" font-size="11" text-anchor="middle">words[0:7] · 8 × 32 bits = 32 B</text>
+    <text x="140" y="506" font-size="11" text-anchor="middle">warp read: words[read_row]</text>
+    <text x="140" y="524" font-size="11" text-anchor="middle">store: store_banks_o[0]</text>
+    <text x="140" y="542" font-size="11" text-anchor="middle">host: host_word[0]</text>
+    <rect x="250" y="440" width="180" height="130" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="340" y="464" font-size="14" font-weight="700" text-anchor="middle">bank 1</text>
+    <text x="340" y="484" font-size="11" text-anchor="middle">words[0:7] · 8 × 32 bits = 32 B</text>
+    <text x="340" y="506" font-size="11" text-anchor="middle">warp read: words[read_row]</text>
+    <text x="340" y="524" font-size="11" text-anchor="middle">store: store_banks_o[1]</text>
+    <text x="340" y="542" font-size="11" text-anchor="middle">host: host_word[1]</text>
+    <rect x="450" y="440" width="180" height="130" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="540" y="464" font-size="14" font-weight="700" text-anchor="middle">bank 2</text>
+    <text x="540" y="484" font-size="11" text-anchor="middle">words[0:7] · 8 × 32 bits = 32 B</text>
+    <text x="540" y="506" font-size="11" text-anchor="middle">warp read: words[read_row]</text>
+    <text x="540" y="524" font-size="11" text-anchor="middle">store: store_banks_o[2]</text>
+    <text x="540" y="542" font-size="11" text-anchor="middle">host: host_word[2]</text>
+    <rect x="650" y="440" width="180" height="130" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="740" y="464" font-size="14" font-weight="700" text-anchor="middle">bank 3</text>
+    <text x="740" y="484" font-size="11" text-anchor="middle">words[0:7] · 8 × 32 bits = 32 B</text>
+    <text x="740" y="506" font-size="11" text-anchor="middle">warp read: words[read_row]</text>
+    <text x="740" y="524" font-size="11" text-anchor="middle">store: store_banks_o[3]</text>
+    <text x="740" y="542" font-size="11" text-anchor="middle">host: host_word[3]</text>
+  </g>
+  <text x="450" y="590" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">128 B scratchpad total · one row per grant · lanes on other rows stay pending (replay on a later grant)</text>
+
+  <!-- host port -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="300" y="612" width="300" height="56" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+    <text x="450" y="634" font-size="13.5" font-weight="700" text-anchor="middle">host port · v2 direct decode</text>
+    <text x="450" y="654" font-size="11" text-anchor="middle">host_word[bank] = words[host_row] · accepted only when both warps idle</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M300 640 H140 V574" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- notes -->
+  <text x="55" y="694" font-family="system-ui, sans-serif" font-size="12" fill="#334155">
+    Read-during-write on one word: reads sample pre-edge values, so a load on the store edge sees the old word.
+  </text>
+  <text x="55" y="714" font-family="system-ui, sans-serif" font-size="12" fill="#334155">
+    Load return: each lane routes to its own bank's word — load_data[32·lane +: 32] = read_word[addr[lane][3:2]].
+  </text>
+</svg>

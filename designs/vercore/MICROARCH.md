@@ -10,6 +10,8 @@ every file. This page is the quick-reference map: the hierarchy, the
 stage-by-stage datapath, and where each deep topic lives, so a reader
 can find the level of detail they need.
 
+![VerCore microarchitecture: a five-stage in-order pipeline IF, ID, EX, MEM, WB with all pipeline registers in vercore.v; branches resolve in ID, a forwarding bus returns EX/MEM/WB operands to ID so ALU dependencies never stall, EX holds the ALU and the ZMMUL multiplier, and the flat 64 KB RAM sits outside the core](images/microarchitecture.svg)
+
 ## Module hierarchy
 
 ```text

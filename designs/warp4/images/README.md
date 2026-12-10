@@ -1,5 +1,15 @@
 # Warp4 figures
 
+## Microarchitecture diagram
+
+![Warp4 microarchitecture](microarchitecture.svg)
+
+[`microarchitecture.svg`](microarchitecture.svg) is the block diagram
+embedded in [MICROARCH.md](../MICROARCH.md): the control FSM on top,
+the shared decoder and four lanes in the middle, and the scratchpad
+with its host port at the bottom. The logical floorplan below is the
+layout-oriented view of the same tile.
+
 ## Logical floorplan
 
 [`warp4_tile.svg`](warp4_tile.svg) is the logical floorplan used in the

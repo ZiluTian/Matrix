@@ -6,6 +6,8 @@ systolic timing work, the beat/drain control, and the resources. The
 [user overview](README.md) explains what a matrix-multiply unit is
 for; the [matmul lab](example/MATMUL_LAB.md) runs one end to end.
 
+![TPU microarchitecture: input beats carry four A bytes into per-lane skew delay registers and four B bytes into matching delays; A hops east through each row of the 4x4 output-stationary array, B hops south through each column, every cell keeps its own dot-product sum, and a beat/drain counter generates the shared step](images/microarchitecture.svg)
+
 ## Module hierarchy
 
 ```text

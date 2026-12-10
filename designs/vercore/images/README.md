@@ -5,6 +5,16 @@ instruction?** and **which blocks account for the most cell area?**
 For actual positions of cells and wires, see the
 [physical-layout images](../pnr/images/README.md).
 
+## Microarchitecture diagram
+
+![VerCore microarchitecture](microarchitecture.svg)
+
+[`microarchitecture.svg`](microarchitecture.svg) is the block diagram
+embedded in [MICROARCH.md](../MICROARCH.md): the five pipeline stages
+with their registers, the forwarding bus into ID, the multiplier in
+EX, and the flat RAM outside the core boundary. The walkthrough below
+follows one instruction through the same stages.
+
 ## Pipeline and memory: follow one instruction
 
 ![VerCore pipeline and memory diagram](vercore_pipeline.png)

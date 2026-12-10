@@ -40,7 +40,9 @@ The incrementer is an 8-bit add-with-carry-in-zero; its carry out of
 bit 7 is dropped (no carry flag exists). The feedback path — old
 `count` into the adder — is drawn in the
 [datapath figure](images/README.md#logical-datapath) and is the only
-loop in the design.
+loop in the design:
+
+![Counter datapath: count feeds an incrementer and next-value selection logic, then is stored in an eight-bit register](images/counter_datapath.svg)
 
 ## Resources
 

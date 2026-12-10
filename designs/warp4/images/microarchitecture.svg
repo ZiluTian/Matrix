@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 640" role="img" aria-labelledby="title desc">
+  <title id="title">Warp4 microarchitecture</title>
+  <desc id="desc">Top: the three-state control FSM. Idle starts the warp at the entry PC, fetch latches an instruction word, and execute runs it; memory instructions visit four lane slots before retiring, halt and faults return to idle. Bottom: the shared decoder broadcasts controls and the active mask to four lanes, each with its own register file and ALU; one lane slot at a time accesses the shared scratchpad, which the host may touch only while the warp is idle.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="860" height="620" rx="20" fill="#f8fafc" stroke="#64748b"/>
+  <text x="440" y="38" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">gpu_warp_tile · microarchitecture</text>
+
+  <!-- FSM -->
+  <rect x="40" y="58" width="800" height="150" rx="14" fill="#fff" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="440" y="80" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f172a" text-anchor="middle">control FSM (state_q) · grant tied high, every EXECUTE cycle executes</text>
+  <g font-family="system-ui, sans-serif" fill="#0f172a" text-anchor="middle">
+    <rect x="90" y="120" width="150" height="52" rx="26" fill="#e2e8f0" stroke="#64748b"/>
+    <text x="165" y="142" font-size="15" font-weight="700">IDLE</text>
+    <text x="165" y="160" font-size="11">busy_o = 0</text>
+    <rect x="365" y="120" width="150" height="52" rx="26" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="440" y="142" font-size="15" font-weight="700">FETCH</text>
+    <text x="440" y="160" font-size="11">pc_q → instr_addr_o</text>
+    <rect x="640" y="120" width="150" height="52" rx="26" fill="#d1fae5" stroke="#047857"/>
+    <text x="715" y="142" font-size="15" font-weight="700">EXECUTE</text>
+    <text x="715" y="160" font-size="11">kind · mask_q gate writes</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M240 146 H361" marker-end="url(#arrow)"/>
+    <path d="M515 146 H636" marker-end="url(#arrow)"/>
+    <path d="M640 160 H470 V172 H440 V176" marker-end="url(#arrow)"/>
+    <path d="M715 172 V192 H165 V176" marker-end="url(#arrow)"/>
+    <path d="M790 133 H826 V108 H715" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">
+    <text x="262" y="138">start_i · pc ← entry</text>
+    <text x="530" y="138">instr_valid_i</text>
+    <text x="480" y="188">pc + 4 (or set_mask)</text>
+    <text x="330" y="204">halt / fault: done_o, fault_o</text>
+    <text x="800" y="102">mem_lane 0→3 stays</text>
+  </g>
+
+  <!-- datapath -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="60" y="250" width="170" height="56" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="145" y="272" font-size="14" font-weight="700" text-anchor="middle">instruction source</text>
+    <text x="145" y="290" font-size="12" text-anchor="middle">testbench ROM words</text>
+    <rect x="290" y="250" width="150" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="365" y="272" font-size="14" font-weight="700" text-anchor="middle">pc_q · instr_q</text>
+    <text x="365" y="290" font-size="12" text-anchor="middle">mask_q (active lanes)</text>
+    <rect x="500" y="250" width="170" height="56" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="585" y="272" font-size="14" font-weight="700" text-anchor="middle">warp_decode</text>
+    <text x="585" y="290" font-size="12" text-anchor="middle">kind · alu_op · imm</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M230 278 H286" marker-end="url(#arrow)"/>
+    <path d="M440 278 H496" marker-end="url(#arrow)"/>
+    <path d="M670 278 H800 V344" marker-end="url(#arrow)"/>
+  </g>
+  <text x="700" y="330" font-family="system-ui, sans-serif" font-size="12" fill="#334155">controls + mask broadcast</text>
+
+  <!-- lanes -->
+  <g font-family="system-ui, sans-serif" fill="#d1fae5" stroke="#047857">
+    <rect x="70" y="360" width="170" height="86" rx="8"/>
+    <rect x="265" y="360" width="170" height="86" rx="8"/>
+    <rect x="460" y="360" width="170" height="86" rx="8"/>
+    <rect x="655" y="360" width="170" height="86" rx="8"/>
+  </g>
+  <g font-family="system-ui, sans-serif" fill="#0f172a" text-anchor="middle">
+    <text x="155" y="382" font-size="14" font-weight="700">Lane 0</text>
+    <text x="350" y="382" font-size="14" font-weight="700">Lane 1</text>
+    <text x="545" y="382" font-size="14" font-weight="700">Lane 2</text>
+    <text x="740" y="382" font-size="14" font-weight="700">Lane 3</text>
+    <g font-size="11.5">
+      <text x="155" y="402">regfile 32 × 32 (own)</text>
+      <text x="350" y="402">regfile 32 × 32 (own)</text>
+      <text x="545" y="402">regfile 32 × 32 (own)</text>
+      <text x="740" y="402">regfile 32 × 32 (own)</text>
+      <text x="155" y="420">rv32_alu → writeback</text>
+      <text x="350" y="420">rv32_alu → writeback</text>
+      <text x="545" y="420">rv32_alu → writeback</text>
+      <text x="740" y="420">rv32_alu → writeback</text>
+      <text x="155" y="438" fill="#047857">masked by mask_q[0]</text>
+      <text x="350" y="438" fill="#047857">masked by mask_q[1]</text>
+      <text x="545" y="438" fill="#047857">masked by mask_q[2]</text>
+      <text x="740" y="438" fill="#047857">masked by mask_q[3]</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M155 344 V356 M350 344 V356 M545 344 V356 M740 344 V356" marker-end="url(#arrow)"/>
+    <path d="M155 446 V486 M350 446 V486 M545 446 V486 M740 446 V486" marker-end="url(#arrow)"/>
+  </g>
+  <text x="365" y="478" font-family="system-ui, sans-serif" font-size="12" fill="#334155">memory: lane slot mem_lane_q, 0 → 3, one word per slot</text>
+
+  <!-- scratchpad + host -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="180" y="490" width="330" height="66" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="345" y="514" font-size="15" font-weight="700" text-anchor="middle">Shared scratchpad</text>
+    <text x="345" y="534" font-size="12" text-anchor="middle">32 × 32-bit words · flops, one address mux</text>
+    <rect x="580" y="490" width="220" height="66" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <text x="690" y="514" font-size="14" font-weight="700" text-anchor="middle">Host port</text>
+    <text x="690" y="534" font-size="12" text-anchor="middle">accepted only when idle</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M580 523 H514" marker-end="url(#arrow)"/>
+  </g>
+  <text x="60" y="600" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">
+    Faults: unsupported encoding (incl. BEQ/BNE) or a load/store outside 0x00–0x7c / unaligned → done_o + fault_o, back to IDLE.
+  </text>
+</svg>

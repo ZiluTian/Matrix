@@ -1,5 +1,15 @@
 # TPU figures
 
+## Microarchitecture diagram
+
+![TPU microarchitecture](microarchitecture.svg)
+
+[`microarchitecture.svg`](microarchitecture.svg) is the block diagram
+embedded in [MICROARCH.md](../MICROARCH.md): the skew delay registers,
+the 4×4 output-stationary array with its east/south operand flows,
+the beat/drain controller, and the result mux. The array figure below
+zooms into the cells themselves.
+
 ## Logical floorplan
 
 ![Output-stationary 4-by-4 systolic array](tpu_array.svg)

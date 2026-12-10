@@ -8,6 +8,8 @@ port fix that closed the v1 timing violations. The
 explains banks and conflicts; the [worked example](example/README.md)
 follows one split-line load.
 
+![BankedWarp microarchitecture: two warp cores with combinational coalescers send compute, load, and store requests to three independent round-robin arbiters; load and store grants reach four banks of eight 32-bit words, one row per grant, while the host reads through its own per-bank direct decode](images/microarchitecture.svg)
+
 ## Module hierarchy
 
 ```text

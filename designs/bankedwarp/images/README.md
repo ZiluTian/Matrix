@@ -1,5 +1,16 @@
 # BankedWarp figures
 
+## Microarchitecture diagram
+
+![BankedWarp microarchitecture](microarchitecture.svg)
+
+[`microarchitecture.svg`](microarchitecture.svg) is the block diagram
+embedded in [MICROARCH.md](../MICROARCH.md): the two coalescing warp
+cores, the three grant arbiters, the four banks with their warp-read,
+store, and host ports, and the host's direct-decode read path that
+closed the v1 timing violations. The logical floorplan below is the
+layout-oriented view.
+
 ## Logical floorplan
 
 ![BankedWarp logical floorplan](bankedwarp_tile.svg)

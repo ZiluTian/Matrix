@@ -25,6 +25,17 @@ the two warp instances and arbiter against
 The boxes show circuit organization. Their sizes and positions do
 not represent cell area or a placed layout.
 
+## Microarchitecture diagram
+
+![Warp2x4 microarchitecture](microarchitecture.svg)
+
+[`microarchitecture.svg`](microarchitecture.svg) is the block diagram
+embedded in [MICROARCH.md](../MICROARCH.md): two warp cores with their
+independent fetch channels, the round-robin issue arbiter between
+them, and the shared scratchpad with the host port. The floorplan
+above is the layout-oriented view; this diagram names the control
+state each warp keeps for branch divergence.
+
 ## Physical floorplan
 
 The [measured area table](placement_areas.csv) lists the cell counts

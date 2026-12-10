@@ -9,6 +9,8 @@ arbitration — and what the resources look like after synthesis. The
 is documented in the RTL guide; the
 [worked example](example/README.md) traces a runnable divergent branch.
 
+![Warp2x4 microarchitecture: two independent warp cores, each with its own PC, instruction register, active mask, branch-split registers, and four lane register files, share one execute slot through a round-robin arbiter and one scratchpad through a priority mux](images/microarchitecture.svg)
+
 ## Module hierarchy
 
 ```text

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" role="img" aria-labelledby="title desc">
+  <title id="title">VerCore microarchitecture</title>
+  <desc id="desc">A five-stage in-order pipeline: IF fetches from the flat RAM, ID resolves branches and reads the register file, EX runs the ALU and the ZMMUL multiplier, MEM accesses data, WB writes results. All pipeline registers live in vercore.v. A forwarding bus returns EX, MEM, and WB operands to ID, so ALU dependencies never stall; the only stalls are load-use and multiply. The 64 KB RAM sits outside vercore, which is what makes the synthesized area an ex-cache figure.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="880" height="620" rx="20" fill="#f8fafc" stroke="#64748b"/>
+  <text x="450" y="38" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">vercore · microarchitecture</text>
+
+  <!-- vercore boundary -->
+  <rect x="35" y="150" width="680" height="330" rx="14" fill="#fff" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="48" y="172" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#2563eb">vercore module · synthesizing it alone is the paper's ex-cache area metric</text>
+
+  <!-- forwarding bus -->
+  <g fill="none" stroke="#b45309" stroke-width="1.7">
+    <path d="M655 230 V196 M250 196 V230" marker-end="url(#arrow)"/>
+    <path d="M395 230 V208 H520 V196" marker-end="url(#arrow)"/>
+  </g>
+  <path d="M250 196 H655" fill="none" stroke="#b45309" stroke-width="1.7"/>
+  <text x="450" y="188" font-family="system-ui, sans-serif" font-size="12" fill="#b45309" text-anchor="middle">forwarding into ID: EX @ 1 · MEM @ 2 · WB @ 3 (plus EX→EX) — no ALU dependency ever stalls</text>
+
+  <!-- pipeline stages -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="55" y="230" width="120" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="115" y="254" font-size="15" font-weight="700" text-anchor="middle">IF</text>
+    <text x="115" y="274" font-size="11.5" text-anchor="middle">pc_q → instr_addr</text>
+    <text x="115" y="292" font-size="11.5" text-anchor="middle">PC reset 0x2000</text>
+    <rect x="195" y="230" width="120" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="255" y="254" font-size="15" font-weight="700" text-anchor="middle">ID</text>
+    <text x="255" y="274" font-size="11.5" text-anchor="middle">decode · regfile read</text>
+    <text x="255" y="292" font-size="11.5" text-anchor="middle">branch resolves here</text>
+    <rect x="335" y="230" width="120" height="90" rx="10" fill="#d1fae5" stroke="#047857"/>
+    <text x="395" y="254" font-size="15" font-weight="700" text-anchor="middle">EX</text>
+    <text x="395" y="274" font-size="11.5" text-anchor="middle">rv32_alu</text>
+    <text x="395" y="292" font-size="11.5" text-anchor="middle">+ multiplier</text>
+    <rect x="475" y="230" width="120" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="535" y="254" font-size="15" font-weight="700" text-anchor="middle">MEM</text>
+    <text x="535" y="274" font-size="11.5" text-anchor="middle">load / store</text>
+    <text x="535" y="292" font-size="11.5" text-anchor="middle">data access</text>
+    <rect x="615" y="230" width="80" height="90" rx="10" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="655" y="254" font-size="15" font-weight="700" text-anchor="middle">WB</text>
+    <text x="655" y="274" font-size="11.5" text-anchor="middle">regfile</text>
+    <text x="655" y="292" font-size="11.5" text-anchor="middle">writeback</text>
+  </g>
+
+  <!-- pipeline registers -->
+  <g fill="#fce7f3" stroke="#be185d">
+    <polygon points="185,275 195,265 205,275 195,285"/>
+    <polygon points="325,275 335,265 345,275 335,285"/>
+    <polygon points="465,275 475,265 485,275 475,285"/>
+    <polygon points="598,275 608,265 618,275 608,285"/>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M175 275 H181" marker-end="url(#arrow)"/>
+    <path d="M209 275 H321" marker-end="url(#arrow)"/>
+    <path d="M349 275 H461" marker-end="url(#arrow)"/>
+    <path d="M489 275 H594" marker-end="url(#arrow)"/>
+  </g>
+  <text x="450" y="340" font-family="system-ui, sans-serif" font-size="12" fill="#be185d" text-anchor="middle">pipeline registers (diamonds) all live in vercore.v · stage modules are combinational</text>
+
+  <!-- regfile -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="195" y="380" width="150" height="60" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <text x="270" y="404" font-size="14" font-weight="700" text-anchor="middle">regfile · 32 × 32</text>
+    <text x="270" y="424" font-size="11.5" text-anchor="middle">read ports in ID, write port in WB</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M255 320 V376" marker-end="url(#arrow)"/>
+    <path d="M655 320 V360 H345 V400" marker-end="url(#arrow)"/>
+  </g>
+  <text x="262" y="352" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">operands</text>
+  <text x="560" y="352" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">write-back</text>
+
+  <!-- multiplier detail -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="380" y="380" width="300" height="80" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="530" y="402" font-size="13.5" font-weight="700" text-anchor="middle">riscv_zmmul_mul (in EX)</text>
+    <text x="530" y="422" font-size="11.5" text-anchor="middle">radix-4 Booth → Wallace tree → CPA</text>
+    <text x="530" y="440" font-size="11.5" text-anchor="middle">registered output · 1-cycle global stall per mul</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M395 320 V360 H430 V376" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- stalls note -->
+  <text x="55" y="462" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Stalls: load-use (1 cycle) and multiply (1 cycle) only · taken branch costs one cycle (wrong-path fetch flushed)</text>
+
+  <!-- cache model outside -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="745" y="230" width="130" height="170" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="810" y="256" font-size="14" font-weight="700" text-anchor="middle">cache_model.v</text>
+    <text x="810" y="276" font-size="11.5" text-anchor="middle">testbench side,</text>
+    <text x="810" y="294" font-size="11.5" text-anchor="middle">outside vercore:</text>
+    <text x="810" y="312" font-size="11.5" text-anchor="middle">flat 64 KB RAM</text>
+    <text x="810" y="332" font-size="11.5" text-anchor="middle">code at 0x2000,</text>
+    <text x="810" y="350" font-size="11.5" text-anchor="middle">stack ↓ 0xFFF0</text>
+    <text x="810" y="374" font-size="11.5" text-anchor="middle" fill="#b45309">feeds IF and MEM</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M745 305 H723" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+
+  <text x="55" y="560" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">
+    The full narrative — spec sentence → decision, the CPI budget that forces ID-resolved branches,
+  </text>
+  <text x="55" y="580" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">
+    and the bugs the Spike harness caught — lives in the reproduction guide, §2 "From Words to Microarchitecture".
+  </text>
+</svg>

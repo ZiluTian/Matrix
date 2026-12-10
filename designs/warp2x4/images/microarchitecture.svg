@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" role="img" aria-labelledby="title desc">
+  <title id="title">Warp2x4 microarchitecture</title>
+  <desc id="desc">Two independent warp cores, each with its own PC, instruction register, active mask, branch-split registers, and four lane register files, share one execute slot through a round-robin arbiter and one scratchpad through a priority mux. Each warp has its own instruction fetch channel. The host port is accepted only when both warps are idle.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="860" height="640" rx="20" fill="#f8fafc" stroke="#64748b"/>
+  <text x="440" y="38" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">dual_warp_tile · microarchitecture</text>
+
+  <!-- fetch channels -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="70" y="60" width="300" height="44" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="220" y="79" font-size="13.5" font-weight="700" text-anchor="middle">fetch channel 0 · entry PC 0x000</text>
+    <text x="220" y="96" font-size="11.5" text-anchor="middle">instr_req_o[0] / instr_addr_o[0] ↔ valid, data</text>
+    <rect x="510" y="60" width="300" height="44" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="660" y="79" font-size="13.5" font-weight="700" text-anchor="middle">fetch channel 1 · entry PC 0x100</text>
+    <text x="660" y="96" font-size="11.5" text-anchor="middle">instr_req_o[1] / instr_addr_o[1] ↔ valid, data</text>
+  </g>
+
+  <!-- warp cores -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="55" y="140" width="330" height="200" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="220" y="164" font-size="15" font-weight="700" text-anchor="middle">warp_core #0 · ENABLE_DIVERGENCE=1</text>
+    <rect x="80" y="180" width="280" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="220" y="200" font-size="12.5" font-weight="700" text-anchor="middle">pc_q · instr_q · mask_q</text>
+    <text x="220" y="218" font-size="11.5" text-anchor="middle">split_q · saved/deferred mask · deferred PC · join PC</text>
+    <g fill="#d1fae5" stroke="#047857">
+      <rect x="80" y="248" width="62" height="72" rx="6"/>
+      <rect x="152" y="248" width="62" height="72" rx="6"/>
+      <rect x="224" y="248" width="62" height="72" rx="6"/>
+      <rect x="296" y="248" width="62" height="72" rx="6"/>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="111" y="278">lane 0</text><text x="183" y="278">lane 1</text>
+      <text x="255" y="278">lane 2</text><text x="327" y="278">lane 3</text>
+      <text x="111" y="296" fill="#047857">regfile</text><text x="183" y="296" fill="#047857">regfile</text>
+      <text x="255" y="296" fill="#047857">regfile</text><text x="327" y="296" fill="#047857">regfile</text>
+      <text x="111" y="312">+ ALU</text><text x="183" y="312">+ ALU</text>
+      <text x="255" y="312">+ ALU</text><text x="327" y="312">+ ALU</text>
+    </g>
+    <rect x="495" y="140" width="330" height="200" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="660" y="164" font-size="15" font-weight="700" text-anchor="middle">warp_core #1 · ENABLE_DIVERGENCE=1</text>
+    <rect x="520" y="180" width="280" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="660" y="200" font-size="12.5" font-weight="700" text-anchor="middle">pc_q · instr_q · mask_q</text>
+    <text x="660" y="218" font-size="11.5" text-anchor="middle">split_q · saved/deferred mask · deferred PC · join PC</text>
+    <g fill="#d1fae5" stroke="#047857">
+      <rect x="520" y="248" width="62" height="72" rx="6"/>
+      <rect x="592" y="248" width="62" height="72" rx="6"/>
+      <rect x="664" y="248" width="62" height="72" rx="6"/>
+      <rect x="736" y="248" width="62" height="72" rx="6"/>
+    </g>
+    <g font-size="11" text-anchor="middle">
+      <text x="551" y="278">lane 0</text><text x="623" y="278">lane 1</text>
+      <text x="695" y="278">lane 2</text><text x="767" y="278">lane 3</text>
+      <text x="551" y="296" fill="#047857">regfile</text><text x="623" y="296" fill="#047857">regfile</text>
+      <text x="695" y="296" fill="#047857">regfile</text><text x="767" y="296" fill="#047857">regfile</text>
+      <text x="551" y="312">+ ALU</text><text x="623" y="312">+ ALU</text>
+      <text x="695" y="312">+ ALU</text><text x="767" y="312">+ ALU</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M220 104 V136" marker-end="url(#arrow)"/>
+    <path d="M660 104 V136" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- arbiter -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="330" y="390" width="220" height="86" rx="10" fill="#fce7f3" stroke="#be185d"/>
+    <text x="440" y="414" font-size="14.5" font-weight="700" text-anchor="middle">issue arbiter</text>
+    <text x="440" y="434" font-size="12" text-anchor="middle">prefer_warp1 · round-robin</text>
+    <text x="440" y="452" font-size="12" text-anchor="middle">one execute slot per clock</text>
+    <text x="440" y="468" font-size="11.5" fill="#be185d" text-anchor="middle">preference flips after each grant</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M180 340 V370 H380 V386" marker-end="url(#arrow)"/>
+    <path d="M700 340 V370 H500 V386" marker-end="url(#arrow)"/>
+    <path d="M400 390 V360 H220 V344" marker-end="url(#arrow)"/>
+    <path d="M480 390 V360 H660 V344" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">
+    <text x="230" y="366">issue_req_o[0]</text>
+    <text x="560" y="366">issue_req_o[1]</text>
+    <text x="250" y="356">issue_o[0] = grant</text>
+    <text x="590" y="356">issue_o[1] = grant</text>
+  </g>
+
+  <!-- scratchpad + host -->
+  <g font-family="system-ui, sans-serif" fill="#0f172a">
+    <rect x="150" y="520" width="380" height="66" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="340" y="544" font-size="15" font-weight="700" text-anchor="middle">Shared scratchpad · 32 × 32-bit flops</text>
+    <text x="340" y="564" font-size="12" text-anchor="middle">address mux priority: warp 1 → warp 0 → host</text>
+    <rect x="600" y="520" width="210" height="66" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+    <text x="705" y="544" font-size="14" font-weight="700" text-anchor="middle">Host port</text>
+    <text x="705" y="564" font-size="12" text-anchor="middle">ready only when both idle</text>
+  </g>
+  <g fill="none" stroke="#334155" stroke-width="1.7">
+    <path d="M150 340 V500 H250 V516" marker-end="url(#arrow)"/>
+    <path d="M730 340 V500 H430 V516" marker-end="url(#arrow)"/>
+    <path d="M600 553 H534" marker-end="url(#arrow)"/>
+  </g>
+  <text x="60" y="630" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">
+    Same-edge stores to one word: warp 1 wins the mux; stores from the two warps become visible to each other in grant order.
+  </text>
+</svg>
