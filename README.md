@@ -141,8 +141,10 @@ and physical results are available for each design.
 
 ## Further reading
 
-- [The Matrix Book](MATRIX_BOOK.md) — the whole repository, design by
-  design; published at [zilutian.github.io/Matrix](https://zilutian.github.io/Matrix/).
+- [The Matrix Book](MATRIX_BOOK.md) — chip design is not gated: how to bring
+  your own chip idea to life and prove it with real workloads, from a
+  thirteen-line counter to a language model; published at
+  [zilutian.github.io/Matrix](https://zilutian.github.io/Matrix/).
 - [Beginner's guide](BEGINNERS_GUIDE.md) — follow signals from RTL to layout.
 - [Shared tools](tools/README.md) — simulation, profiling, visualization, and verification.
 - [Companion book](COMPANION_BOOK.md) — toolchain and physical-design flow.

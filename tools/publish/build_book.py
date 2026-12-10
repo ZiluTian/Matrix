@@ -225,7 +225,7 @@ class SiteBuilder:
     def build(self, book: Path) -> None:
         text = book.read_text(encoding="utf-8")
         body = self.blocks(text.splitlines(), book)
-        title = "The Matrix Book — the whole repository, design by design"
+        title = "The Matrix Book — bring your own chip design to life"
         page = PAGE_TEMPLATE.format(
             title=html.escape(title),
             body=body,
@@ -250,7 +250,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The Matrix Book: a guided tour of the whole Matrix repository, design by design.">
+<meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads — from a thirteen-line counter to a language model.">
 <title>{title}</title>
 <style>{css}</style>
 </head>
@@ -273,16 +273,17 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The Matrix Book: a guided tour of the whole Matrix repository, design by design.">
+<meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads.">
 <title>{title}</title>
 <style>{css}</style>
 </head>
 <body>
 <main class="hub">
 <h1>Matrix</h1>
-<p class="lead"><strong>The Matrix Book</strong> — the whole repository,
-design by design: the shared method, every design profile with its
-worked example, the physical evidence, and the honest verdicts.</p>
+<p class="lead"><strong>The Matrix Book</strong> — chip design is not gated.
+How to turn your own chip idea into real, benchmarked silicon logic on a
+laptop, climbing from a thirteen-line counter to a language model running on
+a tile you designed.</p>
 <ul>
 <li><a href="{book_url}">Read the book</a> (published from
 <code>MATRIX_BOOK.md</code>)</li>
