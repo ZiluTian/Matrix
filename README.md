@@ -1,6 +1,6 @@
-# RTL playground: run it, understand it, lay it out
+# Matrix: RTL playground
 
-[![RTL simulation checks](https://github.com/ZiluTian/design_conductor_reprod/actions/workflows/ci.yml/badge.svg)](https://github.com/ZiluTian/design_conductor_reprod/actions/workflows/ci.yml)
+[![RTL simulation checks](https://github.com/ZiluTian/Matrix/actions/workflows/ci.yml/badge.svg)](https://github.com/ZiluTian/Matrix/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 Plug your own RTL into a shared simulation-to-GDS flow, or follow a
