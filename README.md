@@ -10,20 +10,58 @@ same workflow to test designs ranging from a counter to GPU warps and a
 RISC-V CPU: give the hardware an input, predict the result, and check
 what it actually does.
 
+[Setup](#setup) ·
 [Try the matrix lab](#1-run-a-matrix-multiply) ·
 [Run Pico-LLM](#2-run-pico-llm) ·
 [Try other RTL designs](#3-try-other-rtl-designs)
 
 ![Logical view of the 4 × 4 tensor tile: A moves right, B moves down, and each cell accumulates one dot product](designs/tpu/images/tpu_array.svg)
 
-## 1. Run a matrix multiply
+## Setup
 
-Use a Bash shell on Linux or WSL with Python 3 and Icarus Verilog
-(`sudo apt install python3 iverilog` on Ubuntu).
+Clone Matrix from a Bash shell. The examples run without the Git LFS
+layout archives, so you can skip those on the first clone:
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/ZiluTian/Matrix.git
 cd Matrix
+```
+
+### Use your Linux or WSL tools
+
+The matrix lab and Pico-LLM need Python 3 and Icarus Verilog
+(`sudo apt install python3 iverilog` on Ubuntu).
+
+### Use Docker
+
+The [Dockerfile](Dockerfile) builds an Ubuntu 24.04 environment with
+Python and Icarus for the labs, plus ORFS, OpenROAD, Yosys, and the KLayout
+Python module for physical design. It uses an x86-64 OpenROAD package, so
+the commands target `linux/amd64`. On an ARM host, Docker needs x86-64
+emulation to build and run it.
+
+From the checkout in a Bash shell with Docker running:
+
+```bash
+docker build --platform linux/amd64 --build-arg FLOW_UID="$(id -u)" -t matrix-lab .
+docker run --platform linux/amd64 --rm -it -v "$PWD:/work" matrix-lab
+```
+
+Build from your regular user account so `FLOW_UID` matches the user that
+owns the checkout. The container opens a shell in `/work`: run the lab
+commands below there. Files written to `build/` stay in your checkout;
+ORFS results under `/opt/ORFS/flow/` stay inside the container, so copy
+out any reports you want to keep before exiting.
+
+In VS Code, **Dev Containers: Reopen in Container** uses the
+[devcontainer configuration](.devcontainer/devcontainer.json) to open
+the checkout with the same Dockerfile.
+
+## 1. Run a matrix multiply
+
+From the repository root or the Docker shell:
+
+```bash
 bash tools/run_sim.sh tpu build/tpu.vvp
 python3 designs/tpu/example/run_matmul.py designs/tpu/example/edge_tiles.json \
   --vvp build/tpu.vvp --profile build/matmul.csv
