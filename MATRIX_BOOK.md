@@ -161,10 +161,11 @@ It is worth being precise about what this is *not*, because the public often
 confuses the two: this does **not** collect entropy and it is **not**
 cryptographically secure. It is a deterministic machine for making tests
 repeatable, nothing more. (One honesty note, consistent with
-[STATUS.md](designs/STATUS.md): the RNG profile sits outside this
-repository's documentation-review scope and is not listed in the status
-table. This chapter summarizes its README and worked example as they stand;
-no review or change was made to it.)
+[STATUS.md](designs/STATUS.md): the RNG profile is listed in the status
+table like every other design, and its archived evidence is just as
+complete. It stays an interlude here because of what it teaches,
+repeatability, and the order of the lessons, not because anything is
+missing.)
 
 The [worked example](designs/rng/example/README.md) follows seed `1` through
 the three combinational stages that the datapath figure below draws:

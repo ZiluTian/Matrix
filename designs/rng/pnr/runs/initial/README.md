@@ -30,9 +30,10 @@ the [logical datapath](../../../images/README.md).
 | [`2_floorplan_final.rpt`](2_floorplan_final.rpt) | Early timing before clock-tree synthesis and routing. |
 | [`6_final.def`](6_final.def), [`6_final.gds`](6_final.gds) | Placed and routed geometry and its streamed layout. |
 | [`6_final.v`](6_final.v), [`6_final.sdc`](6_final.sdc), [`6_final.spef`](6_final.spef) | Finished logical netlist, applied constraints, and extracted parasitics. |
-| [`6_finish.rpt`](6_finish.rpt), [`6_report.json`](6_report.json) | Final timing and area metrics. Look for `setup violation count`, `hold violation count`, `core_clock period_min`, and `finish__design__instance__area__stdcell`. |
+| [`6_finish.rpt`](6_finish.rpt), [`6_report.json`](6_report.json) | Final timing, area, power, and power-grid metrics. Look for `setup violation count`, `hold violation count`, `core_clock period_min`, `finish__design__instance__area__stdcell`, and the `power`/`powergrid` keys. |
 | [`5_route_drc.rpt`](5_route_drc.rpt) | The detailed-router report is empty because the final router violation count was zero. |
 | [`6_drc_count.rpt`](6_drc_count.rpt), [`6_drc.lyrdb`](6_drc.lyrdb) | KLayout 0.28.16 ran the ASAP7 deck in flat mode on the archived GDS. Open the database in KLayout's marker browser to see the rules and locations. |
+| [`rng_flow.log`](rng_flow.log) | Full OpenROAD flow transcript. Per-stage `Report metrics` blocks give the design area and utilization after floorplan, global place, resizer, detailed place, CTS, global route, and finish; the CTS block records the clock-tree sink count (32) and clustering. The finish block also carries the flow's vectorless power and static IR reports. |
 
 OpenROAD's router and the independent KLayout deck check different
 rules. The zero router count and 2,870 KLayout markers describe
