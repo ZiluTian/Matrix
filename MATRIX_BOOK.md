@@ -195,8 +195,12 @@ level.
 
 ### From a CUDA kernel to instruction words
 
-The warp designs execute a small RISC-V-plus-SIMT instruction set, but
-the natural way to write their kernels is CUDA. The bridge is
+The warp designs execute a small RISC-V-plus-SIMT instruction set. **SIMT**
+(*single-instruction, multiple-thread*) means many hardware lanes execute
+the same instruction at once, each on its own data; a group of lanes sharing
+one instruction is called a **warp** in GPU terminology, which is where
+these designs get their name. The natural way to write their kernels is
+CUDA. The bridge is
 [PTX](https://docs.nvidia.com/cuda/parallel-thread-execution/),
 NVIDIA's virtual instruction set: a compiler turns CUDA into PTX, and a
 GPU's hardware turns PTX into real instructions. This repository runs
@@ -261,6 +265,15 @@ output may be trusted and the next stage started:
 | **Clock-tree synthesis (CTS)** | Insert buffers to carry the clock to registers. **Latency** is the time for the clock to reach an endpoint; **skew** is the difference in arrival time between endpoints. | The clock-skew report shows setup skew far below the clock period, insertion delays are balanced, and the CTS-stage STA gives the first Fmax estimate. |
 | **Routing** | Global routing chooses coarse paths and predicts congestion (demand for tracks relative to capacity); detailed routing chooses actual track and via locations. An **antenna** rule limits exposed conductor area that could collect charge during fabrication. | **DRC violations = 0** (`DRT-0199 Number of violations = 0`) and **antenna = 0**; post-route STA is the first *real* timing verdict, because wire and slew delays are now included. Routing is the long pole: roughly three quarters of flow time. |
 | **Extraction and finish** | Estimate wire resistance and capacitance (**parasitics**), run final timing and power analysis, and merge the layout into GDS. | Final STA against the SDC (WNS/TNS plus `report_clock_min_period`); IR drop reported; the cell-type area breakdown sums to the reported design area; and the GDS merge is intact — KLayout reports `All LEF cells have matching GDS/OAS cells` and `No orphan cells in the final layout`. An orphan-cell warning means the GDS is not a faithful mirror of the routed netlist. |
+
+Two pieces of vocabulary in that table deserve a sentence each. The
+**power grid** — the PDN, power distribution network — is the metal straps
+and rails on the upper layers that deliver VDD and VSS to every cell; if it
+is not connected, no cell receives power, which is why the floorplan gate
+checks `PSM-0040 All shapes on net VDD are connected`. **IR drop** is the
+voltage lost crossing the grid's resistance: a cell fed through a long
+resistive path sees less than the nominal 0.77 V, which slows it down, so
+the finish stage reports the worst rail drop as a percentage of nominal.
 
 [OpenROAD Flow Scripts (ORFS)](https://openroad-flow-scripts.readthedocs.io/)
 orchestrates these steps; [`run_synth.sh`](tools/run_synth.sh) stages
@@ -383,11 +396,10 @@ reading the slack numbers the constraint produces.
   of how fast the gates can run. VerCore's
   [results guide](designs/vercore/VERCORE_REPRODUCTION.md) explains how
   the two combine into a benchmark score.
-- The **corner** (defined under [the constraint
-  file](#define-the-constraint-file)) is the assumption every estimate in
-  this repository depends on. The [report
-  walkthrough](designs/vercore/pnr/REPORTS.md) reads a real finish report
-  line by line.
+- The **corner** (defined under [the constraint file](#define-the-constraint-file))
+  is the assumption every estimate in this repository depends on. The
+  [report walkthrough](designs/vercore/pnr/REPORTS.md) reads a real finish
+  report line by line.
 
 Chapter 8 applies these words to the evidence ledger: what each
 archived column proves, and what it does not.
@@ -504,12 +516,7 @@ Load the same seed and you get the same sequence, forever.
 It is worth being precise about what this is *not*, because the public often
 confuses the two: this does **not** collect entropy and it is **not**
 cryptographically secure. It is a deterministic machine for making tests
-repeatable, nothing more. (One honesty note, consistent with
-[STATUS.md](designs/STATUS.md): the RNG profile is listed in the status
-table like every other design, and its archived evidence is just as
-complete. It stays an interlude here because of what it teaches,
-repeatability, and the order of the lessons, not because anything is
-missing.)
+repeatable, nothing more.
 
 The [worked example](designs/rng/example/README.md) follows seed `1` through
 the three combinational stages that the datapath figure below draws:
@@ -717,12 +724,12 @@ kernel.
 | [Warp2x4](designs/warp2x4/README.md) | second warp, branch divergence + join, round-robin issue arbiter | same one-port scratchpad, priority mux |
 | [BankedWarp](designs/bankedwarp/README.md) | coalescing, four banks, parallel ports, host-port fix | one 16-byte row per grant, four banks |
 
-The idea being built up is **SIMT** — single-instruction, multiple-thread —
-the model real GPUs use: one instruction is fetched and decoded, then
-executed simultaneously on many lanes, each lane with its own data. It sounds
-like a lot. It becomes tractable one decision at a time. Each of the three
-designs below gets the same six beats, with the emphasis on what that design
-adds.
+The idea being built up is the **SIMT** model from
+[Background](#from-a-cuda-kernel-to-instruction-words), the one real GPUs
+use: one instruction is fetched and decoded, then executed simultaneously on
+many lanes, each lane with its own data. It sounds like a lot. It becomes
+tractable one decision at a time. Each of the three designs below gets the
+same six beats, with the emphasis on what that design adds.
 
 #### Warp4: vector add under a mask
 
@@ -744,10 +751,10 @@ beats.
 Shared fetch and decode feed four lanes, each with a private register file,
 and the lanes take turns at the single scratchpad port. The running example
 maps directly: the `set_mask 0xf` instruction is the lane mask, and the
-profiler's per-lane write histogram shows lane 2 writing `x4` **twice fewer**
-times than lane 0 — because the `0xb` launch masks lane 2 out of the `add`.
-The plan and the example agree, and the disagreement between lanes is the
-evidence that the mask works.
+profiler's per-lane write histogram shows lane 2 writing `x4` fewer times
+than lane 0 — 14 writes against 16 — because the `0xb` launch masks lane 2
+out of the `add`. The plan and the example agree, and the disagreement
+between lanes is the evidence that the mask works.
 
 **RTL and the physical plan.** The tile is five modules — `regfile`,
 `rv32_alu`, `warp_decode`, `warp_core`, `gpu_warp_tile` — and it reuses the
