@@ -31,6 +31,32 @@ It should still be `0x2a`, because neither branch updates the register
 when both inputs are low. The supplied testbench checks hold at zero;
 this example lets you reason about hold at a nonzero value.
 
+## The wraparound edge, end to end
+
+This is the example the [book](../../../MATRIX_BOOK.md#3-the-smallest-complete-chip)
+follows as the whole method in miniature: the one moment the eight-bit
+register is hardest to get right.
+
+1. **Before the edge.** The check at 2570 ns passed with `step = 255`,
+   so `count = 0xff = 255`, and `enable` has been `1` since 20 ns.
+2. **The rising edge at 2575 ns.** [`demo_counter.v`](../rtl/demo_counter.v#L10-L11)
+   takes the `enable` branch: `count <= count + 8'd1`. The adder computes
+   `0xff + 1 = 0x100`, but the register is eight bits wide and the design
+   has no carry flag, so bit 8 is dropped and the next value is `8'd0`.
+3. **The check at 2580 ns.** The testbench loop
+   ([`counter_tb.v`](../tb/counter_tb.v#L26-L27)) calls
+   `expect_count(step[7:0])` with `step = 256`; `256` masked to eight
+   bits is `0`, so the task waits for the falling edge and fails with
+   `$fatal` unless `count === 8'd0`.
+4. **The log.** The run ends with `$finish called at 2580000 (1ps)`,
+   2,580 ns, the same falling edge, in the
+   [recorded log](../results/simulation.log.txt).
+
+A passing run therefore proves the wrap and not just the increments: all
+258 checks (two setup checks plus 256 loop iterations) complete without
+`$fatal`. [MICROARCH.md](../MICROARCH.md#trace-one-edge) repeats the
+trace in one paragraph.
+
 ## Check the simulation
 
 From the repository root in WSL:

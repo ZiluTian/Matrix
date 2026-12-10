@@ -12,7 +12,8 @@ classify the top rule instead of treating the count as a pass/fail bit.
 python3 tools/verification/drc_summary.py designs/counter/pnr/runs/smoke/6_drc.lyrdb --top 10
 ```
 
-Archived result:
+Archived result (re-running the command on the archived database
+reproduces it exactly):
 
 ```text
 553 markers in 7 categories
@@ -21,9 +22,15 @@ Archived result:
   LIG.S.4-5          8
   V1.S.4             8
   V5.M6.AUX.2        3
-  (unnamed)          2
+                     2
   M1.S.6             1
 ```
+
+The near-blank sixth line is a category name, not a missing label: those
+two markers carry a quoted whitespace-only category in the database. The
+summarizer's `(unnamed)` fallback catches empty or bare category names
+but not quoted-whitespace ones, so they print as a blank line. Treat the
+blank line as its own category when triaging.
 
 ## 2. Read the top rule in the layout
 

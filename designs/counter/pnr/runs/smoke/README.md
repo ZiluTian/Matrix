@@ -12,6 +12,13 @@ rule and explains why the router and the flat deck disagree.
 
 The image shows standard-cell placement in the die. Use the DEF or GDS
 to inspect actual layout geometry, and the reports for timing and DRC.
+For the annotated, grouped view with measured areas and the
+regeneration commands, see the [figure guide](../../../images/README.md#physical-floorplan).
+
+This run predates the flow-log archive: no `counter_flow.log` was kept
+beside these files ([STATUS.md](../../../../STATUS.md) records this), so
+per-stage wall times and transcript-only checks are unavailable and the
+archived reports are the evidence.
 
 | Artifact | How to read it |
 | --- | --- |

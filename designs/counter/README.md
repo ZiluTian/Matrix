@@ -17,6 +17,26 @@ See the [recorded simulation](results/README.md) and the
 [physical-design archive](pnr/runs/smoke/README.md) for the final
 placement image, timing reports, netlists, and GDS.
 
+## Results at a glance
+
+| Check | Archived smoke run | Source |
+| --- | --- | --- |
+| Simulation | `counter: PASS (reset, hold, increment, wrap)`, 258 self-checks from reset through wrap | [testbench](tb/counter_tb.v); re-run from the repository root |
+| Timing target | 1,000 ps `clk` period, 100 ps I/O delays (a deliberate smoke target) | [`constraint.sdc`](constraint.sdc) |
+| Setup / hold violations | 0 / 0 at the 1,000 ps target | [`6_finish.rpt`](pnr/runs/smoke/6_finish.rpt) |
+| Worst slack | +798.59 ps (worst path: the `count[4]` flop to the `count[4]` output port) | [`6_finish.rpt`](pnr/runs/smoke/6_finish.rpt) |
+| Minimum period / Fmax estimate | 201.41 ps → 4,964.95 MHz ([STATUS.md](../STATUS.md) rounds to 4,965 MHz) | [`6_finish.rpt`](pnr/runs/smoke/6_finish.rpt) |
+| DRC | Router 0 violations; 553 flat KLayout markers on the GDS (teaching deck; not sign-off) | [`5_route_drc.rpt`](pnr/runs/smoke/5_route_drc.rpt), [`6_drc_count.rpt`](pnr/runs/smoke/6_drc_count.rpt) |
+| Cell area | 6.62 µm² synthesized (46 cells; 8 state flops) | [`synth_stat.txt`](pnr/runs/smoke/synth_stat.txt) |
+| Power | 0.027 mW vectorless estimate; IR drop not archived for this run | [`6_finish.rpt`](pnr/runs/smoke/6_finish.rpt), [STATUS.md](../STATUS.md) |
+
+Read the rows as three different checks: simulation proves *what the
+counter does* on chosen edges; static timing analysis (STA) estimates
+*how short the clock period can be* in the routed layout; DRC checks
+*geometry*, not timing. Power is an order-of-magnitude estimate. LVS was
+not run for this profile. The [timing diagnosis](pnr/README.md#timing-diagnosis)
+re-reads every timing number from the archived report.
+
 ![Counter logical datapath](images/counter_datapath.svg)
 
 ### Physical floorplan
@@ -43,20 +63,22 @@ VerCore's `sw/` holds CPU workloads and runtime code, and its local
 is driven entirely by its testbench and uses the repository's
 [shared tools](../../tools/README.md).
 
-## Files beside the folders
+## Files the runners read
 
 These files describe the **counter profile**: the inputs the shared
 tools need to build and test this design. The launchers look directly
 in `designs/counter/` for the profile entry files; the lists point to
-the actual code in `rtl/` and `tb/`.
+the actual code in `rtl/` and `tb/`. Each row was checked against the
+file itself and against the runner that consumes it.
 
 | File | What it contains and who uses it |
 | --- | --- |
 | [`rtl.f`](rtl.f) | A file list containing `designs/counter/rtl/demo_counter.v`. Icarus and synthesis both use it so they build the same hardware. Paths are relative to the repository root. |
 | [`sim.f`](sim.f) | A file list containing `designs/counter/tb/counter_tb.v`. Icarus adds it to the hardware list so the simulation has a clock, stimulus, and assertions. Synthesis does not use it. |
-| [`sim.top`](sim.top) | The single module name `counter_tb`. The runner passes it as `iverilog -s counter_tb` so the simulation starts at the testbench that instantiates `demo_counter`. |
-| [`config.mk`](config.mk) | `run_synth.sh --design counter` passes this Make configuration to OpenROAD Flow Scripts (ORFS). It selects `demo_counter` as the hardware top, ASAP7 as the technology, and `counter` as the output directory nickname. It also supplies `rtl.f`, the timing file, and die/core dimensions. |
+| [`sim.top`](sim.top) | The single module name `counter_tb`. `run_sim.sh` reads it and compiles with `iverilog -g2012 -s counter_tb`, so the simulation starts at the testbench that instantiates `demo_counter`. |
+| [`config.mk`](config.mk) | `run_synth.sh --design counter` passes this Make configuration to OpenROAD Flow Scripts (ORFS) as `DESIGN_CONFIG`. It selects `demo_counter` as the hardware top, ASAP7 as the technology, and `counter` as the output directory nickname. It also supplies `rtl.f`, the timing file, and the die/core dimensions and place density. |
 | [`constraint.sdc`](constraint.sdc) | The timing file selected by `config.mk`. The physical flow uses it to analyze the 1,000 ps `clk` period and the 100 ps input and output delays. The testbench generates its own clock independently. |
+| [`placement_groups.json`](placement_groups.json) | The two group rules (`Counter state` = DFF masters, `Increment, enable, and reset` = everything else) that the shared placement plotter reads to color the measured floorplan and write [`images/placement_areas.csv`](images/placement_areas.csv). The plotter adds a third group itself for clock-tree instances named `clkbuf*` / `clkinv*`. |
 
 ## Run and verify
 
@@ -78,7 +100,10 @@ nickname is `counter`. Under `/root/ORFS-may/flow/`, look for
 `results/asap7/counter/base/6_final.gds` and
 `reports/asap7/counter/base/6_finish.rpt`. The recorded smoke run reached
 `finish` and reported zero setup and hold violations at the 1,000 ps
-target. See [how to read that verdict](../vercore/pnr/REPORTS.md).
+target. The [timing diagnosis](pnr/README.md#timing-diagnosis) re-reads
+that verdict from the archived report; the
+[VerCore report guide](../vercore/pnr/REPORTS.md) explains how to read
+the same reports on a design that misses its target.
 
 To reuse the ASAP7 layout tools on this design:
 

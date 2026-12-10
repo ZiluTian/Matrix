@@ -16,6 +16,11 @@ value between rising edges.
 
 The [ASAP7 constraints](../constraint.sdc) specify a 1,000 ps clock
 period and 100 ps input and output delays. These are implementation
-targets; the [archived timing report](../pnr/runs/smoke/README.md)
-records the observed result. See the [worked example](../example/README.md)
-for how the RTL simulation checks the state transitions.
+targets, and the 1,000 ps period is deliberately a smoke target for the
+teaching flow rather than a claimed operating frequency: see
+[why a 1,000 ps target](../results/README.md#why-a-1000-ps-smoke-target).
+The [archived timing report](../pnr/runs/smoke/README.md) records the
+observed result: the routed layout met the target with zero setup and
+hold violations and an estimated minimum period of 201.41 ps. See the
+[worked example](../example/README.md) for how the RTL simulation checks
+the state transitions.

@@ -14,8 +14,9 @@ demo_counter                       rtl/demo_counter.v
 ```
 
 One module, one `always @(posedge clk)` block, no submodules, no
-memories, no interfaces beyond the five ports
-(`clk`, `reset`, `enable`, `count`).
+memories, no interfaces beyond the four ports
+(`clk`, `reset`, `enable`, `count`: 11 port bits in total, as the
+[synthesis statistics](pnr/runs/smoke/synth_stat.txt) confirm).
 
 ## Control: a priority mux, not an FSM
 
