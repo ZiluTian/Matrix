@@ -9,54 +9,84 @@ For background, see Ajayi et al., [*Toward an Open-Source Digital
 Flow: First Learnings from the OpenROAD Project*](https://doi.org/10.1145/3316781.3326334),
 DAC 2019.
 
-The main entry points stay here: [`run_sim.sh`](run_sim.sh),
-[`run_synth.sh`](run_synth.sh), and [`new_design.sh`](new_design.sh).
-Supporting tools are grouped by purpose:
+- [Run or scaffold a design](#run-or-scaffold-a-design)
+- [Install or check the toolchain](#install-or-check-the-toolchain)
+- [Benchmark and profile](#benchmark-and-profile)
+- [Visualize waveforms and layout](#visualize-waveforms-and-layout)
+- [Verify a design](#verify-a-design)
+- [Diagnose toolchain issues](#diagnose-toolchain-issues)
 
-| Directory | Contents |
-| --- | --- |
-| [`install/`](install/) | Linux installers, tool builds, and the toolchain preflight. |
-| [`benchmarks/`](benchmarks/) | Warp assembler and cycle profiler, the GPGPU-Sim reference, and ORFS run-time summaries. |
-| [`visualization/`](visualization/) | Waveform inspection, placement maps, and DEF routing images. |
-| [`verification/`](verification/) | Profile discovery and checks, Markdown links, equivalence, and GDS design-rule checks. |
-| [`diagnostics/`](diagnostics/) | Compatibility probes for OpenROAD, Yosys, and package downloads. |
+## Run or scaffold a design
 
-| Tool | Example | What to check |
-| --- | --- | --- |
-| [`new_design.sh`](new_design.sh) | `bash tools/new_design.sh my_accel` | Scaffolds `designs/my_accel/` from the counter template with placeholder RTL, a self-checking testbench, profile files, and floorplan grouping rules, then proves the placeholder with the simulation runner. |
-| [`bootstrap.sh`](install/bootstrap.sh) | `bash tools/install/bootstrap.sh --check` | Reports the resolved Icarus, OpenROAD, Yosys, ORFS, and KLayout paths plus the fix for anything missing. `--sim` checks only simulation. |
-| [`list_sim_designs.sh`](verification/list_sim_designs.sh) | `bash tools/verification/list_sim_designs.sh` | Prints every profile whose self-checking testbench runs with only Icarus. Profiles that need a cross-compiler or fixture opt out with `sim.requires-toolchain`. |
-| [`run_sim.sh`](run_sim.sh) | `bash tools/run_sim.sh counter build/counter.vvp` | Builds the simulation from the profile's RTL and testbench, then runs it. `counter` prints `PASS`; append `--compile-only` to stop at the `.vvp`. Use `--rtl`, `--sim-f`, `--top`, `--define`, `--seed`, and `--timeout` to reuse a design with your own testbench. |
-| [`run_synth.sh`](run_synth.sh) | `bash tools/run_synth.sh --design counter synth` | Runs synthesis. Look for `1_2_yosys.v`. Omit the target to run through GDS export; look for `6_final.gds` and `6_finish.rpt`. `--list` prints profiles with `config.mk`. |
-| [`check_designs.sh`](verification/check_designs.sh) | `bash tools/verification/check_designs.sh` | Verifies the profile contract, source-list paths, SDC clock, worked example, and optional placement-group JSON for every design. |
-| [`check_links.py`](verification/check_links.py) | `python3 tools/verification/check_links.py` | Resolves every repository-local Markdown link and heading anchor. |
-| [`check_equiv.sh`](verification/check_equiv.sh) | `bash tools/verification/check_equiv.sh counter` | Proves RTL and a generic-gate Yosys netlist are equivalent (Counter lab). |
-| [`render_placement.tcl`](visualization/render_placement.tcl) | See [render a physical floorplan](#render-a-physical-floorplan). | Reads a placed OpenROAD database and renders the die, core, and placed cells with routing hidden. |
-| [`placement_geometry.tcl`](visualization/placement_geometry.tcl), [`plot_placement_blocks.py`](visualization/plot_placement_blocks.py) | See [color placement by logic block](#color-placement-by-logic-block). | Exports real cell boxes from OpenROAD and plots named logic groups with measured cell areas. |
-| [`run_gds_drc.sh`](verification/run_gds_drc.sh) | `bash tools/verification/run_gds_drc.sh /root/ORFS-may/flow/results/asap7/counter/base/6_final.gds build/counter-drc` | Runs the ASAP7 deck in flat mode on the selected layout. Open the `.lyrdb` marker database and compare the item total with `6_drc_count.rpt`. |
-| [`drc_summary.py`](verification/drc_summary.py) | `python3 tools/verification/drc_summary.py build/counter-drc/6_drc.lyrdb --top 10` | Ranks markers by KLayout category. Use it with the [Counter DRC triage lab](../designs/counter/pnr/DRC_LAB.md) instead of reading only the total. |
-| [`def_layer_images.py`](visualization/def_layer_images.py) | `python3 tools/visualization/def_layer_images.py /root/ORFS-may/flow/results/asap7/counter/base/6_final.def build/counter-layers --title Counter` | Produces per-layer routing images and `metal_all.png`. Coordinates come from the DEF, and each via is drawn on both connected layers. |
-| [`flow_stage_times.py`](benchmarks/flow_stage_times.py) | `python3 tools/benchmarks/flow_stage_times.py /root/ORFS-may/counter_flow.log` | Extracts the elapsed time of each ORFS stage and prints a `TOTAL` line. |
-| [`vcd_list.py`](visualization/vcd_list.py), [`vcd_changes.py`](visualization/vcd_changes.py), [`vcd_slice.py`](visualization/vcd_slice.py) | `python3 tools/visualization/vcd_list.py build/test.vcd clk` | Inspect signal declarations and transitions, or extract a time window from a VCD. Windows use the input file's timestamp units; check its `$timescale`. |
-| [`warp_asm.py`](benchmarks/warp_asm.py) | `python3 tools/benchmarks/warp_asm.py --self-test` | Assembles and disassembles the warp-tile ISA (RV32 subset plus `lane_id`/`set_mask`/`halt`/`join`). `--self-test` verifies every encoding against the golden words in the three testbench ROMs; `--target warp4` rejects branch/join words that fault on that tile. |
-| [`sim_profile.py`](benchmarks/sim_profile.py) | `python3 tools/benchmarks/sim_profile.py build/warp2x4-profile.vcd --log build/warp2x4-profile.log` | Profiles a warp simulation from its VCD: cycles per instruction and PC (disassembled), lane utilization, fetch stalls, split-state timeline, grant arbitration, bank-mask and row usage. `--log` adds the ROM disassembly, PASS line, and a `$finish` cycle cross-check. |
-| [`run_profile.sh`](benchmarks/run_profile.sh) | `bash tools/benchmarks/run_profile.sh warp2x4` | One command: simulate a warp tile with `+reference_rom` and a waveform trace, require the PASS line, then profile the trace. Supports warp4, warp2x4, and bankedwarp. |
+Three entry points live directly under `tools/`:
 
-The [design profile guide](../designs/README.md) describes the file lists
-and Make configuration. ORFS outputs are grouped by platform, design
-nickname, and variant. `ORFS_ROOT` and the tool environment variables
-documented there let you select a different tool installation.
-Use `make lint DESIGN=counter` with Verilator installed to inspect RTL
-and testbench width diagnostics. This check is optional and separate
-from the Icarus regressions.
+- [`run_sim.sh`](run_sim.sh) compiles a profile's RTL and runs its
+  testbench. Counter prints `PASS`; add `--compile-only` to stop at the
+  `.vvp` file. See the [profile guide](../designs/README.md#reuse-a-design-with-your-own-testbench)
+  for testbench overrides.
+- [`run_synth.sh`](run_synth.sh) runs the ORFS flow. Use `synth` to produce
+  `1_2_yosys.v`, or omit the stage to run through GDS and `6_finish.rpt`.
+  [`orfs_inputs.mk`](orfs_inputs.mk) tells ORFS which profile files and
+  headers can trigger a rebuild.
+- [`new_design.sh`](new_design.sh) creates a profile from the Counter
+  template and runs its placeholder testbench when Icarus is installed.
 
-## Assemble and profile warp programs
+```bash
+bash tools/run_sim.sh counter build/counter.vvp
+bash tools/run_synth.sh --design counter synth
+bash tools/new_design.sh my_accel
+```
+
+The [profile guide](../designs/README.md) explains source lists, ORFS
+output paths, and tool overrides. The [Makefile](../Makefile) wraps the
+common commands.
+
+## Install or check the toolchain
+
+Use [`install/`](install/) to set up or inspect a toolchain.
+[`bootstrap.sh`](install/bootstrap.sh) reports the resolved tools and
+versions without installing anything. Use `--sim` for the simulation-only
+check.
+
+On Linux without root or Docker, [`install_linux.sh`](install/install_linux.sh)
+installs the pinned flow in `~/.local/share/rtl-toolchain` by default.
+Source its `env.sh` in each shell where you use the toolchain:
+
+```bash
+bash tools/install/install_linux.sh
+source ~/.local/share/rtl-toolchain/env.sh
+bash tools/install/bootstrap.sh --check
+```
+
+With `install_linux.sh`, `--sim` installs only the simulation toolchain,
+`--prefix DIR` chooses another location, and `--check` reports status
+without installing.
+
+For the older WSL setup, run the component scripts from an Ubuntu 24.04
+root shell. [`install_openroad.sh`](install/install_openroad.sh) installs
+the prebuilt OpenROAD package and distribution Yosys.
+[`build_yosys.sh`](install/build_yosys.sh) builds the Tcl-enabled Yosys
+used by the pinned ORFS flow. [`install_klayout.sh`](install/install_klayout.sh)
+installs the KLayout Python module for GDS export.
+
+```bash
+bash tools/install/install_openroad.sh
+bash tools/install/build_yosys.sh
+bash tools/install/install_klayout.sh
+```
+
+## Benchmark and profile
+
+The [`benchmarks/`](benchmarks/) tools inspect warp execution, compare
+RTL results against a reference, and summarize ORFS run times.
+
+### Assemble and profile warp programs
 
 The three GPU profiles share one decoder (`designs/warp4/rtl/warp_decode.v`),
-so one assembler covers all of them. `warp_asm.py` turns assembly text into
-the exact 32-bit ROM words the testbenches fetch and back again; its
-self-test is the contract check, verifying every mnemonic against golden
-words copied from `warp4_tb.v`, `dual_warp_tb.v`, and `banked_warp_tb.v`:
+so one assembler covers all of them. [`warp_asm.py`](benchmarks/warp_asm.py)
+converts between assembly text and the 32-bit ROM words the testbenches
+fetch. Its self-test checks known encodings from `warp4_tb.v`,
+`dual_warp_tb.v`, and `banked_warp_tb.v`:
 
 ```bash
 python3 tools/benchmarks/warp_asm.py --self-test                 # encoding contract
@@ -64,9 +94,10 @@ python3 tools/benchmarks/warp_asm.py --disasm 0x00008663         # beq x1, x0, 1
 python3 tools/benchmarks/warp_asm.py --target warp4 kernel.s     # reject faulting words
 ```
 
-`run_profile.sh` simulates a warp tile with a waveform trace and profiles
-it in one step. The profiler samples the trace on every clock edge and
-reports cycles per executed instruction and per fetched PC (disassembled),
+[`run_profile.sh`](benchmarks/run_profile.sh) simulates a warp tile with
+ROM logging and a waveform trace, then runs
+[`sim_profile.py`](benchmarks/sim_profile.py). The profiler samples the trace
+on clock edges and reports cycles per instruction word and fetched PC,
 lane utilization and per-lane register writes (warp4), fetch-stall cycles
 and the branch split-state timeline (warp2x4), and grant, bank-mask, and
 row usage (bankedwarp). With `--log` it also disassembles the ROM rows the
@@ -75,13 +106,54 @@ count against the `$finish` timestamp:
 
 ```bash
 bash tools/benchmarks/run_profile.sh warp2x4     # or warp4, bankedwarp
-python3 tools/benchmarks/sim_profile.py build/warp4-profile.vcd --json   # machine-readable
+python3 tools/benchmarks/sim_profile.py build/warp2x4-profile.vcd --json
 ```
 
-## Render a physical floorplan
+### Compare warp outputs against GPGPU-Sim
 
-Use a GUI-enabled OpenROAD build and `xvfb-run`. From the repository
-root, this example renders the counter after detailed placement:
+[`translate.py`](benchmarks/gpgpu_sim/translate.py) lowers the ROM words
+in RTL logs to inline PTX. [`compare.py`](benchmarks/gpgpu_sim/compare.py)
+checks lane outputs against the recorded reference or a new simulator log.
+After sourcing GPGPU-Sim's environment, [`run.sh`](benchmarks/gpgpu_sim/run.sh)
+runs the complete comparison. The [GPGPU-Sim tutorial](benchmarks/gpgpu_sim/TUTORIAL.md)
+starts with an offline comparison using only Icarus and Python, then
+shows the CUDA setup for a live run.
+
+### Summarize physical-flow run time
+
+[`flow_stage_times.py`](benchmarks/flow_stage_times.py) reads an ORFS log
+and prints elapsed time per stage and a `TOTAL` line:
+
+```bash
+python3 tools/benchmarks/flow_stage_times.py designs/vercore/pnr/runs/v2/vercore_flow_v2.log
+```
+
+## Visualize waveforms and layout
+
+Use [`visualization/`](visualization/) to inspect a simulation trace,
+render standard-cell placement, or see routing by metal layer.
+
+### Inspect a VCD waveform
+
+[`vcd_list.py`](visualization/vcd_list.py) lists signal paths,
+[`vcd_changes.py`](visualization/vcd_changes.py) counts value records for
+matching signals in a time window, and [`vcd_slice.py`](visualization/vcd_slice.py)
+extracts that window into a new VCD for a waveform viewer. The archived
+Warp2x4 trace uses picoseconds:
+
+```bash
+vcd=designs/warp2x4/images/warp2x4_simt.vcd
+mkdir -p build
+python3 tools/visualization/vcd_list.py "$vcd" fetch_wait
+python3 tools/visualization/vcd_changes.py "$vcd" fetch_wait 95000 335000
+python3 tools/visualization/vcd_slice.py "$vcd" build/warp2x4-window.vcd 95000 335000
+```
+
+### Render a physical floorplan
+
+[`render_placement.tcl`](visualization/render_placement.tcl) reads an OpenROAD
+database and renders the die, core, and cells with routing hidden. This
+Counter example uses a GUI-enabled OpenROAD build and `xvfb-run`:
 
 ```bash
 bash tools/run_synth.sh --design counter place
@@ -97,9 +169,12 @@ is before clock-tree synthesis and routing; label the image accordingly.
 To render final placement, use `6_final.odb` from a completed run.
 Use the DEF layer renderer separately to show the wires.
 
-### Color placement by logic block
+#### Color placement by logic block
 
-From the repository root with OpenROAD and Python/Matplotlib:
+[`placement_geometry.tcl`](visualization/placement_geometry.tcl) exports
+cell boxes from OpenROAD. [`plot_placement_blocks.py`](visualization/plot_placement_blocks.py)
+colors them by logic group and optionally writes area totals to CSV.
+Use OpenROAD and Python with Matplotlib:
 
 ```bash
 profile=counter
@@ -140,43 +215,103 @@ its own logic without editing the shared Python file; profiles without
 the JSON use their legacy rules if available; otherwise anonymous logic
 remains gray. For a different technology, set `--platform` in the renderer.
 
-[`orfs_inputs.mk`](orfs_inputs.mk) adds synthesis dependencies for profile
-files and headers to the pinned ORFS Makefile.
+### Draw routing by metal layer
 
-## Install or check the toolchain
-
-On a Linux host without root or Docker, [`install_linux.sh`](install/install_linux.sh)
-installs the whole pinned physical-design toolchain into a user-space prefix
-(`~/.local/share/rtl-toolchain` by default): micromamba fetches a prebuilt
-Yosys 0.71+ and the OpenROAD runtime libraries, the pinned OpenROAD deb is
-extracted with `dpkg-deb -x` (no root), and ORFS is cloned at the pinned
-commit. It writes an `env.sh` that sets `ORFS_ROOT`, `OPENROAD_EXE`,
-`OPENSTA_EXE`, `YOSYS_EXE`, and the library paths that
-[`run_synth.sh`](run_synth.sh) reads:
+[`def_layer_images.py`](visualization/def_layer_images.py) reads a routed
+DEF and produces per-layer PNGs plus `metal_all.png`. It draws each via
+on both connected layers:
 
 ```bash
-bash tools/install/install_linux.sh          # install everything (no sudo)
-source ~/.local/share/rtl-toolchain/env.sh  # activate the toolchain
-bash tools/install/bootstrap.sh --check     # confirm every tool resolves
-bash tools/run_synth.sh --design counter    # RTL through GDS
+python3 tools/visualization/def_layer_images.py \
+  designs/counter/pnr/runs/smoke/6_final.def build/counter-layers --title Counter
 ```
 
-`--sim` installs only the simulation toolchain; `--check` reports status without
-installing. The `install_openroad.sh`, `build_yosys.sh`, and
-`install_klayout.sh` scripts assume a root shell (WSL/container) and use
-`apt-get`; `install_linux.sh` is the no-sudo, no-Docker equivalent.
+## Verify a design
 
-Continuous integration (`.github/workflows/ci.yml`) discovers every
-profile with a standalone testbench and simulates it, runs a VerCore smoke
-program (the full regression needs GCC and Spike), checks the Pico-LLM RTL
-paths and GPGPU-Sim references, verifies the warp assembler self-test and
-profiles a warp2x4 run, validates Markdown links, and parses the
-shell and Python tools. The [Makefile](../Makefile) wraps the common
-commands. See [the per-design status table](../designs/STATUS.md) for what
-each profile has actually been through.
+The [`verification/`](verification/) tools cover profile structure,
+logic equivalence, and layout rules.
 
-Design-specific build and reference tools live with their design.
-For Spike, CoreMark, and the VerCore diagram generators, see
+### Check profiles, documentation, and RTL
+
+- [`check_designs.sh`](verification/check_designs.sh) checks source lists,
+  clock constraints, worked examples, and figures.
+- [`check_links.py`](verification/check_links.py) checks local Markdown
+  links and anchors.
+- [`list_sim_designs.sh`](verification/list_sim_designs.sh) lists the
+  profiles that can run their default testbench without a separate
+  toolchain or stimulus fixture. A `sim.requires-toolchain` marker opts out.
+- [`check_equiv.sh`](verification/check_equiv.sh) compares RTL with a
+  generic-gate netlist. The [Counter equivalence lab](../designs/counter/example/gate-level.md)
+  explains the proof and where to find its log.
+
+```bash
+make check                                  # profiles, links, and script syntax
+bash tools/verification/list_sim_designs.sh
+make equiv DESIGN=counter                   # requires Yosys
+make lint DESIGN=counter                    # optional; requires Verilator
+```
+
+The [CI workflow](../.github/workflows/ci.yml) checks profiles, links, and
+Counter equivalence alongside the RTL and reference regressions. See the
+[per-design status table](../designs/STATUS.md)
+for the evidence available for each profile.
+
+### Check GDS layout rules
+
+[`run_gds_drc.sh`](verification/run_gds_drc.sh) runs the ASAP7 KLayout
+deck in flat mode and writes a marker database and count.
+[`drc_summary.py`](verification/drc_summary.py) ranks marker categories.
+The first command uses the archived Counter database; the second runs
+the deck on the archived GDS:
+
+```bash
+archive=designs/counter/pnr/runs/smoke
+python3 tools/verification/drc_summary.py "$archive/6_drc.lyrdb" --top 10
+bash tools/verification/run_gds_drc.sh "$archive/6_final.gds" build/counter-drc
+```
+
+The [Counter DRC triage lab](../designs/counter/pnr/DRC_LAB.md) explains
+how to reproduce the archived count and inspect individual markers.
+
+## Diagnose toolchain issues
+
+The [`diagnostics/`](diagnostics/) scripts were written for the original
+WSL setup. The OpenROAD probes expect `openroad` on `PATH` and the
+ORFS checkout at `/root/ORFS`.
+
+### Check which OpenROAD commands are available
+
+[`chk_grt.sh`](diagnostics/chk_grt.sh) checks routing and parasitic
+estimation helpers. [`scan_openroad_compat.sh`](diagnostics/scan_openroad_compat.sh)
+compares the binary's command list against ORFS scripts and caches the
+list in `/tmp/or_cmds.txt`. Run
+[`chk_or_cmds.sh`](diagnostics/chk_or_cmds.sh) after the scan for a closer
+look at missing command names:
+
+```bash
+bash tools/diagnostics/chk_grt.sh
+bash tools/diagnostics/scan_openroad_compat.sh
+bash tools/diagnostics/chk_or_cmds.sh
+```
+
+### Inspect Yosys and package download issues
+
+[`test_yosys_s_tcl.sh`](diagnostics/test_yosys_s_tcl.sh) checks how the
+Yosys build in `/root/yosys` handles a small Tcl script.
+[`yosys_wrap.sh`](diagnostics/yosys_wrap.sh) logs the environment and
+arguments to `/tmp/yosys_env_dump.txt` before invoking `/usr/bin/yosys`.
+[`probe_vaultlink.sh`](diagnostics/probe_vaultlink.sh) inspects the package
+server's response and links; [`probe_vaultlink2.sh`](diagnostics/probe_vaultlink2.sh)
+looks in its JavaScript bundle for download paths. The package probes
+require `curl` and network access.
+
+```bash
+bash tools/diagnostics/test_yosys_s_tcl.sh
+bash tools/diagnostics/yosys_wrap.sh -V
+bash tools/diagnostics/probe_vaultlink.sh
+bash tools/diagnostics/probe_vaultlink2.sh
+```
+
+Design-specific tools stay with their design. For Spike, CoreMark,
+and the VerCore diagram generators, see
 [`designs/vercore/tools/`](../designs/vercore/tools/README.md).
-For both warp profiles, [`gpgpu_sim/`](benchmarks/gpgpu_sim/README.md) translates
-testbench ROMs to PTX for an independent functional comparison.
