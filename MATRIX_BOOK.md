@@ -1188,7 +1188,10 @@ the stage progression of the redesigned core:
   pipeline stages at level 3 (latency 1→2, stalls per multiply 1→2), confined
   to `riscv_zmmul_mul.v` because the handshake logic is latency-agnostic.
   Function was re-verified *before* re-running P&R: Spike cycle-exact 5/5
-  PASS, CoreMark re-measured at 3,765 iter/s (+2.45% cycles vs v1).
+  PASS, and CoreMark re-measured at 3,765 iter/s at the paper's 1.48 GHz
+  target — 2.45% more cycles per iteration than v1's 3,858, the latency
+  price of the pipeline split that lifted the achievable clock from
+  834.9 MHz to 1,167.9 MHz.
 
 #### The finish report
 
@@ -1251,11 +1254,11 @@ no floating-point rounding sneaking in.)
 
 #### The logical plan
 
-The logical plan is the mapping from model to tile: a three-token continuation
-needs **135 tiles** — 12 for the query/key/value projections, 12 for
-attention scores, value mixing, and the attention output, 12 for the
-feed-forward layers, and 9 for the vocabulary projection. Each tile is one of
-the 4×4 launches from chapter 5. The walkthrough traces one real dot product
+The logical plan is the mapping from model to tile: each token needs 45
+tiles — 12 for the query/key/value projections, 12 for attention scores,
+value mixing, and the attention output, 12 for the feed-forward layers, and
+9 for the vocabulary projection — so a three-token continuation runs
+**135 tiles** (45 × 3). Each tile is one of the 4×4 launches from chapter 5. The walkthrough traces one real dot product
 — row 3, column 0 of the query matrix — through eight signed products (sum
 `−5645` in INT32, ≈ `−0.7020` after descaling) to the cell that computed it,
 using the skew arrival rule from chapter 5. The picture is the same TPU
@@ -1510,7 +1513,7 @@ because it includes the clock tree and fill cells.
 | [BankedWarp](designs/bankedwarp/README.md) | `banked_warp_tile` | 2,000 ps | 9,708.57 | 8,239 async + 1,024 plain | 562.82 MHz (v2) | 51.7 mW | [v1/v2, text](designs/bankedwarp/pnr/runs/README.md) |
 | [TPU](designs/tpu/README.md) | `tpu_tile` | 2,000 ps | 1,411.46 | 814 plain | 933.6 MHz | 1.6 mW | [initial](designs/tpu/pnr/runs/initial/README.md) |
 | [VerCore](designs/vercore/README.md) | `vercore` | 676 ps (paper) | 2,505 ex-cache (v2) | — | 1,167.9 MHz (v2) | 16.2 mW | [v1/v2](designs/vercore/pnr/README.md) |
-| [RNG](designs/rng/README.md) | `xorshift32_rng` | 2,000 ps | — | 32 state | — | — | [pnr guide](designs/rng/pnr/README.md) |
+| [RNG](designs/rng/README.md) | `xorshift32_rng` | 2,000 ps | 54.14 | 32 state | 2,579.33 MHz | 0.125 mW | [initial](designs/rng/pnr/runs/initial/README.md) |
 
 ### Appendix B: Tools and versions
 
