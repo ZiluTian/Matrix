@@ -49,7 +49,7 @@ means a signal arrives too late for the chosen clock period.
 
 Follow [`example/README.md`](example/README.md) from [C source](example/hello.c)
 to RISC-V disassembly, pipeline execution, and the synthesized multiplier.
-With the [toolchain installed](../../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools),
+With the [toolchain installed](../../MATRIX_BOOK.md#environment-and-tools),
 run from the VerCore design directory in WSL:
 
 ```bash
@@ -86,7 +86,7 @@ See [simulation artifacts and expected outputs](results/README.md) and the
 | [`images/`](images/README.md) | Architecture, logical floorplan, and [physical floorplan](images/README.md#physical-floorplan). |
 | [`VERCORE_REPRODUCTION.md`](VERCORE_REPRODUCTION.md) | The reproduction narrative: paper, decisions, bugs, and the verdict. |
 | [`MICROARCH.md`](MICROARCH.md) | Quick-reference map: hierarchy, pipeline stages, and where each deep microarchitecture topic lives. |
-| [`../../COMPANION_BOOK.md`](../../COMPANION_BOOK.md), [`../../BEGINNERS_GUIDE.md`](../../BEGINNERS_GUIDE.md) | Shared tool setup and the repository's beginner tour. |
+| [`../../MATRIX_BOOK.md`](../../MATRIX_BOOK.md), [`../../BEGINNERS_GUIDE.md`](../../BEGINNERS_GUIDE.md) | The book (its Background section: shared tool setup) and the repository's beginner tour. |
 
 ### Files the runners read
 
@@ -255,6 +255,6 @@ mapping, report checks, and [per-metal views](pnr/README.md#43-per-metal-layer-v
 | EEMBC CoreMark | Processor benchmark and known-CRC validation | [CoreMark source and run rules](https://github.com/eembc/coremark) |
 | GTKWave and Matplotlib | Waveform inspection and rendered layout and architecture figures | [GTKWave documentation](https://gtkwave.github.io/gtkwave/); [Matplotlib documentation](https://matplotlib.org/stable/) |
 
-See the [companion book](../../COMPANION_BOOK.md) for the reproduction
-environment and [`../../tools/run_synth.sh`](../../tools/run_synth.sh) for the pinned physical-design
-toolchain.
+See the [book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes)
+for the reproduction environment and [`../../tools/run_synth.sh`](../../tools/run_synth.sh)
+for the pinned physical-design toolchain.

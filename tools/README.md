@@ -3,7 +3,7 @@
 Run the commands below in WSL from the repository root. The simulator
 uses `iverilog` and `vvp`. Physical design uses OpenROAD Flow Scripts
 (ORFS), Yosys, OpenROAD/OpenSTA, and KLayout for GDS export. The
-[companion book](../COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools)
+[book's Environment and tools section](../MATRIX_BOOK.md#environment-and-tools)
 records the pinned Ubuntu 24.04 setup used in this repository.
 For background, see Ajayi et al., [*Toward an Open-Source Digital
 Flow: First Learnings from the OpenROAD Project*](https://doi.org/10.1145/3316781.3326334),

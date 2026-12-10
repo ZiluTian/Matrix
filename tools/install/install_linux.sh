@@ -43,7 +43,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# Pinned toolchain versions (see COMPANION_BOOK.md section 2).
+# Pinned toolchain versions (see MATRIX_BOOK.md#environment-and-tools).
 ORFS_COMMIT="b23706a6"                      # ORFS worktree pin (2026-05-19)
 ORFS_REPO="https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git"
 OR_DEB="openroad_26Q2-1164-g08f67ee5ec_amd64-ubuntu-24.04.deb"

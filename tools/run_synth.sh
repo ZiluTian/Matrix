@@ -18,7 +18,7 @@
 #                `yosys` on PATH
 #   OPENSTA_EXE  $OPENSTA_EXE, `sta` on PATH, /usr/bin/sta
 #
-# See COMPANION_BOOK.md for the archived toolchain. Run
+# See MATRIX_BOOK.md (Environment and tools) for the archived toolchain. Run
 # `bash tools/install/bootstrap.sh --check` to diagnose a host.
 set -euo pipefail
 
@@ -68,7 +68,7 @@ fi
 if [[ -z "${ORFS_ROOT:-}" || ! -f "$ORFS_ROOT/flow/Makefile" ]]; then
     echo "ERROR: ORFS flow not found." >&2
     echo "       Set ORFS_ROOT to a checkout containing flow/Makefile, or run" >&2
-    echo "       'bash tools/install/bootstrap.sh' (see COMPANION_BOOK.md section 2)." >&2
+    echo "       'bash tools/install/bootstrap.sh' (see MATRIX_BOOK.md#environment-and-tools)." >&2
     exit 1
 fi
 ORFS_ROOT="$(cd "$ORFS_ROOT" && pwd)"

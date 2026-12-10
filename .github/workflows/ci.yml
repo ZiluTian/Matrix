@@ -5,7 +5,7 @@ name: Design completeness, RTL simulation, and docs
 # rtl.f, sim.f, and sim.top is compiled and simulated unless it opts out with
 # sim.requires-toolchain. VerCore runs a separate fixture-based smoke test
 # and its MD5 table is checked. Physical design (ORFS) is not run
-# here; the Dockerfile and COMPANION_BOOK.md pin that toolchain.
+# here; the Dockerfile and the book's Background section pin that toolchain.
 
 on:
   push:

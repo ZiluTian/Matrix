@@ -238,7 +238,6 @@ class SiteBuilder:
             book_url="matrix-book.html",
             repo=self.blob_base.rsplit("/blob/", 1)[0],
             beginners=f"{self.blob_base}/BEGINNERS_GUIDE.md",
-            companion=f"{self.blob_base}/COMPANION_BOOK.md",
             status=f"{self.blob_base}/designs/STATUS.md",
             css=CSS,
         )
@@ -288,8 +287,8 @@ a tile you designed.</p>
 <li><a href="{book_url}">Read the book</a> (published from
 <code>MATRIX_BOOK.md</code>)</li>
 <li><a href="{repo}">Repository on GitHub</a></li>
+<li><a href="{book_url}#background-what-every-rung-assumes">Background</a> — every idea the book assumes: RTL, simulation, the flow, and how to read the numbers</li>
 <li><a href="{beginners}">Beginner's guide</a> — signals from RTL to layout</li>
-<li><a href="{companion}">Companion book</a> — toolchain and physical-design flow</li>
 <li><a href="{status}">Verification status</a> — the evidence ledger</li>
 </ul>
 </main>

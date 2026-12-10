@@ -68,7 +68,7 @@ else
         [[ "$revision" == b23706a* ]] ||
             note ORFS "archived runs used b23706a6"
     else
-        bad ORFS "clone OpenROAD-flow-scripts and set ORFS_ROOT (see COMPANION_BOOK.md section 2)"
+        bad ORFS "clone OpenROAD-flow-scripts and set ORFS_ROOT (see MATRIX_BOOK.md#environment-and-tools)"
     fi
 
     OPENROAD="${OPENROAD_EXE:-$(command -v openroad || true)}"

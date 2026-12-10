@@ -6,9 +6,10 @@ description: Write or audit RTL design READMEs, beginner guides, worked examples
 ## Standard for this repository
 
 Apply this standard to every design in the repository, not to any single
-one. Use the depth of the root guides (`BEGINNERS_GUIDE.md` and
-`COMPANION_BOOK.md`, from the repository root) as the reference for what
-"a complete explanation" means, scaled to each design. Assume a
+one. Use the depth of the book's Background section and the root quick
+tour (`MATRIX_BOOK.md` and `BEGINNERS_GUIDE.md`, from the repository
+root) as the reference for what "a complete explanation" means, scaled
+to each design. Assume a
 reader knows basic programming and binary/hex but is new to the
 hardware. Give them one concrete example they can follow from input
 through hardware to an observable result. Technical detail should be
@@ -131,8 +132,9 @@ fix does not transfer to another.
      the operation.
 6. **Never trade function for timing.** An RTL change can close slack but
    break behavior, so it must pass the design's own functional gate chain
-   (testbench `PASS` / directed suite / independent oracle, per
-   `COMPANION_BOOK.md` §5 from the repository root) before P&R is re-run.
+   (testbench `PASS` / directed suite / independent oracle, per the
+   stage-gate table in `MATRIX_BOOK.md`'s "From RTL to layout" section,
+   from the repository root) before P&R is re-run.
    After any RTL edit: re-verify function, then re-run P&R, then re-read
    STA. A fix that misses timing but breaks verification is not a fix.
 7. **Record the outcome in the design's own docs.** Update that design's

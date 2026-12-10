@@ -7,6 +7,9 @@ the smallest designs as the running examples: the counter for a clocked
 design, the warp tiles for a GPU, and VerCore for a full CPU. The
 VerCore CPU has its own deep dive, the
 [VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md).
+The published home of this material is the
+[Background section of the Matrix Book](MATRIX_BOOK.md#background-what-every-rung-assumes);
+this file is the repository's quick-tour copy.
 
 | If you want to understand… | Start here |
 | --- | --- |
@@ -40,7 +43,7 @@ bash tools/run_synth.sh --design counter          # synthesize through GDS
 
 The first needs only Icarus Verilog. The second needs the
 [ORFS toolchain](tools/README.md) described in the
-[companion book](COMPANION_BOOK.md#2-setting-the-stage-environment-and-tools).
+[book's Environment and tools section](MATRIX_BOOK.md#environment-and-tools).
 The shared [tools](tools/README.md) directory also holds the
 `new_design.sh` scaffold that copies the counter contract into a new
 folder, and continuous
@@ -259,5 +262,5 @@ reading the slack numbers the constraint produces.
 Ready for the CPU? The
 [VerCore reproduction guide](designs/vercore/VERCORE_REPRODUCTION.md)
 follows one C program from source text to placed cells, and the
-[companion book](COMPANION_BOOK.md) tells the shared story of the
-environment, the toolchain, and the reproduction.
+[Matrix Book](MATRIX_BOOK.md) tells the shared story of the
+environment, the toolchain, and the flow.

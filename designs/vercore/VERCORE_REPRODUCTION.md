@@ -6,7 +6,8 @@ RISC-V CPU" — from the paper's verbatim requirements document.*
 
 This guide is the narrative of the VerCore reproduction. The shared
 environment and toolchain setup that every design in this repository
-uses is documented in the [companion book](../../COMPANION_BOOK.md);
+uses is documented in the
+[book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes);
 the beginner's tour of the whole repository is the
 [root beginner's guide](../../BEGINNERS_GUIDE.md).
 Every claim in this guide is backed by a file in the repo, a log, or a
@@ -849,14 +850,14 @@ designs/vercore/
 ```
 
 The [shared tools](../../tools/README.md) live at the repository root, as
-do the [companion book](../../COMPANION_BOOK.md) (environment and tool
-setup) and the [beginner's guide](../../BEGINNERS_GUIDE.md).
+do the [book's Background section](../../MATRIX_BOOK.md#background-what-every-rung-assumes)
+(environment and tool setup) and the [beginner's guide](../../BEGINNERS_GUIDE.md).
 
 ## Appendix B: Reproduction Commands
 
 All commands run from the VerCore design directory through WSL. The
 repository-wide command list, including the shared simulation and ORFS
-runners, is in the [companion book's Appendix A](../../COMPANION_BOOK.md#appendix-a-reproduction-commands):
+runners, is in the [book's command master list](../../MATRIX_BOOK.md#the-command-master-list):
 
 ```bash
 # full directed-test suite (Spike cycle-exact compare)
@@ -892,7 +893,7 @@ wsl -d Ubuntu-24.04 -u root -- bash tools/waveform_shots.sh
 ## Appendix C: Tool Versions
 
 The pinned versions of the shared toolchain are listed in the
-[companion book's Appendix B](../../COMPANION_BOOK.md#appendix-b-tool-versions).
+[book's Appendix B](../../MATRIX_BOOK.md#appendix-b-tools-and-versions).
 The VerCore-specific builds are: Yosys 0.71+ from git `bc7e35f27`
 (CMake release build at `/root/yosys/build-rel/yosys`), and the ORFS
 worktree `/root/ORFS-may` pinned to `b23706a6` (2026-05-19), the
@@ -905,8 +906,8 @@ contemporary pair described in §7.3.
 Every stage of the pipeline has (a) a measured wall-clock runtime on this
 reproduction's host (WSL, 14 cores) and (b) an explicit correctness gate —
 the check that decides whether the stage's output may be trusted and the
-next stage started. The general gate descriptions are in the
-[companion book](../../COMPANION_BOOK.md#5-stage-runtimes-and-correctness-gates);
+next stage started. The general stage and gate descriptions are in the
+[book's Background section](../../MATRIX_BOOK.md#from-rtl-to-layout);
 this appendix records VerCore's measured runtimes. Runtimes below are from
 the two completed v1/v2 flow runs (parseable from any flow log with
 `../../tools/benchmarks/flow_stage_times.py`).
