@@ -37,8 +37,9 @@ where the learning lives.
 
 The [Background](#background-chip-design-fundamentals) explains the
 principles behind the labs: how circuits store state, how processors
-execute instructions, and how designers verify behavior and timing.
-For setup, file conventions, or commands, jump to
+execute instructions, and how design tools turn those descriptions
+into gates, layout, and timing reports. It includes short commands
+you can run as you read. For installation and file conventions, jump to
 [chapter 9](#9-your-turn-bring-your-own-chip-to-life). Worked results
 come from runs with Icarus Verilog 12.0 and Python 3.12.3 or from the
 archived physical-design reports linked in each chapter.
@@ -54,8 +55,11 @@ archived physical-design reports linked in each chapter.
 - [Instructions, pipelines, and warps](#instructions-pipelines-and-warps)
 - [Matrix multiplication in hardware](#matrix-multiplication-in-hardware)
 - [From RTL to layout](#from-rtl-to-layout)
+  - [Synthesize the counter with Yosys](#synthesize-the-counter-with-yosys)
+  - [Inspect placement with OpenROAD](#inspect-placement-with-openroad)
 - [Timing constraints](#timing-constraints)
 - [Reading the numbers](#reading-the-numbers)
+  - [Recompute setup and hold with OpenSTA](#recompute-setup-and-hold-with-opensta)
 
 **Part I: How you know it works**
 
@@ -85,7 +89,10 @@ archived physical-design reports linked in each chapter.
 
 This section assumes you have written a small program and know binary
 and hexadecimal. It introduces the digital logic, computer architecture,
-and electrical concepts used in the design chapters.
+and electrical concepts used in the design chapters. The examples use
+existing lab sources so you can run them from the repository root.
+Start with Icarus and Python; the layout and timing examples need the
+[physical-design tools](#environment-and-tools).
 
 ### RTL is state and logic
 
@@ -114,6 +121,22 @@ the current one, and the register holds the result after the rising
 edge. When the register holds `0xff`, adding one produces `0x100`;
 only the low eight bits fit, so the next stored value is zero.
 
+Here is the update block from [`demo_counter.v`](designs/counter/rtl/demo_counter.v):
+
+```verilog
+always @(posedge clk) begin
+    if (reset)
+        count <= 8'd0;
+    else if (enable)
+        count <= count + 8'd1;
+end
+```
+
+`reset` takes priority even if `enable` is also high. With both low,
+the register keeps its previous value. The edge-triggered update
+describes storage; the addition and the choice of which value to store
+describe combinational logic ahead of that storage.
+
 ### Simulation and verification
 
 A **testbench** is code that drives and observes a design in a simulator.
@@ -131,6 +154,49 @@ Change Dump) records changes so a viewer can plot them. In a
 four-state simulator, `X` means the value is unknown. A clock period
 chosen for an RTL testbench sets the simulated schedule; the maximum
 physical clock rate must be estimated from the implementation.
+
+#### Compile, schedule, and check events
+
+[`counter_tb.v`](designs/counter/tb/counter_tb.v) drives a 10 ns clock
+and checks the result at the falling edge, after the previous rising
+edge's updates have settled:
+
+```verilog
+always #5 clk = ~clk;
+
+task expect_count(input [7:0] expected);
+    begin
+        @(negedge clk);
+        if (count !== expected)
+            $fatal(1, "count=%0d expected=%0d", count, expected);
+    end
+endtask
+```
+
+With Icarus Verilog installed, compile and run these sources directly:
+
+```bash
+mkdir -p build
+iverilog -g2012 -s counter_tb -o build/background-counter.vvp \
+  designs/counter/rtl/demo_counter.v designs/counter/tb/counter_tb.v
+vvp build/background-counter.vvp
+```
+
+`iverilog` parses the source and **elaborates** the design: it starts
+from the selected top module (`-s`), resolves module instances and
+parameters, and builds a simulation program. `vvp` executes it with a
+**discrete-event scheduler**. It advances to the next scheduled time
+instead of recalculating everything on each picosecond. A transition
+awakens processes waiting on that signal; those processes can schedule
+more work at the same simulated time. At a clock edge, a nonblocking
+assignment evaluates its right-hand side before queuing the update,
+so a chain of clocked registers does not propagate a new value through
+all its stages on a single edge.
+
+The 256th enabled rising edge captures zero; the falling-edge check at
+2,580 ns observes it. Expect `counter: PASS (reset, hold, increment, wrap)`.
+The four-state comparison `!==` also fails if an unknown bit appears
+where the test expects zero or one.
 
 ### Instructions, pipelines, and warps
 
@@ -157,6 +223,48 @@ target GPU's native instructions. An instruction-set model can compare
 the resulting values even if the hardware underneath uses a different
 schedule.
 
+#### Decode an instruction and inspect a stall
+
+The [Warp2x4 testbench ROM](designs/warp2x4/example/README.md#1-find-the-inputs-and-program)
+contains `0x00008663` at byte address `0x08`. Its opcode `0x63` selects
+the RISC-V branch format, `funct3 = 0` selects equality, and
+the source fields name `x1` and `x0`. The signed branch displacement
+is split across the word. This is the same bit extraction the
+[disassembler](tools/benchmarks/warp_asm.py) performs, formatted to
+show the destination bits:
+
+```python
+word = 0x00008663
+offset = (
+    (((word >> 31) & 1) << 12)
+    | (((word >> 7) & 1) << 11)
+    | (((word >> 25) & 0x3F) << 5)
+    | (((word >> 8) & 0xF) << 1)
+)
+if offset & 0x1000:
+    offset -= 0x2000
+```
+
+Only instruction bits `11:8` contribute here: they hold `6`, which
+becomes `12` after restoring the implicit low zero bit. Bit 12 of the
+result is clear, so the displacement is positive. A taken branch at
+`0x08` goes to `0x14`.
+
+```bash
+mkdir -p build
+python3 tools/benchmarks/warp_asm.py --disasm 0x00008663
+bash tools/benchmarks/run_profile.sh warp2x4 > build/background-warp.log
+grep -E 'warp2x4: PASS|fetch-stall cycles: 17' build/background-warp.log
+```
+
+The [disassembler](tools/benchmarks/warp_asm.py) prints `beq x1, x0, 12`.
+Its standalone input starts at address zero; the testbench trace
+supplies the real PC. The [profiler](tools/benchmarks/sim_profile.py)
+reads value changes from the VCD, samples them at rising clock edges,
+and counts cycles with the fetch-wait signal asserted. The testbench
+holds back warp 0's fetch, so the profile records **17 fetch-stall
+cycles** for that warp while warp 1 can still make progress.
+
 ### Matrix multiplication in hardware
 
 Each output of a matrix multiply is a **dot product**: multiply the
@@ -170,6 +278,52 @@ edges. In an **output-stationary** design each cell keeps its own
 output sum while operands move through the array. Delaying inputs at
 the edges helps each pair meet at the right cell on the same cycle.
 Large products can be split into **tiles**, each fitting the array.
+
+#### Follow a dot product through a cell
+
+The [processing element](designs/tpu/rtl/systolic_mac.v) multiplies two
+signed bytes. On an enabled edge, it forwards the operands one hop
+and adds the sign-extended 16-bit product to its 32-bit accumulator:
+
+```verilog
+wire signed [15:0] product = a_i * b_i;
+
+always @(posedge clk) begin
+    if (clear_i) begin
+        a_o <= 0;
+        b_o <= 0;
+        sum_o <= 0;
+    end else if (step_i) begin
+        a_o <= a_i;
+        b_o <= b_i;
+        sum_o <= sum_o + {{16{product[15]}}, product};
+    end
+end
+```
+
+Repeating `product[15]`, the sign bit, preserves a negative product
+when it is widened from 16 bits to 32.
+In the 4 × 4 array, operand pair `k` meets at cell `(r,c)` after
+`r+c` enabled hops relative to cell `(0,0)`. The last pair therefore
+needs six further steps to reach cell `(3,3)`. In
+[`edge_tiles.json`](designs/tpu/example/edge_tiles.json), the first row
+of `a` is `[1, -2, 3]` and the first column of `b` is `[4, 5, -6]`.
+At `(0,0)`, the three products `4`, `−10`, and `−18` leave partial
+sums of `4`, `−6`, and `−24` on successive enabled edges.
+
+```bash
+bash tools/run_sim.sh tpu build/background-tpu.vvp --compile-only
+python3 designs/tpu/example/run_matmul.py designs/tpu/example/edge_tiles.json \
+  --vvp build/background-tpu.vvp --profile build/background-matmul.csv
+head -n 2 build/background-matmul.csv
+```
+
+The [host mapper](designs/tpu/example/tile_matmul.py) divides the 5 × 5
+output into four tiles, pads unused byte lanes with zeros, and feeds
+one packed column and row per input beat. It compares the assembled
+result with a CPU dot product for every output. The first result is
+`−24`; the first CSV row records three accepted beats, zero stalls,
+and six drain cycles: **nine busy cycles**.
 
 ### From RTL to layout
 
@@ -204,6 +358,97 @@ charge during fabrication. **Layout versus schematic (LVS)** compares
 electrical connections extracted from the layout with the intended
 netlist. These checks answer different questions from timing analysis.
 
+#### Synthesize the counter with Yosys
+
+Run Yosys directly to see what happens before any cells are placed.
+This command uses the Yosys on `PATH`, or `YOSYS_EXE` if you set it:
+
+```bash
+mkdir -p build
+yosys_bin="${YOSYS_EXE:-yosys}"
+"$yosys_bin" -p '
+  read_verilog designs/counter/rtl/demo_counter.v
+  hierarchy -check -top demo_counter
+  proc
+  opt
+  stat
+  synth -top demo_counter
+  write_verilog -noattr build/background-counter-gates.v
+' > build/background-counter-yosys.log
+grep -E '\$sdffe|ABC RESULTS' build/background-counter-yosys.log
+```
+
+Yosys builds an internal representation called **RTLIL**. The `proc`
+pass lowers the clocked process into storage and logic: conditionals
+become muxes, the clock edge identifies a flip-flop, and feedback
+lets it hold the current value. `opt` removes redundant logic and can
+combine the feedback and reset selection with the register. The first
+`stat` report shows one `$sdffe`, an enabled, synchronously reset
+flip-flop *cell with an eight-bit data width*. `synth` lowers that
+word-level representation to bit-level gates. In this run it calls
+ABC to optimize the combinational logic and map it to generic gates:
+ABC represents Boolean logic as a graph of AND nodes and inversions.
+Equivalent expressions can have very different graphs: for example,
+`(a & b) | (a & c)` can be factored into `a & (b | c)`, sharing the
+test of `a`. Local rewrites can reduce logic or shorten a path; mapping
+then covers the graph with gates from the available cell set.
+
+The output is a generic gate netlist you can inspect. For a physical
+implementation, the flow instead maps to cells characterized for the
+chosen process. The [archived Counter synthesis report](designs/counter/pnr/runs/smoke/synth_stat.txt)
+shows eight one-bit ASAP7 flip-flops: the same eight stored bits, now
+represented by actual library cells.
+
+#### Inspect placement with OpenROAD
+
+OpenROAD's RePlAce global placer treats the cells' coordinates as
+continuous values. It uses a differentiable approximation to wire
+length and a density term that pushes cells away from crowded bins.
+Nesterov optimization updates those coordinates to balance the two
+objectives. A separate detailed placer snaps cells to legal sites
+and removes overlaps. Later, clock-tree synthesis groups clock sinks
+and inserts buffers. Global routing assigns coarse paths with track
+capacity in mind; detailed routing assigns tracks and vias and
+iteratively repairs rule violations.
+
+Run through placement using the ORFS toolchain, then ask OpenROAD to
+read the saved database and export the placed cells. OpenROAD keeps
+the physical design in OpenDB; the core of the
+[export script](tools/visualization/placement_geometry.tcl) reads the
+database and walks the instance list:
+
+```tcl
+read_db $::env(PLACEMENT_ODB)
+set block [ord::get_db_block]
+foreach instance [$block getInsts] {
+    if {![$instance isPlaced]} {
+        continue
+    }
+    set box [$instance getBBox]
+    puts [list [$instance getName] [$box xMin] [$box yMin] \
+        [$box xMax] [$box yMax]]
+}
+```
+
+The full script also writes the cell type and die dimensions to a TSV.
+
+```bash
+bash tools/run_synth.sh --design counter place
+flow="${ORFS_ROOT:-$HOME/ORFS-may}/flow"
+PLACEMENT_ODB="$flow/results/asap7/counter/base/3_place.odb" \
+  PLACEMENT_TSV="$PWD/build/background-counter-placement.tsv" \
+  "${OPENROAD_EXE:-openroad}" -no_init -exit tools/visualization/placement_geometry.tcl
+head -n 5 build/background-counter-placement.tsv
+```
+
+Set `ORFS_ROOT` first if your ORFS checkout is somewhere other than
+`$HOME/ORFS-may`, as the Docker setup does. The export reports `dbu`
+(database units per micrometre), die and core bounds, then a row
+per placed instance with its cell type and bounding box. In the Counter
+run the die spans 20,000 database units in each direction at 1,000
+units per micrometre: **20 × 20 µm**. These are placed cell coordinates;
+the clock tree and signal routing come later.
+
 ### Timing constraints
 
 Timing analysis needs a description of how a circuit will be used.
@@ -223,6 +468,21 @@ clock periods, input arrival times, and output timing requirements.
 - A **timing corner** defines assumptions for process variation, supply
   voltage, and temperature. Cell delays differ between corners; a timing
   result applies to the conditions under which it was checked.
+
+Here is the [Counter SDC](designs/counter/constraint.sdc). `get_ports`
+selects the design ports by name. ASAP7 is set up in picoseconds in
+this flow:
+
+```tcl
+create_clock -name core_clock -period 1000 [get_ports clk]
+set_input_delay 100 -clock core_clock [get_ports {reset enable}]
+set_output_delay 100 -clock core_clock [all_outputs]
+```
+
+The clock repeats every 1,000 ps. The input budget models `reset` and
+`enable` arriving 100 ps after the reference edge. For a setup check
+at an output, the 100 ps external budget leaves a deadline of 900 ps
+relative to launch in the simple case shown below.
 
 ### Reading the numbers
 
@@ -248,6 +508,56 @@ clock periods, input arrival times, and output timing requirements.
   about switching activity instead of a trace from a specific workload.
   **Cell area** sums the areas of the cells; it is different from the
   die area, which also includes space for wiring and unused regions.
+
+#### Recompute setup and hold with OpenSTA
+
+OpenSTA builds a **timing graph** from the netlist and Liberty cell
+models: pins are vertices, and timing arcs through cells and wires
+are edges. Using the load and incoming slew, it looks up gate delays
+in the cell models and includes the wire parasitics from SPEF. A
+forward pass propagates latest arrivals for setup and earliest
+arrivals for hold. Clock edges and the SDC define endpoint
+requirements; propagating those requirements backward gives slack
+along the path. This graph calculation does not need input vectors,
+but it does depend on the chosen corner, constraints, and delay models.
+
+Run `sta` with the Counter's finished netlist, SDC, and parasitics.
+The three `6_final.*` inputs must be checked out; if you skipped Git
+LFS transfers, run `git lfs pull --include="designs/counter/pnr/runs/smoke/6_final.*"` first.
+The library pattern below selects the regular-threshold, fast-corner
+ASAP7 timing tables from the pinned ORFS checkout:
+
+```bash
+mkdir -p build
+cat > build/background-counter-sta.tcl <<'TCL'
+set library_dir [file join $::env(FLOW) platforms asap7 lib NLDM]
+foreach lib [glob -directory $library_dir {asap7sc7p5t_{AO,INVBUF,OA,SEQ,SIMPLE}_RVT_FF_nldm_{211120,220122,220123}.lib*}] {
+    read_liberty $lib
+}
+set run designs/counter/pnr/runs/smoke
+read_verilog $run/6_final.v
+link_design demo_counter
+read_sdc $run/6_final.sdc
+read_spef $run/6_final.spef
+report_checks -path_delay max
+report_checks -path_delay min
+TCL
+FLOW="${ORFS_ROOT:-$HOME/ORFS-may}/flow" \
+  "${OPENSTA_EXE:-sta}" -exit build/background-counter-sta.tcl
+```
+
+In the setup (`max`) report, follow the flip-flop that drives `count[4]`.
+The clock reaches it at 34.33 ps, the flip-flop and output buffer add
+delay, and the output arrives at **101.41 ps**. The required time is
+**900.00 ps**, so `900.00 − 101.41 = 798.59 ps` of setup slack. In the
+hold (`min`) report, data must not change too early; this time slack
+is arrival minus required time. Follow the `count[6]` feedback path
+from `Q` through a NAND and an OR-AND-invert gate back to `D`. Data
+arrives at 96.00 ps, later than the 42.16 ps hold requirement, giving
+**53.83 ps** of hold slack. OpenSTA calculates using full precision, so
+subtracting the rounded report lines can differ by 0.01 ps.
+Both values can be compared with the
+[archived finish report](designs/counter/pnr/runs/smoke/6_finish.rpt).
 
 ---
 
