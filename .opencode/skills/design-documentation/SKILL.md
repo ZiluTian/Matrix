@@ -67,6 +67,49 @@ write or complete it before marking the design reviewed.
    most recent correction. Report the specific gaps fixed and what was
    actually run.
 
+## Trace every number to its source
+
+Copy every figure from an archived artifact, or show it as arithmetic
+whose inputs are archived; never invent a number or round one into a new
+claim. Cross-check each headline figure against the repository's evidence
+ledger, `designs/STATUS.md`, and against the design's own archived run.
+If a claim has no archived source, delete it rather than keep an unsourced
+number to fill a table.
+
+Keep the different area figures apart and label each with its source. The
+synthesized cell area, the final placed standard-cell area, and the flow
+log's "Design area" are not the same number, and the flow log's figure
+excludes fill cells while including tap cells. Do not let one stand in for
+another. The same care applies to dimensions: a figure label or die size
+can come from an earlier, unarchived run, so when the image disagrees with
+the archived measurement, state both with their provenance instead of
+asserting a single die.
+
+Verify flop and cell tallies against the actual netlist, not bit
+arithmetic. Constant-zero architectural registers, such as a lane's `x0`,
+are optimized away during mapping, so a naive bits-per-register count
+overstates the result. An archived log can also cite a testbench line
+number from an older revision; record that provenance rather than claim
+the line still matches.
+
+Present the headline numbers near the top of the design README as a
+"Results at a glance" table with Metric, Result, and Source columns, one
+row per ledger figure, each row linking to the artifact it came from.
+
+## Rerun conservatively and verify the whole repository
+
+For physical-design evidence, quote the archived run; do not re-run a
+synthesis or place-and-route flow just to produce documentation evidence.
+Simulation, profiler, link-check, and book-build reruns are safe and
+encouraged. When a physical number can only come from an archive, say so
+and name the archived artifact.
+
+Before publishing a change that touches several designs or the book, run
+the repository's link checker and the book build test across the whole
+tree, and re-verify every cross-design anchor you relied on. Rewriting one
+design's headings can move an anchor another design links to, so checking
+one design in isolation is not enough.
+
 ## Required logical and physical floorplan images
 
 Every design must show two views **inline in its design README**:
@@ -111,7 +154,13 @@ fix does not transfer to another.
 2. **Keep timing separate from DRC.** KLayout marker counts and router
    `DRT` counts are geometry and manufacturability flags, not timing.
    Never report a DRC or marker count as a timing violation, and never
-   read a clean DRC as proof that timing is met.
+   read a clean DRC as proof that timing is met. Keep the same discipline
+   for electrical checks: slew, IR drop, and capacitance are measured per
+   net and pin, not per timing endpoint, so a design can meet setup and
+   hold and still carry max-slew violations. Report those as an electrical
+   residual with the violator composition, what the flow already tried,
+   and the fix levers, rather than folding them into the timing verdict or
+   omitting them.
 3. **Follow the worst path.** In the finish report's `max` path group for
    the core clock, find `slack (VIOLATED)`. Read data arrival against
    data required; slack is required minus arrival. Do not compare arrival
