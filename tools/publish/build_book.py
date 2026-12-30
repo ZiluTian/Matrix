@@ -225,6 +225,8 @@ class SiteBuilder:
     def build(self, book: Path) -> None:
         text = book.read_text(encoding="utf-8")
         body = self.blocks(text.splitlines(), book)
+        shutil.copyfile(Path(__file__).with_name("author.html"), self.out / "author.html")
+        body = body.replace("</h1>", '</h1><a rel="author" href="/Matrix/author.html" style="display:inline-flex;align-items:center;gap:10px;margin:8px 0 16px;font:600 15px/1.4 system-ui;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:7px;width:27px;height:27px;font: bold 14px/1 monospace;letter-spacing:-1px;transform:rotate(-6deg)">ZT</span>Zilu Tian</a>', 1)
         title = "The Matrix Book — bring your own chip design to life"
         page = PAGE_TEMPLATE.format(
             title=html.escape(title),
@@ -250,6 +252,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads — from a thirteen-line counter to a language model.">
+<meta name="author" content="Zilu Tian">
 <title>{title}</title>
 <style>{css}</style>
 </head>
@@ -257,6 +260,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <main>
 {body}
 <footer>
+<p>Written by <a rel="author" href="author.html">Zilu Tian</a>.</p>
 <p>Built from <a href="{repo}">MATRIX_BOOK.md</a> in the
 <a href="{repo}">Matrix</a> repository by
 <code>tools/publish/build_book.py</code>. Local links open the
@@ -273,12 +277,14 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads.">
+<meta name="author" content="Zilu Tian">
 <title>{title}</title>
 <style>{css}</style>
 </head>
 <body>
 <main class="hub">
 <h1>Matrix</h1>
+<a rel="author" href="/Matrix/author.html" style="display:inline-flex;align-items:center;gap:10px;margin:8px 0 16px;font:600 15px/1.4 system-ui;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:7px;width:27px;height:27px;font: bold 14px/1 monospace;letter-spacing:-1px;transform:rotate(-6deg)">ZT</span>Zilu Tian</a>
 <p class="lead"><strong>The Matrix Book</strong> — chip design is not gated.
 How to turn your own chip idea into real, benchmarked silicon logic on a
 laptop, climbing from a thirteen-line counter to a language model running on
