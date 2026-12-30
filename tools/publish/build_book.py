@@ -257,7 +257,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <style>{css}</style>
 </head>
 <body>
-<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
+<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian / Matrix</a></div></header>
 <main id="the-matrix-book">
 {body}
 <footer>
@@ -283,7 +283,7 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <style>{css}</style>
 </head>
 <body>
-<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
+<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian / Matrix</a></div></header>
 <main class="hub">
 <h1>Matrix</h1>
 <a rel="author" href="/Matrix/author.html" style="display:inline-flex;align-items:center;gap:10px;margin:8px 0 16px;font:600 15px/1.4 system-ui;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:7px;width:27px;height:27px;font: bold 14px/1 monospace;letter-spacing:-1px;transform:rotate(-6deg)">ZT</span>Zilu Tian</a>
