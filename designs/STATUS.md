@@ -8,7 +8,7 @@ been taken?" It records the CI simulation paths and archived physical evidence.
 Every column is a stage of the physical-design flow; every cell is the
 check that decides whether that stage's output may be trusted. The words
 below are used in the table and the bullets that follow, so they are
-defined here first. The Matrix Book explains the [general
+defined here first. Matrix explains the [general
 flow](../MATRIX_BOOK.md#from-rtl-to-layout) and the [checks used in
 Matrix](../MATRIX_BOOK.md#stage-gates-in-matrix).
 

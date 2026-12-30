@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Matrix Book GitHub Pages site from MATRIX_BOOK.md.
+"""Build the Matrix GitHub Pages site from MATRIX_BOOK.md.
 
 Stdlib only, matching the repository's tool convention. The converter
 covers the Markdown subset the repository books use: ATX headings,
@@ -227,7 +227,7 @@ class SiteBuilder:
         body = self.blocks(text.splitlines(), book)
         shutil.copyfile(Path(__file__).with_name("author.html"), self.out / "author.html")
         body = body.replace("</h1>", '</h1><a rel="author" href="/Matrix/author.html" style="display:inline-flex;align-items:center;gap:10px;margin:8px 0 16px;font:600 15px/1.4 system-ui;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:7px;width:27px;height:27px;font: bold 14px/1 monospace;letter-spacing:-1px;transform:rotate(-6deg)">ZT</span>Zilu Tian</a>', 1)
-        title = "The Matrix Book — bring your own chip design to life"
+        title = "Matrix — bring your own chip design to life"
         page = PAGE_TEMPLATE.format(
             title=html.escape(title),
             body=body,
@@ -236,7 +236,7 @@ class SiteBuilder:
         )
         (self.out / "matrix-book.html").write_text(page, encoding="utf-8")
         hub = HUB_TEMPLATE.format(
-            title="Matrix — The Matrix Book",
+            title="Matrix",
             book_url="matrix-book.html",
             repo=self.blob_base.rsplit("/blob/", 1)[0],
             beginners=f"{self.blob_base}/BEGINNERS_GUIDE.md",
@@ -251,14 +251,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads — from a thirteen-line counter to a language model.">
+<meta name="description" content="Matrix: how to bring your own chip design to life on a laptop, and prove it works with real workloads — from a thirteen-line counter to a language model.">
 <meta name="author" content="Zilu Tian">
 <title>{title}</title>
 <style>{css}</style>
 </head>
 <body>
-<header class="source"><div><a href="matrix-book.html">The Matrix Book</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
-<main>
+<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
+<main id="the-matrix-book">
 {body}
 <footer>
 <p>Written by <a rel="author" href="author.html">Zilu Tian</a>.</p>
@@ -277,17 +277,17 @@ HUB_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The Matrix Book: how to bring your own chip design to life on a laptop, and prove it works with real workloads.">
+<meta name="description" content="Matrix: how to bring your own chip design to life on a laptop, and prove it works with real workloads.">
 <meta name="author" content="Zilu Tian">
 <title>{title}</title>
 <style>{css}</style>
 </head>
 <body>
-<header class="source"><div><a href="matrix-book.html">The Matrix Book</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
+<header class="source"><div><a href="matrix-book.html">Matrix</a><a class="book-repo" href="https://github.com/ZiluTian/Matrix">github / ZiluTian/Matrix</a></div></header>
 <main class="hub">
 <h1>Matrix</h1>
 <a rel="author" href="/Matrix/author.html" style="display:inline-flex;align-items:center;gap:10px;margin:8px 0 16px;font:600 15px/1.4 system-ui;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none"><span aria-hidden="true" style="display:inline-grid;place-items:center;border:1.5px solid currentColor;border-radius:7px;width:27px;height:27px;font: bold 14px/1 monospace;letter-spacing:-1px;transform:rotate(-6deg)">ZT</span>Zilu Tian</a>
-<p class="lead"><strong>The Matrix Book</strong> — chip design is not gated.
+<p class="lead"><strong>Matrix</strong> — chip design is not gated.
 How to turn your own chip idea into real, benchmarked silicon logic on a
 laptop, climbing from a thirteen-line counter to a language model running on
 a tile you designed.</p>

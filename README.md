@@ -141,7 +141,7 @@ and physical results are available for each design.
 
 ## Further reading
 
-- [The Matrix Book](MATRIX_BOOK.md) — chip design is not gated: how to bring
+- [Matrix](MATRIX_BOOK.md) — chip design is not gated: how to bring
   your own chip idea to life and prove it with real workloads, from a
   thirteen-line counter to a language model; published at
   [zilutian.github.io/Matrix](https://zilutian.github.io/Matrix/).

@@ -28,7 +28,7 @@ help:
 >   'make equiv DESIGN=counter      RTL vs generic-gate equivalence (Yosys)' \
 >   'make asm-selftest              verify warp ISA encodings against the testbenches' \
 >   'make profile DESIGN=warp2x4    simulate with a trace, then profile cycles and lanes' \
->   'make book                      build the Matrix Book Pages site (build/site)' \
+>   'make book                      build the Matrix Pages site (build/site)' \
 >   'make list                      list design profiles'
 
 list:

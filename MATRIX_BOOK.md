@@ -1,4 +1,4 @@
-# The Matrix Book
+# Matrix
 
 *Bring your own chip design to life — and prove it works.*
 
@@ -1739,6 +1739,6 @@ placement visualization (`visualization/`).
 
 ---
 
-*The Matrix Book, 2026-12-10. Repository license: Apache-2.0 (see
+*Matrix, 2026-12-10. Repository license: Apache-2.0 (see
 [LICENSE](LICENSE)); the vendored CoreMark sources under
 `designs/vercore/sw/coremark/` are the EEMBC benchmark, also Apache-2.0.*
